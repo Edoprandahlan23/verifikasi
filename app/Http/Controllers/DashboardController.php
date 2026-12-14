@@ -46,11 +46,16 @@ class DashboardController extends Controller
 
         $voidMenunggu = $user->peran === 'ppk' ? RoKro::where('status', 'void_diajukan')->count() : 0;
         $tahapSaya = Peran::tahapDari($user->peran);
+        $totalPaguDipa = (float) RoKro::where('status', 'aktif')->sum('pagu');
 
         if ($tahapSaya === null) {
             $antrean = collect();
-            $proses = Pengajuan::where('status', '!=', 'selesai')->count();
-            $selesai = Pengajuan::where('status', 'selesai')->count();
+            $aktifQuery = Pengajuan::where('status', '!=', 'selesai');
+            $proses = (clone $aktifQuery)->count();
+            $nilaiAktif = (float) (clone $aktifQuery)->sum('nominal');
+            $selesaiQuery = Pengajuan::where('status', 'selesai');
+            $selesai = (clone $selesaiQuery)->count();
+            $nilaiSelesai = (float) (clone $selesaiQuery)->sum('nominal');
         } else {
             $antrean = Pengajuan::with('jenis')
                 ->where('tahap', $tahapSaya)
@@ -59,16 +64,27 @@ class DashboardController extends Controller
                 ->get();
 
             $proses = $antrean->count();
+            $nilaiAktif = (float) $antrean->sum('nominal');
 
-            $selesai = Pengajuan::whereHas('riwayat', fn ($q) => $q
+            $selesaiQuery = Pengajuan::whereHas('riwayat', fn ($q) => $q
                     ->where('peran', $user->peran)
                     ->where('keputusan', 'setuju'))
                 ->where(fn ($q) => $q
                     ->where('tahap', '!=', $tahapSaya)
-                    ->orWhere('status', 'selesai'))
-                ->count();
+                    ->orWhere('status', 'selesai'));
+            $selesai = (clone $selesaiQuery)->count();
+            $nilaiSelesai = (float) (clone $selesaiQuery)->sum('nominal');
         }
 
-        return view('dashboard', compact('antrean', 'proses', 'selesai', 'tahapSaya', 'voidMenunggu'));
+        return view('dashboard', compact(
+            'antrean',
+            'proses',
+            'nilaiAktif',
+            'selesai',
+            'nilaiSelesai',
+            'totalPaguDipa',
+            'tahapSaya',
+            'voidMenunggu'
+        ));
     }
 }

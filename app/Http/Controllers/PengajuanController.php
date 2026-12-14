@@ -169,8 +169,17 @@ class PengajuanController extends Controller
             'file.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
-        // Hanya baris milik peran saya pada pengajuan ini yang boleh diubah
-        $items = $pengajuan->checklist()->where('peran', $user->peran)->get()->keyBy('id');
+        // Baris milik peran saya pada pengajuan ini (plus baris kosong milik staf_ppk jika saya bendahara)
+        $items = $pengajuan->checklist()
+            ->with('template')
+            ->where(function ($q) use ($user) {
+                $q->where('peran', $user->peran);
+                if ($user->peran === 'bendahara') {
+                    $q->orWhere(fn ($sub) => $sub->where('peran', 'staf_ppk')->whereNull('file_path'));
+                }
+            })
+            ->get()
+            ->keyBy('id');
 
         foreach ($items as $id => $item) {
             $berubah = false;
@@ -184,9 +193,25 @@ class PengajuanController extends Controller
                 $berubah = true;
             }
             if ($bolehUnggah && ($file = $request->file("file.{$id}"))) {
-                $item->file_path = $file->store("pengajuan/{$pengajuan->id}", 'public');
+                $path = $file->store("pengajuan/{$pengajuan->id}", 'public');
+                $item->file_path = $path;
                 $item->hasil = 'ada';
                 $berubah = true;
+
+                // Sinkronkan ke lembar peran pengunggah lain jika dokumen_id sama
+                $dokumenId = $item->template?->dokumen_id;
+                $peranLain = $user->peran === 'staf_ppk' ? 'bendahara' : 'staf_ppk';
+                if ($dokumenId) {
+                    $pengajuan->checklist()
+                        ->where('peran', $peranLain)
+                        ->whereHas('template', fn ($q) => $q->where('dokumen_id', $dokumenId))
+                        ->update([
+                            'file_path' => $path,
+                            'hasil' => 'ada',
+                            'diperiksa_oleh' => $user->id,
+                            'diperiksa_at' => now(),
+                        ]);
+                }
             }
 
             if (! $berubah) {

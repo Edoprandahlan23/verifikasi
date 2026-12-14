@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JenisPertanggungjawaban;
 use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
+use App\Models\Penyedia;
 use Illuminate\Http\Request;
 
 /** Realisasi Pengadaan (Staf PPK): rekap dan daftar transaksi yang berasal dari paket */
@@ -19,6 +21,36 @@ class RealisasiController extends Controller
         $realisasi = $transaksi->filter(fn ($p) => $p->sudahDibayar())->sum('nominal');
         $totalPaket = PaketPengadaan::with('roKro')->get()->sum(fn ($p) => $p->totalPagu());
 
-        return view('realisasi.index', compact('transaksi', 'proses', 'realisasi', 'totalPaket'));
+        $paketList = PaketPengadaan::with('roKro')
+            ->whereHas('roKro', fn ($q) => $q->where('status', '!=', 'void'))
+            ->orderBy('nama')
+            ->get()
+            ->map(function (PaketPengadaan $paket) {
+                $terpakai = (float) Pengajuan::where('paket_id', $paket->id)->sum('nominal');
+                $pagu = $paket->totalPagu();
+
+                return [
+                    'id' => $paket->id,
+                    'nama' => $paket->nama,
+                    'kode_rup' => $paket->kode_rup,
+                    'mak' => $paket->roKro->kode ?? '-',
+                    'pagu' => $pagu,
+                    'terpakai' => $terpakai,
+                    'sisa' => max(0, $pagu - $terpakai),
+                ];
+            });
+
+        $jenisList = JenisPertanggungjawaban::has('templates')->orderBy('nama')->get();
+        $penyediaList = Penyedia::orderBy('nama')->get();
+
+        return view('realisasi.index', compact(
+            'transaksi',
+            'proses',
+            'realisasi',
+            'totalPaket',
+            'paketList',
+            'jenisList',
+            'penyediaList'
+        ));
     }
 }

@@ -18,7 +18,7 @@
         @csrf
         <input class="in" name="kode" value="{{ old('kode') }}" placeholder="Kode RO/KRO" maxlength="60" required>
         <input class="in" name="nama" value="{{ old('nama') }}" placeholder="Nama (mis. Perlengkapan Komputer)" maxlength="255" required>
-        <input class="in" type="number" name="pagu" value="{{ old('pagu', 0) }}" min="0" step="1" placeholder="Nominal (Rp)" required>
+        <input class="in rupiah-input" type="text" inputmode="numeric" name="pagu" value="{{ old('pagu') ? number_format((float) old('pagu'), 0, ',', '.') : '' }}" placeholder="Nominal (Rp)" required>
         <button class="btn btn-navy" type="submit">Tambah</button>
     </form>
 </div>

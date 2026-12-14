@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Beranda') · Web Verifikasi</title>
+    <title>@yield('title', 'Beranda') · IFPAS</title>
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-circle.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +24,7 @@
     <div class="brand">
         <img src="{{ asset('images/logo-pengayoman-mark.png') }}" alt="Pengayoman">
         <div>
-            <b>VERIFIKASI</b>
+            <b>IFPAS</b>
             <small>Pertanggungjawaban</small>
         </div>
     </div>
@@ -44,40 +44,47 @@
         $peranSaya = $user->peran;
         $menu = [['Dashboard', [['dashboard', 'Beranda', 'home', 'dashboard']]]];
 
-        if ($peranSaya === 'anggaran') {
-            $menu[] = ['Anggaran', [
-                ['revisi.index', 'Revisi Anggaran', 'edit', 'revisi.*'],
-                ['rkakl.index', 'Manajemen RKAKL', 'list', 'rkakl.*'],
-            ]];
-        }
+        // 1. Menu Pengadaan (Siklus Transaksi)
+        $pengadaan = [];
         if ($peranSaya === 'staf_ppk') {
-            $menu[] = ['Pengadaan', [
-                ['paket.index', 'Paket Pengadaan', 'box', 'paket.*'],
-                ['penyedia.index', 'Master Penyedia', 'box', 'penyedia.*'],
-                ['realisasi.index', 'Realisasi Pengadaan', 'coin', 'realisasi.*'],
-                ['pengajuan.index', 'Lembar Verifikasi', 'doc', 'pengajuan.*'],
-            ]];
-            $menu[] = ['Anggaran', [['rkakl.index', 'Manajemen RKAKL', 'list', 'rkakl.*']]];
-        }
-        if ($peranSaya === 'ppk') {
-            $menu[] = ['Verifikasi', [
-                ['pengajuan.index', 'Lembar Verifikasi', 'doc', 'pengajuan.*'],
-                ['void.index', 'Validasi Void RO/KRO', 'void', 'void.*'],
-            ]];
+            $pengadaan[] = ['paket.index', 'RUP', 'box', 'paket.*'];
+            $pengadaan[] = ['realisasi.index', 'Realisasi Pengadaan', 'coin', 'realisasi.*'];
         }
         if ($peranSaya === 'bendahara') {
-            $menu[] = ['Pembayaran', [
-                ['pembayaran.index', 'Pembayaran', 'coin', 'pembayaran.*'],
-                ['pengajuan.index', 'Lembar Verifikasi', 'doc', 'pengajuan.*'],
-            ]];
+            $pengadaan[] = ['pembayaran.index', 'Pembayaran', 'coin', 'pembayaran.*'];
         }
-        if (in_array($peranSaya, ['ppspm', 'admin'], true)) {
-            $menu[] = ['Verifikasi', [['pengajuan.index', 'Lembar Verifikasi', 'doc', 'pengajuan.*']]];
+        if (\App\Support\Peran::bolehLihatPengajuan($peranSaya)) {
+            $pengadaan[] = ['pengajuan.index', 'Lembar Verifikasi', 'doc', 'pengajuan.*'];
+            $pengadaan[] = ['penyelesaian.index', 'Penyelesaian', 'check', 'penyelesaian.*'];
+        }
+        if ($pengadaan !== []) {
+            $menu[] = ['Pengadaan', $pengadaan];
+        }
+
+        // 2. Menu Manajemen (Master Data, Anggaran, & Tanda Tangan)
+        $manajemen = [];
+        if (in_array($peranSaya, ['anggaran', 'staf_ppk'], true)) {
+            $manajemen[] = ['rkakl.index', 'Manajemen RKKL', 'list', 'rkakl.*'];
+        }
+        if ($peranSaya === 'anggaran') {
+            $manajemen[] = ['revisi.index', 'Revisi Anggaran', 'edit', 'revisi.*'];
+        }
+        if ($peranSaya === 'ppk') {
+            $manajemen[] = ['void.index', 'Validasi Void RO/KRO', 'void', 'void.*'];
+        }
+        if (\App\Support\Peran::bolehLihatPengajuan($peranSaya)) {
+            $manajemen[] = ['penyedia.index', 'Master Penyedia', 'box', 'penyedia.*'];
         }
         if (\App\Support\Peran::bolehKelolaMaster($peranSaya)) {
-            $menu[] = ['Administrasi', [['master.index', 'Jenis & Dokumen', 'list', 'master.*']]];
+            $manajemen[] = ['master.index', 'Jenis Dokumen Verifikasi', 'list', 'master.*'];
         }
-        $menu[] = ['Kelola Akun', [['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.*']]];
+        $manajemen[] = ['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.*'];
+        $menu[] = ['Manajemen', $manajemen];
+
+        // 3. Menu Administrasi (Cetak BAST, BAHP, BAP / Kuitansi Pembayaran)
+        if (\App\Support\Peran::bolehLihatPengajuan($peranSaya)) {
+            $menu[] = ['Administrasi', [['administrasi.index', 'Cetak BAST, BAHP, BAP', 'doc', 'administrasi.*']]];
+        }
     @endphp
 
     <nav class="nav">
@@ -91,16 +98,17 @@
             @endforeach
         @endforeach
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                Keluar
-            </button>
-        </form>
     </nav>
 
-    <div class="side-foot">&copy; {{ date('Y') }} Web Verifikasi<br>Pertanggungjawaban</div>
+    <div class="side-foot" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="flex:1; text-align:center;">@2026 IFPAS<br>KEMENKUM</div>
+        <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+            @csrf
+            <button type="submit" title="Keluar" aria-label="Keluar" style="background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:8px; padding:7px 9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
+        </form>
+    </div>
 </aside>
 
 <div class="main">
@@ -150,5 +158,18 @@
     ov.addEventListener('click', toggleSb);
 </script>
 @stack('scripts')
+<script>
+document.addEventListener('input', function (e) {
+    if (!e.target.classList.contains('rupiah-input')) return;
+    let raw = e.target.value.replace(/\D/g, '');
+    e.target.value = raw ? raw.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+});
+document.addEventListener('submit', function (e) {
+    if (e.target.tagName !== 'FORM') return;
+    e.target.querySelectorAll('.rupiah-input').forEach(function (el) {
+        el.value = el.value.replace(/\./g, '');
+    });
+});
+</script>
 </body>
 </html>

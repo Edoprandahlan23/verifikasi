@@ -1,167 +1,169 @@
-# Implementation Plan: Sistem Procurement & Realisasi Anggaran Kementerian (Lengkap)
+# Implementation Plan — Pembaruan Aplikasi Manajemen Anggaran & Pengadaan (DIPA / RKKL / RUP / Verifikasi)
 
-## Goal Description
-Mengembangkan proyek **Web Verifikasi Pertanggungjawaban (v5)** menjadi sistem **Procurement & Realisasi Anggaran Kementerian/Lembaga (APBN)** yang komprehensif, akuntabel, dan selaras dengan regulasi keuangan negara Indonesia untuk 5 peran utama:
-1. **Manajer Anggaran** (`anggaran` / Bagian Anggaran)
-2. **Staff PPK** (`staf_ppk`)
-3. **PPK** (`ppk` — Pejabat Pembuat Komitmen)
-4. **Bendahara** (`bendahara` — Bendahara Pengeluaran)
-5. **PPSPM** (`ppspm` — Pejabat Penandatangan Surat Perintah Membayar)
+Dokumen ini merupakan hasil sintesis transkrip sesi *walkthrough* dan *review* aplikasi manajemen anggaran serta pengadaan (rekaman `20261214_095442.aac`, durasi 49 menit 26 detik). Seluruh kebutuhan fitur, restrukturisasi alur kerja, perubahan UI/UX, aturan validasi antar-peran, dan perbaikan *bug* disusun ke dalam rencana implementasi bertahap.
 
 ---
 
-## Hasil Riset Mendalam: Regulasi & Standar Proses Kementerian (APBN)
+## Ringkasan Perubahan Utama
 
-Berdasarkan riset terhadap regulasi dan praktik operasional Satuan Kerja (Satker) Kementerian/Lembaga di Indonesia:
-- **PMK No. 62 Tahun 2023** (*Perencanaan Anggaran, Pelaksanaan Anggaran, serta Akuntansi dan Pelaporan Keuangan*): mengatur siklus DIPA, komitmen (kontrak/keputusan), mekanisme pembayaran (**LS, UP, TUP, GUP, GUP Nihil**), dokumen pembayaran (**SPBy, SPP, SPM, SP2D**), TTE, serta SLA pengujian PPSPM (**maks. 2 hari kerja** untuk UP/TUP, **4 hari kerja** untuk GUP, **5 hari kerja** untuk LS).
-- **Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021** (*Pengadaan Barang/Jasa Pemerintah*): mengatur tahapan persiapan pengadaan (KAK/Spesifikasi Teknis, RAB, **HPS**, RUP), pemilihan penyedia, pelaksanaan kontrak (**Termin/Progress Billing**, **Adendum Kontrak** maksimal +10% / pemberian kesempatan & denda keterlambatan), **BAST Termin / PHO / FHO**, serta **Retensi 5%** untuk masa pemeliharaan.
-- **Ketentuan Perpajakan Instansi Pemerintah (PMK 58/59 Tahun 2022 & PMK terkait)**: Bendahara/Instansi Pemerintah wajib memungut/memotong pajak atas pengadaan:
-  - **PPN (11%)**: dipungut jika nilai transaksi > **Rp1.000.000** (bukan pembayaran dipecah) dan rekanan PKP (KAP-KJS `411211-910`).
-  - **PPh Pasal 22 (Barang)**: dipungut jika pembayaran > **Rp2.000.000** (di luar PPN), tarif **1,5%** (ber-NPWP) atau **3%** (tanpa NPWP) (KAP-KJS `411122-9xx`).
-  - **PPh Pasal 23 (Jasa/Sewa/Katering)**: **tanpa batas minimal**, tarif **2%** (ber-NPWP) atau **4%** (tanpa NPWP) (KAP-KJS `411124-100`).
-  - Penyetoran dicatat melalui **Kode Billing** dan **NTPN (Nomor Transaksi Penerimaan Negara)** serta e-Bupot Unifikasi.
-- **Arsitektur Modul SAKTI Kemenkeu**: mengintegrasikan 4 pilar utama dalam satu *single database*: **Modul Penganggaran**, **Modul Komitmen**, **Modul Pembayaran**, dan **Modul Bendahara** agar pagu DIPA mengunci komitmen dan mencegah *pagu minus*.
-
-### Alur End-to-End Procurement & Realisasi Anggaran Kementerian
-
-```mermaid
-flowchart TD
-    A["1. Penganggaran (Manajer Anggaran)<br/>DIPA/RKAKL (RO/KRO), Target RPD, Revisi & Void"] --> B["2. Persiapan Pengadaan (Staff PPK & PPK)<br/>KAK, HPS, Kode RUP, Paket Pengadaan"]
-    B --> C["3. Kontrak & Penyedia (Staff PPK & PPK)<br/>Master Penyedia (NPWP/PKP/Bank), SPK/Kontrak, Adendum"]
-    C --> D["4. Pelaksanaan & Serah Terima (Staff PPK & PPK)<br/>Progress Termin, BAST Termin / PHO / FHO, Retensi 5%, Denda"]
-    D --> E{"Jalur Pembayaran?"}
-    E -->|LS Langsung| F1["Verifikasi PPK & Penerbitan SPP-LS<br/>(Staff PPK input nomor + Lembar PPK -> PPK setuju)"]
-    E -->|UP / TUP / GUP| F2["Penerbitan SPBy & Pembayaran Kas UP<br/>(Bendahara: Potong Pajak PPN/PPh, Billing, NTPN, BKU)"]
-    F1 --> G["Verifikasi Bendahara (Lembar PPSPM / Pajak)<br/>& Pengujian PPSPM (SLA 2/4/5 Hari Kerja)"]
-    F2 --> G
-    G --> H["Penerbitan SPM & Pencairan SP2D (KPPN)<br/>Realisasi Selesai, Kartu Pengawasan & Laporan (LRA / LPJ)"]
-```
+| Area / Modul | Perubahan Inti | Prioritas |
+| :--- | :--- | :--- |
+| **Navigasi & Menu** | Penataan ulang struktur menu menjadi `Manajemen`, `Pengadaan`, dan `Administrasi` sesuai urutan alur kerja. | Tinggi |
+| **Dashboard (`Beranda`)** | Akumulasi otomatis dari data input, pemisahan statistik *Transaksi Aktif* vs *Selesai*, serta indikator warna pada widget *Posisi Peran*. | Tinggi |
+| **Manajemen RKKL & Revisi** | Input lump sum untuk akun `51`, dropdown *searchable* KRO/MAK untuk `52`/`53`, hapus skema perkalian satuan, serta auto-format ribuan dan audit *catatan* pada revisi. | Tinggi |
+| **RUP** | Filter khusus akun `52` & `53`, pertahankan 6 metode pemilihan, hapus form kontrak/pencairan/pembayaran dari RUP. | Tinggi |
+| **Realisasi Pengadaan** | Sumber data dari paket RUP, layout *split* kiri–kanan (Sisa Pagu real-time), tambah field wajib `Nama Transaksi`, auto-format nominal. | Tinggi |
+| **Kelengkapan Dokumen & Lembar Verifikasi** | Upload non-mandatory & *auto-save*, sinkronisasi aktual lintas peran, panel riwayat *collapsible*, serta aturan ketat PPK/Bendahara/PPSPM. | Kritis |
+| **Administrasi (Cetak Dokumen)** | Modul independen untuk cetak Word (`.docx`) `BAHP`, `BAST`, `BAP / Kuitansi Pembayaran` dengan terbilang otomatis, *backdate*, dan generate Nomor SPS. | Sedang |
+| **Penyelesaian** | Menu terpisah di bawah `Lembar Verifikasi` untuk pencatatan nomor administratif pasca-validasi PPSPM. | Sedang |
+| **Perbaikan Bug & Error Handling** | Tangani *500 Server Error* pada proses upload/submit dan validasi format file secara bersih. | Kritis |
 
 ---
 
-## Peta Cakupan Fitur Lengkap vs Kondisi Saat Ini
+## Fase 1: Restrukturisasi Navigasi & Dashboard (`Beranda`)
 
-| Pilar Modul | Fitur Standar Kementerian | Peran Utama | Status |
-|---|---|---|---|
-| **1. Penganggaran (RKAKL)** | Manajemen RO/KRO, Revisi Anggaran, Void RO/KRO (Validasi PPK), Monitoring Serapan Anggaran | Manajer Anggaran, PPK | ✅ Sudah Ada |
-| **1. Penganggaran (Lanjutan)** | Rencana Penarikan Dana (RPD) Bulanan/Triwulanan & Kartu Pengawasan Pagu (Pagu vs Komitmen vs Realisasi vs Sisa per RO/KRO) | Manajer Anggaran | ⬜ Belum (Task 7) |
-| **2. Pra-Kontrak & Penyedia** | Master Penyedia/Rekanan (NPWP, status PKP, No. Rekening, Bank), Dokumen KAK/Spek Teknis & HPS (validasi Nilai Kontrak ≤ HPS ≤ Pagu) | Staff PPK, PPK | ⬜ Belum (Task 3) |
-| **3. Manajemen Kontrak** | Kode RUP, Jalur Pembayaran (LS & UP/GU), Input Nomor Kontrak/BAST/SPP/SPM/SP2D | Staff PPK | ✅ Sudah Ada |
-| **3. Manajemen Kontrak (Lanjutan)** | Jadwal **Termin (Progress Billing)**, **Adendum Kontrak** (perubahan nilai ≤ 10% / perpanjangan waktu), **Retensi 5%**, **BAST PHO & FHO**, & Perhitungan Denda Keterlambatan | Staff PPK, PPK | ⬜ Belum (Task 4) |
-| **4. Verifikasi & Pencairan** | Lembar Verifikasi PPK & PPSPM berjenjang, Unggah Bukti, Alasan Pengembalian, Specimen TTD, Ekspor Word/Excel | Staff PPK, PPK, Bendahara, PPSPM | ✅ Sudah Ada |
-| **4. Verifikasi (Lanjutan)** | Tracking **SLA Pengujian** (PMK 62/2023: 2/4/5 hari kerja), Nomor Dokumen Kontrak/SPP/SPM/SP2D tampil di Lembar Verifikasi & Ekspor Word/Excel | Semua Peran | ⬜ Belum (Task 7 & 8) |
-| **5. Perpajakan Bendahara** | Kalkulator otomatis DPP, **PPN 11%**, **PPh 22 (1,5%/3%)**, **PPh 23 (2%/4%)**, input **Kode Billing**, **NTPN**, Bukti Potong, dan Nilai Bersih Transfer ke Rekanan | Bendahara | ⬜ Belum (Task 5) |
-| **6. Kas & Uang Persediaan** | Manajemen Saldo **UP / TUP / GUP / GUP Nihil**, pencatatan **SPBy**, **Buku Kas Umum (BKU)**, dan Rekap **LPJ Bendahara** | Bendahara, PPK | ⬜ Belum (Task 6) |
-| **7. Pelaporan & Audit** | Laporan Realisasi Anggaran (LRA) per RO/KRO, Daftar Kontrak & Status Pencairan, Rekap Pajak (Export Excel), dan Log Audit Aktivitas | Manajer Anggaran, PPK, Bendahara, PPSPM | ⬜ Belum (Task 8) |
+### 1.1 Struktur Menu Utama
+Susun ulang sidebar/navigasi aplikasi agar mencerminkan alur kerja aktual dan memisahkan master data dari transaksi:
 
----
+- [ ] **Menu `Manajemen`** (menggantikan pengelompokan lama "Anggaran" / "Administrasi" untuk master data):
+  1. `Manajemen RKKL`
+  2. `Master Penyedia`
+  3. `Jenis Dokumen Verifikasi` (dipindah ke `Manajemen` sebagai database master jenis dokumen verifikasi)
+  4. `Kelola Akun` (termasuk pengelolaan tanda tangan digital pengguna)
+- [ ] **Menu `Pengadaan`** (diurutkan sesuai siklus transaksi):
+  1. `RUP` (Rencana Umum Pengadaan — menggantikan label "Paket Pengadaan")
+  2. `Realisasi Pengadaan`
+  3. `Lembar Verifikasi`
+  4. `Penyelesaian` (menu baru di bawah `Lembar Verifikasi`, dipindah keluar dari `RUP`)
+- [ ] **Menu `Administrasi` (Cetak BAST, BAHP, BAP / Kuitansi Pembayaran)**:
+  - Diposisikan terpisah dari `Jenis Dokumen Verifikasi` di `Manajemen` dan bersifat independen dari proses `Lembar Verifikasi`.
 
-## Keputusan Desain (Confirmed)
-
-1. **Penamaan Role:** Role `anggaran` di database tetap dipertahankan (secara fungsi sama dengan **Manajer Anggaran**), tidak perlu mengubah slug database.
-2. **Input Nomor Dokumen:** Seluruh input nomor dokumen (Kontrak/SPK, BAST, SPP, SPM, SP2D) dilakukan oleh **Staff PPK**.
-3. **Jalur Pembayaran:** Mendukung mekanisme pembayaran **LS (Langsung ke Rekanan)** dan **UP/GU (Uang Persediaan melalui Bendahara)**, dengan perluasan dukungan **TUP** dan **GUP Nihil** pada modul Kas Bendahara.
-
----
-
-## Roadmap & Proposed Changes (Bertahap)
-
-### Task 1: Penyelarasan Role & Dashboard Monitoring Serapan Anggaran — ✅ Selesai
-#### [MODIFY] `app/Http/Controllers/DashboardController.php` & `resources/views/dashboard_anggaran.blade.php`
-- [x] Mempertahankan slug role `anggaran` (tanpa mengubah skema `users`).
-- [x] Menambahkan ringkasan monitoring serapan anggaran (**Total Pagu RKAKL**, **Total Nilai Paket**, **Proses Realisasi**, **Total Realisasi Selesai**) pada dashboard `anggaran`.
+### 1.2 Dashboard (`Beranda`)
+- [ ] **Akumulasi Otomatis Pagu DIPA**: Pastikan seluruh angka ringkasan anggaran di dashboard dihitung otomatis dari data yang diinput pada `Manajemen RKKL` (bukan input manual), sehingga totalnya selalu cocok dengan pagu DIPA.
+- [ ] **Pemisahan Panel Statistik Transaksi**:
+  - **Panel Kiri (`Data Proses / Transaksi Aktif`)**: Menampilkan jumlah transaksi yang sedang berjalan beserta `Nilai Transaksi Aktif` (contoh: Rp 1.000.000).
+  - **Panel Kanan (`Data Selesai / Akumulasi Realisasi`)**: Menampilkan jumlah transaksi selesai dan total nilai realisasi (contoh: 50 transaksi selesai).
+  - **Transisi Status**: Saat **PPSPM** menyelesaikan validasi akhir, transaksi harus otomatis keluar dari panel *Aktif* (nilai aktif berkurang/menjadi `0` jika tidak ada antrean) dan masuk ke akumulasi panel *Selesai*.
+- [ ] **Widget `Posisi Peran Anda dalam Siklus`**:
+  - Tampilkan alur berurutan: `Staf PPK -> PPK -> Bendahara -> PPSPM`.
+  - Terapkan pembedaan warna status untuk peran yang sedang login (misalnya: Bendahara dapat melihat antrean masuk dari PPK dan penerusan ke PPSPM dengan warna status yang jelas).
 
 ---
 
-### Task 2: Perluasan Data Procurement & Jalur Pembayaran (`LS` & `UP/GU`) — ✅ Selesai
-#### [NEW] `database/migrations/2026_12_13_000007_tambah_field_procurement_dan_pencairan.php`
-- [x] Menambahkan kolom pada tabel `paket_pengadaan`: `jalur_pembayaran` (`LS` / `UP/GU`), `nama_penyedia`, `nomor_kontrak`, `tanggal_kontrak`, `nomor_bast`, `tanggal_bast`, `nomor_spp`, `tanggal_spp`, `nomor_spm`, `tanggal_spm`, `nomor_sp2d`, `tanggal_sp2d`.
-#### [MODIFY] `app/Http/Controllers/PaketController.php`, `app/Services/KelolaPaket.php`, `resources/views/paket/form.blade.php`, & `resources/views/paket/pembayaran.blade.php`
-- [x] Menambahkan pilihan **Jalur Pembayaran (`LS` / `UP/GU`)** serta input nomor Kontrak, BAST, SPP, SPM, SP2D pada form **Staff PPK**.
-- [x] Menampilkan kolom **Jalur** (`LS` / `UP/GU`) pada daftar **Pembayaran** Bendahara.
+## Fase 2: Modul `Manajemen RKKL`, `Revisi Anggaran`, dan `RUP`
+
+### 2.1 Manajemen RKKL
+- [ ] **Belanja Pegawai (Akun `51`)**:
+  - Sediakan input **totalan langsung (*lump sum*)** tanpa rincian gaji, tukin, atau uang makan (pembayaran gaji dikelola terpisah).
+  - Data akun `51` tetap disimpan di RKKL agar total pagu DIPA sesuai, namun dikecualikan dari modul `RUP`.
+- [ ] **Belanja Barang (Akun `52`) & Belanja Modal (Akun `53`)**:
+  - Pada modal/form `Tambah`, sediakan **dropdown/select *searchable*** untuk memilih `KRO` dan `Kode Anggaran / MAK` dari database hasil impor Excel (misalnya ketik `523` memunculkan `5231`, atau `522141` untuk *Belanja Sewa*).
+  - Hapus skema perkalian `unit × kegiatan × satuan`. Pengguna cukup mengisi **nama detail item** (misalnya `"sewa kendaraan"`) dan **total nominal langsung**, karena realisasi dilakukan dengan memotong total pagu secara bertahap.
+- [ ] **Hierarki & Aksi Tombol**:
+  - Baris induk (misalnya `"Layanan Perkantoran"`) bersifat *read-only* sebagai agregasi otomatis dari item detail di bawahnya.
+  - Edit baris yang sudah terisi menggunakan tombol **`Simpan`** (cegah duplikasi baris baru); tombol **`Tambah`** hanya digunakan untuk menambah baris baru.
+  - Tombol **`Detail`** menampilkan seluruh KRO/item penyusun angka induk tersebut.
+
+### 2.2 Revisi Anggaran
+- [ ] **Alur Revisi Baru**: Pengguna membuat `Revisi Baru` (nomor urut revisi & tanggal), lalu memilih item/kata kunci anggaran yang direvisi (contoh: belanja bahan dari `25.000.000` menjadi `20.000.000`).
+- [ ] **Auto-Format Pemisah Ribuan**: Input nominal harus otomatis memformat pemisah ribuan dengan titik (contoh: `20.000.000`) secara *real-time* saat diketik untuk mencegah kesalahan jumlah nol.
+- [ ] **Field `Catatan` (Opsional)**: Tambahkan kolom catatan tidak wajib di bawah nominal revisi untuk mencatat pergeseran dana (misalnya `"-5 juta dipindah ke..."`) sebagai *audit trail*.
+- [ ] **Propagasi Otomatis**: Menyimpan revisi harus langsung memperbarui nominal terbaru di `Manajemen RKKL` (terlihat pada tampilan `Detail`) dan otomatis tersinkron ke modul Staf PPK / `RUP`.
+
+### 2.3 Modul `RUP` (Rencana Umum Pengadaan)
+- [ ] **Sumber Data Terfilter**: Tarik data RKKL khusus untuk akun **`52` dan `53`** (kecualikan akun `51`).
+- [ ] **Field yang Dipertahankan**:
+  - `Kode RUP`
+  - `Nama Paket`
+  - `Metode Pemilihan` (6 opsi: `e-Purchasing`, `Pengadaan Langsung`, `Penunjukan Langsung`, `Seleksi`, `Tender`, `Tender Cepat`)
+  - `Nilai Pagu`
+  - `Waktu Pelaksanaan` (Rentang Tanggal/Bulan Mulai – Selesai, misalnya Januari–Desember)
+- [ ] **Field yang Dihapus dari Form RUP**:
+  - Hapus `Jenis Kontrak`, `Dokumen Kontrak & Pencairan`, serta `Pembayaran (LS/dll)` dari form RUP dan pindahkan pencatatannya ke modul `Penyelesaian`.
 
 ---
 
-### Task 3: Master Penyedia (Vendor/Supplier) & Pra-Kontrak (KAK & HPS) — ✅ Selesai
-#### [NEW] `database/migrations/2026_12_14_000008_buat_tabel_penyedia_dan_hps.php`
-- [x] Membuat tabel `penyedia`: `id`, `nama`, `npwp` (nullable), `is_pkp` (boolean), `alamat`, `nama_bank`, `nomor_rekening`, `atas_nama_rekening`, `kontak`.
-- [x] Menambahkan kolom pra-kontrak pada `paket_pengadaan`: `penyedia_id` (FK nullable), `nilai_hps` (decimal), `nilai_kontrak` (decimal), `jenis_kontrak` (`Lumsum`, `Harga Satuan`, `Gabungan`, `Terima Jadi`, `Kontrak Payung`).
-#### [NEW] `app/Models/Penyedia.php`, `app/Http/Controllers/PenyediaController.php`, & `resources/views/penyedia/`
-- [x] CRUD Master Penyedia (dikelola oleh **Staff PPK** & dapat dilihat PPK/Bendahara/PPSPM/Admin).
-#### [MODIFY] `app/Http/Controllers/PaketController.php` & `app/Services/KelolaPaket.php`
-- [x] Validasi aturan pengadaan pemerintah: `nilai_hps <= totalPagu` dan `nilai_kontrak <= nilai_hps`.
-- [x] Pilihan relasi Penyedia (otomatis mengisi `nama_penyedia`).
+## Fase 3: Modul `Realisasi Pengadaan`
+
+- [ ] **Sumber Data Paket**: Ambil daftar paket dari modul **RUP** yang sudah diumumkan (bukan langsung dari baris mentah RKKL), karena nama paket RUP sudah terpetakan ke kode MAK/anggaran (misalnya `522141` / `5201`).
+- [ ] **Layout *Split* Kiri–Kanan**:
+  - Sisi kiri: Form pemilihan paket RUP dan detail pengajuan.
+  - Sisi kanan: Tampilkan **Sisa Pagu / Sisa Anggaran** terbaru secara otomatis dan *real-time* saat paket RUP dipilih.
+- [ ] **Field Input Realisasi**:
+  - `Jenis Pertanggungjawaban` (misalnya `LS Non-Kontraktual` / `LS Bendahara`)
+  - `Nomor Pengajuan` (misalnya `LS-100`)
+  - **`Nama Transaksi`** *(field baru wajib)*: Input ringkas yang menjelaskan transaksi spesifik (contoh: `"Pembayaran WiFi bulan Januari"`) agar transaksi dengan paket RUP panjang atau nominal sama mudah dibedakan.
+  - `Nominal Realisasi`: Terapkan **auto-format pemisah ribuan** dengan titik saat diketik.
+  - `Pelaksana / Penyedia`: Dropdown *searchable* yang mengambil data dari `Master Penyedia`.
+- [ ] **Daftar Transaksi**: Tampilkan seluruh transaksi realisasi pada menu `Realisasi Pengadaan`, termasuk transaksi yang berstatus selesai.
 
 ---
 
-### Task 4: Manajemen Pelaksanaan Kontrak (Termin, Adendum, Retensi 5%, PHO/FHO, Denda) — ⬜ Belum
-#### [NEW] `database/migrations/2026_12_14_000009_buat_tabel_termin_dan_adendum.php`
-- [ ] Membuat tabel `paket_termin`: `paket_id`, `termin_ke`, `uraian`, `persentase_fisik`, `nominal_tagihan`, `potongan_retensi` (5% jika konstruksi/pemeliharaan), `denda_keterlambatan`, `jenis_bast` (`Termin`, `PHO`, `FHO`), `nomor_bast`, `tanggal_bast`, `pengajuan_id` (FK nullable), `status`.
-- [ ] Membuat tabel `paket_adendum`: `paket_id`, `adendum_ke`, `nomor_adendum`, `tanggal_adendum`, `jenis_perubahan` (`Nilai`, `Waktu`, `Lingkup`, `Pemberian Kesempatan`), `nilai_sebelum`, `nilai_sesudah`, `tanggal_selesai_baru`, `alasan`, `disetujui_ppk_at`.
-#### [NEW] `app/Models/PaketTermin.php`, `app/Models/PaketAdendum.php`, `app/Http/Controllers/KontrakController.php`
-- [ ] **Staff PPK** dapat mencatat jadwal termin, memicu pengajuan realisasi langsung dari termin, serta mencatat pengajuan adendum kontrak.
-- [ ] Validasi aturan Perpres PBJ: kenaikan nilai adendum maksimal **10%** dari nilai kontrak awal dan total kontrak sesudah adendum tidak boleh melebihi pagu RO/KRO.
-- [ ] **PPK** memvalidasi/menyetujui adendum kontrak serta memantau pelepasan dana retensi 5% saat FHO.
+## Fase 4: Modul `Kelengkapan Dokumen` & `Lembar Verifikasi`
+
+### 4.1 Tampilan Tabel & UI Lembar Verifikasi
+- [ ] **Kolom `Nama Transaksi`**: Tambahkan kolom `Nama Transaksi` pada tabel daftar verifikasi (di sebelah `Jenis` dan `Nominal`) agar verifikator mudah mengenali tiap pengajuan.
+- [ ] **Panel Riwayat Status *Collapsible***:
+  - Panel ringkasan status/riwayat verifikasi dari peran sebelumnya di bagian atas halaman dibuat berbentuk **dropdown / *collapsible*** (tertutup secara *default*, dapat dibuka saat dibutuhkan).
+  - Lembar verifikasi aktif milik peran yang sedang login tetap terbuka permanen di bagian bawah agar halaman tidak terlalu panjang.
+
+### 4.2 Upload Non-Mandatory, Auto-Save, & Sinkronisasi Lintas Peran
+- [ ] **Upload Opsional di Staf PPK**: Pada tahap **Staf PPK**, field unggah dokumen (seperti Kuitansi bermaterai, Faktur Pajak, SSP, Fotokopi NPWP) bersifat **opsional / tidak wajib terisi semua** saat klik `Simpan`, karena dokumen pajak/pembayaran sering dipegang oleh Bendahara.
+- [ ] **Auto-Save saat Upload**: Begitu file selesai diunggah pada salah satu baris dokumen, sistem langsung menyimpannya otomatis dan memunculkan tombol `Lihat` tanpa perlu klik tombol simpan terpisah.
+- [ ] **Validasi Format File**: Tolak unggahan yang formatnya tidak sesuai dengan pesan error yang jelas di UI (cegah *crash* atau *500 Server Error*).
+- [ ] **Sinkronisasi Aktual Antar-Peran**:
+  - Dokumen yang sudah diunggah oleh Staf PPK otomatis tampil terisi (menampilkan tombol `Lihat`) di tampilan **Bendahara**.
+  - Dokumen yang masih kosong di Staf PPK tetap memunculkan tombol `Upload` di tampilan **Bendahara**.
+  - Saat **Bendahara** mengunggah dokumen yang sebelumnya kosong, lembar verifikasi di tampilan **Staf PPK dan PPK harus otomatis ikut ter-update** menggunakan data aktual terbaru.
+
+### 4.3 Aturan Validasi Peran Verifikator
+
+| Peran | Dokumen Kosong | Ada Item Ditandai `Salah` (`X`) | Semua Item `Benar` | Aturan Tombol & Aksi |
+| :--- | :--- | :--- | :--- | :--- |
+| **PPK** | Boleh lanjut dengan **pop-up konfirmasi** (*"Data ini kosong, apakah mau diteruskan?"* → `Ya`: teruskan ke Bendahara; `Tidak`: kembalikan ke Staf PPK). | **Tidak bisa** diteruskan ke Bendahara; wajib dikembalikan ke Staf PPK. | Dapat disetujui & diteruskan ke Bendahara. | Mengikuti status kelengkapan & tanda verifikasi. |
+| **Bendahara** | Bisa melengkapi via tombol `Upload`. Saat klik `Simpan dan Teruskan ke PPSPM` jika masih ada yang kosong, muncul **pop-up konfirmasi/informasi** serupa. | **Tidak bisa** diteruskan ke PPSPM; kembalikan ke tahap sebelumnya. | Dapat diteruskan ke PPSPM. | Tombol `Upload` aktif untuk dokumen yang belum terisi. |
+| **PPSPM** | **Tidak diperbolehkan** ada dokumen kosong. | Tombol `Validasi dan Selesaikan` **nonaktif/mati**. PPSPM hanya dapat klik **`Kembalikan ke Bendahara`** (tidak langsung ke Staf PPK). | Tombol `Kembalikan ke Bendahara` **hilang/nonaktif** dan tombol `Validasi dan Selesaikan` **aktif**. | Validasi akhir memindahkan transaksi dari panel *Aktif* ke *Selesai* di Dashboard dan memunculkannya di modul `Penyelesaian`. |
 
 ---
 
-### Task 5: Modul Perpajakan Bendahara (PPN, PPh 22, PPh 23, e-Billing & NTPN) — ⬜ Belum
-#### [NEW] `database/migrations/2026_12_14_000010_buat_tabel_pajak_pengajuan.php`
-- [ ] Membuat tabel `pajak_transaksi`: `pengajuan_id`, `jenis_belanja` (`Barang`, `Jasa`, `Konstruksi`, `Honorarium/Lainnya`), `nilai_bruto`, `dpp`, `tarif_ppn`, `nominal_ppn`, `kap_ppn`, `jenis_pph` (`PPh 22`, `PPh 23`, `PPh 21`, `PPh 4(2)`, `Bebas`), `tarif_pph`, `nominal_pph`, `kap_pph`, `nilai_bersih_rekanan`, `kode_billing_ppn`, `ntpn_ppn`, `kode_billing_pph`, `ntpn_pph`, `tanggal_setor`, `bukti_setor_path`.
-#### [NEW] `app/Services/HitungPajakInstansi.php`, `app/Http/Controllers/PajakController.php`, & `resources/views/pajak/`
-- [ ] Kalkulator pajak otomatis sesuai regulasi Kemenkeu:
-  - **PPN 11%:** otomatis aktif jika `nilai_bruto > 1.000.000` dan penyedia berstatus **PKP** (`DPP = 100/111 * bruto`).
-  - **PPh 22 (Barang):** otomatis aktif jika `DPP > 2.000.000`, tarif **1,5%** (ada NPWP) atau **3%** (non-NPWP).
-  - **PPh 23 (Jasa/Sewa/Katering):** tanpa batas minimal, tarif **2%** (ada NPWP) atau **4%** (non-NPWP).
-  - Tetap menyediakan opsi override manual oleh **Bendahara** (misal untuk SKB/UMKM PPh Final 0,5% atau PPh Final Konstruksi).
-- [ ] Form perekaman **Kode Billing**, **NTPN**, dan unggah Bukti Penerimaan Negara (BPN) oleh **Bendahara**.
+## Fase 5: Modul `Administrasi` & Modul `Penyelesaian`
+
+### 5.1 Modul `Administrasi` (Alat Bantu Cetak Dokumen)
+- [ ] **Sumber Data & Independensi**: Menampilkan seluruh daftar transaksi yang sudah diinput di `Realisasi Pengadaan`, dan **tidak memblokir** proses di `Lembar Verifikasi`.
+- [ ] **Pemilihan Jenis Dokumen**: Staf PPK dapat memilih dokumen yang akan dicetak melalui *checkbox*/kolom per transaksi:
+  - `BAHP` (Berita Acara Hasil Pekerjaan)
+  - `BAST` (Berita Acara Serah Terima)
+  - `BAP` / `Kuitansi Pembayaran` (Berita Acara Pembayaran)
+- [ ] **Auto-Fill, Terbilang, & Penomoran**:
+  - Tarik otomatis nominal angka (contoh: `1.000.000`), konversi **terbilang otomatis** (contoh: `"Satu Juta Rupiah"`), serta data penyedia ke dalam template Word.
+  - Sediakan pemilih tanggal yang mendukung **tanggal mundur (*backdate*)**.
+  - Sediakan aksi **generate Nomor SPS** sebelum klik **`Cetak Word (.docx)`**.
+
+### 5.2 Modul `Penyelesaian`
+- [ ] **Lokasi & Pemicu Data**: Ditempatkan di menu `Pengadaan` tepat di bawah `Lembar Verifikasi`; hanya menampilkan transaksi/paket yang telah lolos validasi akhir **PPSPM**.
+- [ ] **Form Pencatatan Administratif**: Melalui tombol `Penyelesaian` / `Tambah Penyelesaian`, sediakan input **opsional (non-mandatory)** untuk:
+  - `Nomor Kontrak`
+  - `BST` (jika ada)
+  - `Nomor SPP`
+  - `Nomor SPM`
+  - `Nomor SP2D`
 
 ---
 
-### Task 6: Manajemen Kas & Uang Persediaan Bendahara (UP, TUP, GUP, SPBy, BKU, LPJ) — ⬜ Belum
-#### [NEW] `database/migrations/2026_12_14_000011_buat_tabel_kas_bendahara.php`
-- [ ] Membuat tabel `uang_persediaan`: `tahun_anggaran`, `jenis` (`UP`, `TUP`, `GUP`, `GUP_NIHIL`), `nomor_spm_sp2d`, `tanggal`, `nominal`, `batas_pertanggungjawaban` (khusus TUP), `status`, `keterangan`.
-- [ ] Membuat tabel `buku_kas_umum` (BKU): `tanggal`, `nomor_bukti` (SPBy/Kuitansi/SP2D), `uraian`, `pengajuan_id` (nullable), `sumber_dana` (`UP`, `TUP`, `LS`, `Pajak`), `debit` (penerimaan), `kredit` (pengeluaran), `saldo`.
-#### [NEW] `app/Http/Controllers/KasBendaharaController.php` & `resources/views/kas/`
-- [ ] Pengelolaan pagu & sisa kas **UP/TUP**, pengajuan revolving **GUP** (menghimpun transaksi jalur `UP/GU` yang belum di-GUP-kan), serta **GUP Nihil**.
-- [ ] Pencatatan **SPBy (Surat Perintah Bayar)** untuk transaksi UP/GU.
-- [ ] Tampilan **Buku Kas Umum (BKU)** bulanan dan rekap **LPJ Bendahara** (Saldo Awal, Penerimaan, Pengeluaran, Saldo Kas Tunai/Bank, & Saldo Pajak Belum Disetor).
+## Fase 6: Perbaikan Bug Teknis & QA Checklist
 
----
+### 6.1 Perbaikan Bug yang Ditemukan saat Walkthrough
+- [ ] **Investigasi & Perbaiki *500 Server Error* pada Upload/Submit**:
+  - Periksa *error* 500 saat proses klik nomor / unggah dokumen di `Lembar Verifikasi`.
+  - Periksa *error* 500 pada modul terkait lainnya (disebutkan saat *walkthrough* pada alur "tes waris" / "permohonan baru" saat unggah/submit).
+  - Pastikan seluruh endpoint upload mengembalikan kode HTTP `400`/`422` dengan pesan validasi yang ramah pengguna apabila ekstensi atau ukuran file tidak valid.
 
-### Task 7: Pengendalian SLA Pengujian (PMK 62/2023), RPD & Kartu Pengawasan Pagu — ⬜ Belum
-#### [NEW] `database/migrations/2026_12_14_000012_buat_tabel_rpd_dan_sla.php`
-- [ ] Membuat tabel `rencana_penarikan_dana` (RPD): `ro_kro_id`, `tahun`, `bulan` (1–12), `target_nominal`.
-- [ ] Menambahkan kolom timestamp tahap pada `pengajuan`: `diterima_ppk_at`, `diterima_bendahara_at`, `diterima_ppspm_at`, `batas_sla_ppspm_at`.
-#### [MODIFY] `app/Http/Controllers/RkaklController.php`, `app/Http/Controllers/DashboardController.php`, & `app/Http/Controllers/PengajuanController.php`
-- [ ] **Kartu Pengawasan Anggaran (Karwas):** halaman khusus **Manajer Anggaran** & **PPK** yang menampilkan tabel per RO/KRO: Pagu Awal, Revisi, Pagu Aktif, Total Komitmen Kontrak, Total Realisasi (LS + UP/GU), Persentase Serapan (%), dan Sisa Pagu Bebas.
-- [ ] **RPD vs Realisasi Bulanan:** perbandingan target penarikan dana per bulan/triwulan terhadap realisasi aktual (indikator deviasi IKPA).
-- [ ] **Indikator SLA Pengujian PMK 62/2023:** badge otomatis (*On Track* / *Mendekati Batas* / *Melewati SLA*) di antrean **PPSPM** (2 hari kerja UP/TUP, 4 hari GUP, 5 hari LS).
-
----
-
-### Task 8: Pelaporan Eksekutif, Audit Trail & Pembaruan Ekspor Word/Excel — ⬜ Belum
-#### [MODIFY] `app/Http/Controllers/ExportController.php` & `resources/views/pengajuan/show.blade.php`
-- [ ] Menampilkan rincian data procurement (**Jalur Pembayaran LS/UP/GU**, **Penyedia**, **Nomor Kontrak/BAST/SPP/SPM/SP2D**, dan **Ringkasan Pajak**) di halaman detail Lembar Verifikasi serta pada hasil ekspor **Word (`.docx`)** dan **Excel (`.xlsx`)**.
-#### [NEW] `app/Http/Controllers/LaporanController.php` & `resources/views/laporan/`
-- [ ] **Laporan Realisasi Anggaran (LRA)** per RO/KRO & periode (ekspor `.xlsx`).
-- [ ] **Daftar Register Kontrak & Monitoring Pencairan** (ekspor `.xlsx`).
-- [ ] **Rekapitulasi Pemotongan & Penyetoran Pajak (PPN/PPh + NTPN)** untuk persiapan e-Bupot Unifikasi (ekspor `.xlsx`).
-- [ ] **Audit Log:** pencatatan jejak perubahan penting (revisi pagu, perubahan kontrak, approval, void, penyetoran pajak) dengan timestamp dan user pelaku.
-
----
-
-## Verification Plan
-
-### Automated Tests
-Menjalankan test suite PHPUnit Laravel serta menambahkan feature test per modul baru (kalkulasi pajak, batas adendum 10%, batas pagu/HPS, BKU & revolving GUP, SLA):
-```bash
-php artisan test
-```
-
-### Manual Verification (Alur End-to-End Kementerian)
-1. **Manajer Anggaran (`anggaran@verifikasi.test`):** Input RO/KRO + Target RPD bulanan → cek Kartu Pengawasan & Dashboard Serapan Anggaran → uji Revisi Anggaran.
-2. **Staff PPK (`staf@verifikasi.test`):** Tambah Master Penyedia (NPWP + PKP) → Buat Paket Pengadaan (RUP, HPS, Kontrak, Jalur `LS` atau `UP/GU`) → Catat Termin/Adendum → Input Realisasi & Nomor Kontrak/BAST/SPP/SPM/SP2D → Unggah bukti di Lembar PPK.
-3. **PPK (`ppk@verifikasi.test`):** Validasi Void RO/KRO / Adendum → Verifikasi Lembar PPK (`✓` / `✗`) → Teruskan ke Bendahara.
-4. **Bendahara (`bendahara@verifikasi.test`):** Cek modul Pembayaran (`LS` / `UP/GU`) → Hitung & catat potongan pajak (PPN/PPh 22/23 + Kode Billing + NTPN) → Catat SPBy & BKU untuk jalur UP/GU → Verifikasi Lembar PPSPM & unggah bukti → Teruskan ke PPSPM.
-5. **PPSPM (`ppspm@verifikasi.test`):** Pantau indikator SLA PMK 62/2023 → Verifikasi akhir Lembar PPSPM → Selesaikan → Unduh Lembar Verifikasi `.docx` & `.xlsx` serta Laporan LRA/Pajak.
+### 6.2 Daftar Uji Verifikasi Akhir (QA)
+- [ ] Total pagu `Manajemen RKKL` (akun `51` + `52` + `53`) sama persis dengan akumulasi di Dashboard `Beranda`.
+- [ ] Akun `51` tersimpan di RKKL tetapi tidak muncul di daftar `RUP`.
+- [ ] Revisi anggaran otomatis memformat titik ribuan, menyimpan catatan opsional, dan memperbarui nominal di `Detail` RKKL serta `RUP`.
+- [ ] Memilih paket di `Realisasi Pengadaan` langsung menampilkan sisa pagu di panel kanan dan mewajibkan `Nama Transaksi`.
+- [ ] Upload di Bendahara otomatis memperbarui status dokumen pada tampilan Staf PPK dan PPK.
+- [ ] Aturan pop-up konfirmasi PPK/Bendahara dan penguncian tombol PPSPM berjalan sesuai matriks validasi.
+- [ ] Transaksi yang diselesaikan PPSPM berpindah dari statistik *Aktif* ke *Selesai* di Dashboard dan masuk ke daftar `Penyelesaian`.
+- [ ] Cetak `.docx` di `Administrasi` menghasilkan nominal, terbilang, tanggal (*backdate*), dan Nomor SPS dengan benar.

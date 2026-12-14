@@ -44,49 +44,60 @@
         <input class="in" id="nama" name="nama" value="{{ $v('nama') }}" maxlength="255" required placeholder="Contoh: Pengadaan Belanja Perlengkapan Komputer">
     </div>
     <div class="field">
-        <label class="lbl" for="metode_pemilihan">Metode pemilihan</label>
-        <input class="in" id="metode_pemilihan" name="metode_pemilihan" value="{{ $v('metode_pemilihan') }}" maxlength="100" required placeholder="Contoh: Pengadaan Langsung">
-    </div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-        <div class="field">
-            <label class="lbl" for="jenis_pengadaan">Jenis pengadaan</label>
-            <input class="in" id="jenis_pengadaan" name="jenis_pengadaan" value="{{ $v('jenis_pengadaan') }}" maxlength="100" required placeholder="Contoh: Barang">
-        </div>
-        <div class="field">
-            <label class="lbl" for="jenis_kontrak">Jenis kontrak</label>
-            @php $jk = old('jenis_kontrak', $paket->jenis_kontrak ?? ''); @endphp
-            <select class="in" id="jenis_kontrak" name="jenis_kontrak">
-                <option value="">Pilih jenis kontrak…</option>
-                @foreach (['Lumsum', 'Harga Satuan', 'Gabungan', 'Terima Jadi', 'Kontrak Payung'] as $opt)
-                    <option value="{{ $opt }}" @selected($jk === $opt)>{{ $opt }}</option>
-                @endforeach
-            </select>
-        </div>
-    </div>
-
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-        <div class="field">
-            <label class="lbl" for="nilai_hps">Nilai HPS (Rp)</label>
-            <input class="in" id="nilai_hps" type="number" step="0.01" min="0" name="nilai_hps" value="{{ $v('nilai_hps') }}" placeholder="Maks. sebesar Pagu RO/KRO">
-        </div>
-        <div class="field">
-            <label class="lbl" for="nilai_kontrak">Nilai Kontrak (Rp)</label>
-            <input class="in" id="nilai_kontrak" type="number" step="0.01" min="0" name="nilai_kontrak" value="{{ $v('nilai_kontrak') }}" placeholder="Maks. sebesar Nilai HPS">
-        </div>
-    </div>
-    <div class="field">
-        <label class="lbl" for="waktu_pelaksanaan">Waktu pelaksanaan</label>
-        <input class="in" id="waktu_pelaksanaan" name="waktu_pelaksanaan" value="{{ $v('waktu_pelaksanaan') }}" maxlength="100" required placeholder="Contoh: Maret – Mei 2026">
-    </div>
-
-    <div class="field">
-        <label class="lbl" for="jalur_pembayaran">Jalur pembayaran</label>
-        @php $jalur = old('jalur_pembayaran', $paket->jalur_pembayaran ?? 'LS'); @endphp
-        <select class="in" id="jalur_pembayaran" name="jalur_pembayaran" required>
-            <option value="LS" @selected($jalur === 'LS')>LS (Langsung ke Rekanan)</option>
-            <option value="UP/GU" @selected($jalur === 'UP/GU')>UP/GU (Uang Persediaan melalui Bendahara)</option>
+        <label class="lbl" for="metode_pemilihan">Rencana Metode Pemilihan</label>
+        @php $mp = old('metode_pemilihan', $paket->metode_pemilihan ?? ''); @endphp
+        <select class="in" id="metode_pemilihan" name="metode_pemilihan" required>
+            <option value="">Pilih Metode Pemilihan…</option>
+            @foreach (['E-Purchasing', 'Pengadaan Langsung', 'Penunjukan Langsung', 'Seleksi', 'Tender', 'Tender Cepat'] as $opt)
+                <option value="{{ $opt }}" @selected($mp === $opt)>{{ $opt }}</option>
+            @endforeach
         </select>
     </div>
+    <div class="field">
+        <label class="lbl" for="jenis_pengadaan">Jenis Pengadaan</label>
+        @php $jp = old('jenis_pengadaan', $paket->jenis_pengadaan ?? ''); @endphp
+        <select class="in" id="jenis_pengadaan" name="jenis_pengadaan" required>
+            <option value="">Pilih Daftar Jenis Pengadaan…</option>
+            @foreach (['Barang', 'Jasa Konsultansi', 'Jasa Lainnya', 'Pekerjaan Konstruksi'] as $opt)
+                <option value="{{ $opt }}" @selected($jp === $opt)>{{ $opt }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="field">
+        <label class="lbl">Pelaksanaan Kontrak</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+                <label class="muted" for="bulan_awal" style="font-size:.85rem; display:block; margin-bottom:4px;">Awal</label>
+                <input class="in" id="bulan_awal" type="month" required>
+            </div>
+            <div>
+                <label class="muted" for="bulan_akhir" style="font-size:.85rem; display:block; margin-bottom:4px;">Akhir</label>
+                <input class="in" id="bulan_akhir" type="month" required>
+            </div>
+        </div>
+        <input type="hidden" id="waktu_pelaksanaan" name="waktu_pelaksanaan" value="{{ $v('waktu_pelaksanaan') }}">
+    </div>
+    <script>
+    (function () {
+        const bulanNama = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const awal = document.getElementById('bulan_awal');
+        const akhir = document.getElementById('bulan_akhir');
+        const target = document.getElementById('waktu_pelaksanaan');
+        const fmt = (ym) => {
+            if (!ym || !ym.includes('-')) return '';
+            const [y, m] = ym.split('-');
+            return (bulanNama[parseInt(m, 10) - 1] || '') + ' ' + y;
+        };
+        const sync = () => {
+            if (awal.value && akhir.value) {
+                target.value = fmt(awal.value) + ' – ' + fmt(akhir.value);
+            }
+        };
+        awal.addEventListener('change', sync);
+        akhir.addEventListener('change', sync);
+        awal.closest('form').addEventListener('submit', sync);
+    })();
+    </script>
 
     <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
     <h3 style="margin: 0 0 12px; font-size: 1.05rem;">Dokumen Kontrak &amp; Pencairan (Opsional / Diisi Staff PPK)</h3>

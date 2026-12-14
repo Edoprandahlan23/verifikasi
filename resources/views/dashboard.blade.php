@@ -53,42 +53,42 @@
 <div class="kpi-grid">
     <div class="kpi-card">
         <div class="kpi-top">
-            <span class="kpi-label">{{ $admin ? 'Total Pengajuan Proses' : 'Antrean Menunggu Anda' }}</span>
+            <span class="kpi-label">Data Proses / Transaksi Aktif</span>
             <div class="kpi-ico warn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             </div>
         </div>
         <div class="kpi-val warn">{{ $proses }}</div>
         <div class="kpi-foot">
-            <span>{{ $admin ? 'Belum tuntas' : 'Perlu diperiksa sekarang' }}</span>
+            <span>Nilai Transaksi Aktif: <b>{{ $rupiah($nilaiAktif ?? 0) }}</b></span>
             <a href="{{ route('pengajuan.index') }}">Buka Antrean &rarr;</a>
         </div>
     </div>
 
     <div class="kpi-card">
         <div class="kpi-top">
-            <span class="kpi-label">{{ $admin ? 'Pengajuan Tuntas' : 'Selesai Diproses' }}</span>
+            <span class="kpi-label">Data Selesai / Akumulasi Realisasi</span>
             <div class="kpi-ico ok">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
         </div>
         <div class="kpi-val ok">{{ $selesai }}</div>
         <div class="kpi-foot">
-            <span>{{ $user->peran === 'ppspm' || $admin ? 'Tuntas seluruh tahap' : 'Sudah diteruskan ke tahap berikutnya' }}</span>
+            <span>Total Realisasi: <b>{{ $rupiah($nilaiSelesai ?? 0) }}</b></span>
+            <span>{{ $persenTuntas }}% selesai</span>
         </div>
     </div>
 
     <div class="kpi-card">
         <div class="kpi-top">
-            <span class="kpi-label">{{ $admin ? 'Tingkat Penyelesaian' : 'Nilai Antrean Aktif' }}</span>
+            <span class="kpi-label">Total Pagu DIPA (RKKL)</span>
             <div class="kpi-ico primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
             </div>
         </div>
-        <div class="kpi-val">{{ $admin ? $persenTuntas.'%' : $rupiah($nominalAntrean) }}</div>
+        <div class="kpi-val">{{ $rupiah($totalPaguDipa ?? 0) }}</div>
         <div class="kpi-foot">
-            <span>{{ $admin ? 'Rasio pengajuan tuntas' : 'Akumulasi nominal antrean Anda' }}</span>
-            <span>{{ $persenTuntas }}% selesai</span>
+            <span>Akumulasi otomatis dari Manajemen RKKL</span>
         </div>
     </div>
 </div>

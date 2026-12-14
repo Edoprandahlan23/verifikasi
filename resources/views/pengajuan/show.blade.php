@@ -106,16 +106,30 @@
         $editUp = $giliran && $user->peran === $up;
         $editAp = $giliran && $user->peran === $ap;
         $diterima = $dokumen->filter(fn ($d) => optional($d['rows']->get($ap))->hasil === 'ada')->count();
+        $terbuka = match (true) {
+            in_array($user->peran, ['staf_ppk', 'ppk'], true) => $set === 'ppk',
+            in_array($user->peran, ['bendahara', 'ppspm'], true) => $set === 'ppspm',
+            default => true,
+        };
     @endphp
 
-    <div class="card">
-        <div class="sec-head">
+    <style>
+        details.card > summary::-webkit-details-marker { display: none; }
+        details.card .chev { transition: transform .2s ease; flex-shrink: 0; }
+        details.card[open] > summary .chev { transform: rotate(180deg); }
+    </style>
+
+    <details class="card" {{ $terbuka ? 'open' : '' }}>
+        <summary class="sec-head" style="cursor:pointer; user-select:none; list-style:none;">
             <div>
-                <div class="card-title" style="margin:0">{{ Peran::LABEL_SET[$set] }}</div>
+                <div class="card-title" style="margin:0; display:flex; align-items:center; gap:8px;">
+                    {{ Peran::LABEL_SET[$set] }}
+                    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
                 <div class="peran-flow">{{ $labelPeran[$up] }} mengunggah bukti → {{ $labelPeran[$ap] }} memberi centang / silang</div>
             </div>
             <span class="prog">{{ $diterima }} dari {{ $dokumen->count() }} dokumen diterima {{ $labelPeran[$ap] }}</span>
-        </div>
+        </summary>
 
         <div class="table-wrap">
             <table class="tbl">
@@ -150,10 +164,19 @@
                             <td>
                                 @if (! $rU)
                                     -
-                                @elseif ($editUp)
-                                    <input class="in sm" type="file" name="file[{{ $rU->id }}]" accept=".pdf,.jpg,.jpeg,.png" style="padding-top:6px">
+                                @elseif ($editUp || ($giliran && $user->peran === 'bendahara' && $set === 'ppk' && empty($rU->file_path)))
+                                    <input id="file-{{ $rU->id }}" type="file" name="file[{{ $rU->id }}]" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="tampilkanFileDipilih(this, {{ $rU->id }})">
                                     @if ($rU->file_path)
-                                        <a class="file-link" href="{{ asset('storage/'.$rU->file_path) }}" target="_blank" rel="noopener">Lihat bukti tersimpan</a>
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <span class="badge ada" id="status-file-{{ $rU->id }}">Terunggah</span>
+                                            <a class="btn btn-outline btn-sm" href="{{ asset('storage/'.$rU->file_path) }}" target="_blank" rel="noopener">Lihat</a>
+                                            <label for="file-{{ $rU->id }}" class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">Ganti</label>
+                                        </div>
+                                    @else
+                                        <div id="wrap-file-{{ $rU->id }}" data-belum-nama="{{ $t->dokumen->nama ?? '-' }}" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <span class="badge ada" id="status-file-{{ $rU->id }}" style="display:none;"></span>
+                                            <label for="file-{{ $rU->id }}" class="btn btn-outline btn-sm" id="lbl-file-{{ $rU->id }}" style="cursor:pointer; margin:0;">⬆ Unggah Bukti</label>
+                                        </div>
                                     @endif
                                 @else
                                     <span class="badge {{ $rU->hasil }}">{{ $hasilBadge[$rU->hasil] ?? $rU->hasil }}</span>
@@ -208,7 +231,7 @@
                 </tbody>
             </table>
         </div>
-    </div>
+    </details>
 @endforeach
 
 {{-- Keputusan (di dalam form yang sama) --}}
@@ -229,9 +252,16 @@
                 </div>
             @endif
 
+            @php
+                $ppspmBolehSetuju = $user->peran !== 'ppspm'
+                    || $pengajuan->checklist()->whereIn('peran', ['staf_ppk', 'bendahara'])->whereNull('file_path')->doesntExist();
+            @endphp
+
             <div class="decide" style="margin-top:0">
                 <button class="btn btn-outline" type="submit" formaction="{{ route('pengajuan.checklist', $pengajuan) }}">Simpan saja</button>
-                <button class="btn btn-gold" type="submit" name="keputusan" value="setuju">{{ $labelSetuju }}</button>
+                @if ($ppspmBolehSetuju)
+                    <button class="btn btn-gold" type="submit" name="keputusan" value="setuju" id="btnSetuju" onclick="return konfirmasiDokumenKosong(event);">{{ $labelSetuju }}</button>
+                @endif
                 @if ($tahap > 1)
                     <button class="btn btn-danger" type="submit" name="keputusan" value="tolak" id="btnTolak">Kembalikan ke {{ Peran::labelTahap($tahap - 1) }}</button>
                 @endif
@@ -246,10 +276,13 @@
     </div>
 @endif
 
-{{-- Riwayat --}}
-<div class="card">
-    <div class="card-title">Riwayat Verifikasi</div>
-    <p class="card-sub">Catatan permanen setiap keputusan (tidak dapat diubah).</p>
+{{-- Riwayat (Collapsible) --}}
+<details class="card">
+    <summary class="card-title" style="cursor:pointer; user-select:none; list-style:none; display:flex; align-items:center; gap:8px;">
+        Riwayat Verifikasi
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <p class="card-sub" style="margin-top:8px;">Catatan permanen setiap keputusan (tidak dapat diubah).</p>
 
     <div class="table-wrap">
         <table class="tbl">
@@ -279,11 +312,70 @@
             </tbody>
         </table>
     </div>
-</div>
+</details>
 @endsection
+
+<div id="modal-konfirmasi-kosong" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); backdrop-filter:blur(2px); z-index:999; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this) this.style.display='none'">
+    <div class="card" style="width:100%; max-width:520px; padding:0; box-shadow:0 20px 50px rgba(15,23,42,.28); margin:0; overflow:hidden;">
+        <div style="padding:18px 22px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+            <div class="card-title" style="margin:0;">Konfirmasi Dokumen Belum Lengkap</div>
+            <button type="button" onclick="document.getElementById('modal-konfirmasi-kosong').style.display='none'" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:8px; font-size:1.2rem; cursor:pointer; color:#475569;">&times;</button>
+        </div>
+        <div style="padding:18px 22px;">
+            <p class="muted" style="margin:0 0 12px;">Dokumen berikut masih belum diunggah. Apakah Anda yakin ingin meneruskan?</p>
+            <ul id="list-dokumen-kosong" style="margin:0 0 16px; padding-left:20px; max-height:200px; overflow-y:auto; color:#0f172a; font-size:.92rem; line-height:1.6;"></ul>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-konfirmasi-kosong').style.display='none'">Batal</button>
+                <button type="button" class="btn btn-gold" id="btnKonfirmasiLanjut">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @push('scripts')
 <script>
+    function tampilkanFileDipilih(input, id) {
+        if (!input.files || !input.files[0]) return;
+        var nama = input.files[0].name;
+        var badge = document.getElementById('status-file-' + id);
+        var wrap = document.getElementById('wrap-file-' + id);
+        var lbl = document.getElementById('lbl-file-' + id);
+        if (badge) {
+            badge.textContent = '✓ ' + (nama.length > 22 ? nama.slice(0, 20) + '…' : nama);
+            badge.style.display = 'inline-flex';
+        }
+        if (wrap) wrap.removeAttribute('data-belum-nama');
+        if (lbl) lbl.textContent = 'Ganti';
+    }
+
+    var lanjutSubmit = false;
+    function konfirmasiDokumenKosong(e) {
+        if (lanjutSubmit) return true;
+        var items = document.querySelectorAll('[data-belum-nama]');
+        var list = document.getElementById('list-dokumen-kosong');
+        if (items.length > 0 && list) {
+            e.preventDefault();
+            list.innerHTML = '';
+            items.forEach(function (el) {
+                var li = document.createElement('li');
+                li.textContent = el.getAttribute('data-belum-nama');
+                list.appendChild(li);
+            });
+            document.getElementById('modal-konfirmasi-kosong').style.display = 'flex';
+            return false;
+        }
+        return true;
+    }
+
+    var btnKonfirmasiLanjut = document.getElementById('btnKonfirmasiLanjut');
+    if (btnKonfirmasiLanjut) {
+        btnKonfirmasiLanjut.addEventListener('click', function () {
+            lanjutSubmit = true;
+            document.getElementById('modal-konfirmasi-kosong').style.display = 'none';
+            document.getElementById('btnSetuju').click();
+        });
+    }
+
     var btnTolak = document.getElementById('btnTolak');
     if (btnTolak) {
         btnTolak.addEventListener('click', function (e) {

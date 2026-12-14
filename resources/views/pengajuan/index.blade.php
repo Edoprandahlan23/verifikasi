@@ -18,7 +18,7 @@
 </div>
 
 <form class="card filters" method="GET" action="{{ route('pengajuan.index') }}">
-    <input class="in" type="text" name="q" value="{{ request('q') }}" placeholder="Cari nomor / uraian">
+    <input class="in" type="text" name="q" value="{{ request('q') }}" placeholder="Cari nomor / nama transaksi">
 
     <select class="in" name="jenis">
         <option value="">Semua jenis</option>
@@ -45,7 +45,7 @@
                 <tr>
                     <th>Nomor</th>
                     <th>Jenis</th>
-                    <th>Uraian</th>
+                    <th>Nama Transaksi</th>
                     <th class="r">Nominal</th>
                     <th>Posisi</th>
                     <th>Status</th>

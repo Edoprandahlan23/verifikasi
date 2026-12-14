@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AdministrasiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\MasterController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PenyediaController;
+use App\Http\Controllers\PenyelesaianController;
 use App\Http\Controllers\RealisasiController;
 use App\Http\Controllers\RevisiAnggaranController;
 use App\Http\Controllers\RkaklController;
@@ -79,4 +81,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/master/jenis/{jenis}', [MasterController::class, 'destroyJenis'])->name('master.jenis.destroy');
     Route::post('/master/jenis/{jenis}/dokumen', [MasterController::class, 'storeDokumen'])->name('master.dokumen.store');
     Route::delete('/master/dokumen/{template}', [MasterController::class, 'destroyDokumen'])->name('master.dokumen.destroy');
+
+    // Fase 5: Penyelesaian & Administrasi (Cetak Dokumen)
+    Route::get('/penyelesaian', [PenyelesaianController::class, 'index'])->name('penyelesaian.index');
+    Route::post('/penyelesaian/{pengajuan}', [PenyelesaianController::class, 'simpan'])->name('penyelesaian.simpan');
+
+    Route::get('/administrasi', [AdministrasiController::class, 'index'])->name('administrasi.index');
+    Route::post('/administrasi/{pengajuan}/cetak', [AdministrasiController::class, 'cetak'])->name('administrasi.cetak');
 });

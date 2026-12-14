@@ -46,7 +46,7 @@
                     @endforeach
                 </select>
                 <input class="in sebelum" type="text" readonly placeholder="Sebelum" tabindex="-1">
-                <input class="in" type="number" name="item[{{ $i }}][nominal_sesudah]" value="{{ $b['nominal_sesudah'] ?? '' }}" min="0" step="1" placeholder="Sesudah (Rp)" required>
+                <input class="in rupiah-input" type="text" inputmode="numeric" name="item[{{ $i }}][nominal_sesudah]" value="{{ isset($b['nominal_sesudah']) && $b['nominal_sesudah'] !== '' ? number_format((float) $b['nominal_sesudah'], 0, ',', '.') : '' }}" placeholder="Sesudah (Rp)" required>
                 <button type="button" class="btn btn-danger btn-sm hapus">Hapus</button>
             </div>
         @endforeach
