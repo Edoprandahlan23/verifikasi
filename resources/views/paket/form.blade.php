@@ -1,0 +1,175 @@
+@extends('layouts.app')
+
+@section('title', $paket ? 'Revisi Paket' : 'Tambah Paket')
+
+@section('content')
+@php
+    $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    $pilih = old('ro_kro_id', $paket->ro_kro_id ?? '');
+    $v = fn ($k) => old($k, $paket->$k ?? '');
+@endphp
+<div class="page-head">
+    <div>
+        <h2 class="h2">{{ $paket ? 'Revisi Paket Pengadaan' : 'Tambah Paket Pengadaan' }}</h2>
+        <p class="muted">Pilih RO/KRO, lalu isi data sesuai RUP yang diumumkan pada SPSE.</p>
+    </div>
+</div>
+
+<form class="card" method="POST" action="{{ $paket ? route('paket.update', $paket) : route('paket.store') }}" style="max-width:760px">
+    @csrf
+    @if ($paket) @method('PUT') @endif
+
+    <div class="field">
+        <label class="lbl" for="ro_kro_id">RO/KRO (pos anggaran)</label>
+        <select class="in" id="ro_kro_id" name="ro_kro_id" required>
+            <option value="">Pilih RO/KRO…</option>
+            @foreach ($roList as $ro)
+                <option value="{{ $ro->id }}" data-pagu="{{ (float) $ro->pagu }}" @selected((string) $pilih === (string) $ro->id)>{{ $ro->kode }} · {{ $ro->nama }}{{ $ro->aktif() ? '' : ' ('.$ro->statusLabel().')' }}</option>
+            @endforeach
+        </select>
+        <div class="hint">Hanya RO/KRO aktif yang belum punya paket. RO/KRO belum ada? Minta Bagian Anggaran, atau <a href="{{ route('rkakl.index') }}">tambah di Manajemen RKAKL</a>.</div>
+    </div>
+
+    <div class="field">
+        <label class="lbl" for="pagu">Total pagu (otomatis dari RO/KRO)</label>
+        <input class="in" id="pagu" type="text" readonly tabindex="-1" value="{{ $paket ? $rupiah($paket->totalPagu()) : '' }}">
+    </div>
+
+    <div class="field">
+        <label class="lbl" for="kode_rup">Kode RUP</label>
+        <input class="in" id="kode_rup" name="kode_rup" value="{{ $v('kode_rup') }}" maxlength="50" required>
+    </div>
+    <div class="field">
+        <label class="lbl" for="nama">Nama paket</label>
+        <input class="in" id="nama" name="nama" value="{{ $v('nama') }}" maxlength="255" required placeholder="Contoh: Pengadaan Belanja Perlengkapan Komputer">
+    </div>
+    <div class="field">
+        <label class="lbl" for="metode_pemilihan">Metode pemilihan</label>
+        <input class="in" id="metode_pemilihan" name="metode_pemilihan" value="{{ $v('metode_pemilihan') }}" maxlength="100" required placeholder="Contoh: Pengadaan Langsung">
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="field">
+            <label class="lbl" for="jenis_pengadaan">Jenis pengadaan</label>
+            <input class="in" id="jenis_pengadaan" name="jenis_pengadaan" value="{{ $v('jenis_pengadaan') }}" maxlength="100" required placeholder="Contoh: Barang">
+        </div>
+        <div class="field">
+            <label class="lbl" for="jenis_kontrak">Jenis kontrak</label>
+            @php $jk = old('jenis_kontrak', $paket->jenis_kontrak ?? ''); @endphp
+            <select class="in" id="jenis_kontrak" name="jenis_kontrak">
+                <option value="">Pilih jenis kontrak…</option>
+                @foreach (['Lumsum', 'Harga Satuan', 'Gabungan', 'Terima Jadi', 'Kontrak Payung'] as $opt)
+                    <option value="{{ $opt }}" @selected($jk === $opt)>{{ $opt }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="field">
+            <label class="lbl" for="nilai_hps">Nilai HPS (Rp)</label>
+            <input class="in" id="nilai_hps" type="number" step="0.01" min="0" name="nilai_hps" value="{{ $v('nilai_hps') }}" placeholder="Maks. sebesar Pagu RO/KRO">
+        </div>
+        <div class="field">
+            <label class="lbl" for="nilai_kontrak">Nilai Kontrak (Rp)</label>
+            <input class="in" id="nilai_kontrak" type="number" step="0.01" min="0" name="nilai_kontrak" value="{{ $v('nilai_kontrak') }}" placeholder="Maks. sebesar Nilai HPS">
+        </div>
+    </div>
+    <div class="field">
+        <label class="lbl" for="waktu_pelaksanaan">Waktu pelaksanaan</label>
+        <input class="in" id="waktu_pelaksanaan" name="waktu_pelaksanaan" value="{{ $v('waktu_pelaksanaan') }}" maxlength="100" required placeholder="Contoh: Maret – Mei 2026">
+    </div>
+
+    <div class="field">
+        <label class="lbl" for="jalur_pembayaran">Jalur pembayaran</label>
+        @php $jalur = old('jalur_pembayaran', $paket->jalur_pembayaran ?? 'LS'); @endphp
+        <select class="in" id="jalur_pembayaran" name="jalur_pembayaran" required>
+            <option value="LS" @selected($jalur === 'LS')>LS (Langsung ke Rekanan)</option>
+            <option value="UP/GU" @selected($jalur === 'UP/GU')>UP/GU (Uang Persediaan melalui Bendahara)</option>
+        </select>
+    </div>
+
+    <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
+    <h3 style="margin: 0 0 12px; font-size: 1.05rem;">Dokumen Kontrak &amp; Pencairan (Opsional / Diisi Staff PPK)</h3>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="field">
+            <label class="lbl" for="penyedia_id">Pilih dari Master Penyedia</label>
+            @php $pid = old('penyedia_id', $paket->penyedia_id ?? ''); @endphp
+            <select class="in" id="penyedia_id" name="penyedia_id">
+                <option value="">-- Pilih Penyedia (opsional) --</option>
+                @foreach ($penyediaList as $pen)
+                    <option value="{{ $pen->id }}" @selected((string) $pid === (string) $pen->id)>{{ $pen->nama }}{{ $pen->is_pkp ? ' (PKP)' : '' }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label class="lbl" for="nama_penyedia">Nama penyedia / rekanan (manual)</label>
+            <input class="in" id="nama_penyedia" name="nama_penyedia" value="{{ $v('nama_penyedia') }}" maxlength="255" placeholder="Otomatis terisi jika memilih Master Penyedia">
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="field">
+            <label class="lbl" for="nomor_kontrak">Nomor Kontrak / SPK</label>
+            <input class="in" id="nomor_kontrak" name="nomor_kontrak" value="{{ $v('nomor_kontrak') }}" maxlength="100">
+        </div>
+        <div class="field">
+            <label class="lbl" for="tanggal_kontrak">Tanggal Kontrak / SPK</label>
+            <input class="in" id="tanggal_kontrak" type="date" name="tanggal_kontrak" value="{{ $v('tanggal_kontrak') }}">
+        </div>
+
+        <div class="field">
+            <label class="lbl" for="nomor_bast">Nomor BAST</label>
+            <input class="in" id="nomor_bast" name="nomor_bast" value="{{ $v('nomor_bast') }}" maxlength="100">
+        </div>
+        <div class="field">
+            <label class="lbl" for="tanggal_bast">Tanggal BAST</label>
+            <input class="in" id="tanggal_bast" type="date" name="tanggal_bast" value="{{ $v('tanggal_bast') }}">
+        </div>
+
+        <div class="field">
+            <label class="lbl" for="nomor_spp">Nomor SPP</label>
+            <input class="in" id="nomor_spp" name="nomor_spp" value="{{ $v('nomor_spp') }}" maxlength="100">
+        </div>
+        <div class="field">
+            <label class="lbl" for="tanggal_spp">Tanggal SPP</label>
+            <input class="in" id="tanggal_spp" type="date" name="tanggal_spp" value="{{ $v('tanggal_spp') }}">
+        </div>
+
+        <div class="field">
+            <label class="lbl" for="nomor_spm">Nomor SPM</label>
+            <input class="in" id="nomor_spm" name="nomor_spm" value="{{ $v('nomor_spm') }}" maxlength="100">
+        </div>
+        <div class="field">
+            <label class="lbl" for="tanggal_spm">Tanggal SPM</label>
+            <input class="in" id="tanggal_spm" type="date" name="tanggal_spm" value="{{ $v('tanggal_spm') }}">
+        </div>
+
+        <div class="field">
+            <label class="lbl" for="nomor_sp2d">Nomor SP2D</label>
+            <input class="in" id="nomor_sp2d" name="nomor_sp2d" value="{{ $v('nomor_sp2d') }}" maxlength="100">
+        </div>
+        <div class="field">
+            <label class="lbl" for="tanggal_sp2d">Tanggal SP2D</label>
+            <input class="in" id="tanggal_sp2d" type="date" name="tanggal_sp2d" value="{{ $v('tanggal_sp2d') }}">
+        </div>
+    </div>
+
+    <div class="decide">
+        <button class="btn btn-navy" type="submit">Simpan &amp; Proses</button>
+        <a class="btn btn-outline" href="{{ route('paket.index') }}">Batal</a>
+    </div>
+</form>
+
+<script>
+(function () {
+    var sel = document.getElementById('ro_kro_id'), pagu = document.getElementById('pagu');
+    function segarkan() {
+        var o = sel.options[sel.selectedIndex];
+        pagu.value = o && o.dataset.pagu !== undefined ? 'Rp ' + Number(o.dataset.pagu).toLocaleString('id-ID') : '';
+    }
+    sel.addEventListener('change', segarkan);
+    segarkan();
+})();
+</script>
+@endsection

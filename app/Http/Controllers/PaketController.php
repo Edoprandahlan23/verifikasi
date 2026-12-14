@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PaketPengadaan;
+use App\Models\Pengajuan;
+use App\Models\Penyedia;
+use App\Models\RoKro;
+use App\Services\KelolaPaket;
+use DomainException;
+use Illuminate\Http\Request;
+
+/** Paket Pengadaan (Staf PPK) dan Pembayaran (Bendahara, hanya lihat) */
+class PaketController extends Controller
+{
+    public function __construct(private KelolaPaket $paket)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        $this->khusus($request, 'staf_ppk');
+
+        $items = PaketPengadaan::with('roKro')->latest()->get();
+
+        return view('paket.index', [
+            'items' => $items,
+            'jumlah' => $items->count(),
+            'total' => $items->sum(fn ($p) => $p->totalPagu()),
+        ]);
+    }
+
+    public function create(Request $request)
+    {
+        $this->khusus($request, 'staf_ppk');
+
+        return view('paket.form', [
+            'paket' => null,
+            'roList' => $this->roTersedia(null),
+            'penyediaList' => Penyedia::orderBy('nama')->get(),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $this->khusus($request, 'staf_ppk');
+
+        try {
+            $this->paket->simpan($request->user(), $this->validasi($request));
+        } catch (DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('paket.index')->with('ok', 'Paket pengadaan dicatat dan tampil pada modul Pembayaran Bendahara.');
+    }
+
+    public function edit(Request $request, PaketPengadaan $paket)
+    {
+        $this->khusus($request, 'staf_ppk');
+
+        return view('paket.form', [
+            'paket' => $paket->load('roKro'),
+            'roList' => $this->roTersedia($paket),
+            'penyediaList' => Penyedia::orderBy('nama')->get(),
+        ]);
+    }
+
+    public function update(Request $request, PaketPengadaan $paket)
+    {
+        $this->khusus($request, 'staf_ppk');
+
+        try {
+            $this->paket->simpan($request->user(), $this->validasi($request), $paket);
+        } catch (DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('paket.index')->with('ok', 'Paket pengadaan diperbarui.');
+    }
+
+    public function destroy(Request $request, PaketPengadaan $paket)
+    {
+        $this->khusus($request, 'staf_ppk');
+
+        try {
+            $this->paket->hapus($request->user(), $paket);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('paket.index')->with('ok', 'Paket pengadaan dihapus.');
+    }
+
+    /** Modul Pembayaran Bendahara: RO/KRO, nominal, nama paket. RO/KRO yang sudah void tidak ditampilkan. */
+    public function pembayaran(Request $request)
+    {
+        $this->khusus($request, 'bendahara');
+
+        $items = PaketPengadaan::with('roKro')
+            ->whereHas('roKro', fn ($q) => $q->where('status', '!=', 'void'))
+            ->latest()
+            ->get();
+
+        $realisasi = Pengajuan::whereIn('paket_id', $items->pluck('id'))
+            ->get()
+            ->groupBy('paket_id')
+            ->map(fn ($g) => (float) $g->filter(fn ($p) => $p->sudahDibayar())->sum('nominal'));
+
+        return view('paket.pembayaran', compact('items', 'realisasi'));
+    }
+
+    private function validasi(Request $request): array
+    {
+        return $request->validate([
+            'ro_kro_id' => ['required', 'integer', 'exists:ro_kro,id'],
+            'kode_rup' => ['required', 'string', 'max:50'],
+            'nama' => ['required', 'string', 'max:255'],
+            'metode_pemilihan' => ['required', 'string', 'max:100'],
+            'jenis_pengadaan' => ['required', 'string', 'max:100'],
+            'jenis_kontrak' => ['nullable', 'string', 'max:50'],
+            'nilai_hps' => ['nullable', 'numeric', 'min:0'],
+            'nilai_kontrak' => ['nullable', 'numeric', 'min:0'],
+            'waktu_pelaksanaan' => ['required', 'string', 'max:100'],
+            'jalur_pembayaran' => ['required', 'in:LS,UP/GU'],
+            'penyedia_id' => ['nullable', 'integer', 'exists:penyedia,id'],
+            'nama_penyedia' => ['nullable', 'string', 'max:255'],
+            'nomor_kontrak' => ['nullable', 'string', 'max:100'],
+            'tanggal_kontrak' => ['nullable', 'date'],
+            'nomor_bast' => ['nullable', 'string', 'max:100'],
+            'tanggal_bast' => ['nullable', 'date'],
+            'nomor_spp' => ['nullable', 'string', 'max:100'],
+            'tanggal_spp' => ['nullable', 'date'],
+            'nomor_spm' => ['nullable', 'string', 'max:100'],
+            'tanggal_spm' => ['nullable', 'date'],
+            'nomor_sp2d' => ['nullable', 'string', 'max:100'],
+            'tanggal_sp2d' => ['nullable', 'date'],
+        ]);
+    }
+
+    /** RO/KRO aktif yang belum punya paket (ditambah RO/KRO milik paket yang sedang diedit) */
+    private function roTersedia(?PaketPengadaan $paket)
+    {
+        return RoKro::where(function ($q) use ($paket) {
+            $q->where(fn ($w) => $w->where('status', 'aktif')->whereDoesntHave('paket'));
+            if ($paket) {
+                $q->orWhere('id', $paket->ro_kro_id);
+            }
+        })->orderBy('kode')->get();
+    }
+
+    private function khusus(Request $request, string $peran): void
+    {
+        abort_unless($request->user()->peran === $peran, 403, 'Halaman ini khusus untuk peran lain.');
+    }
+}

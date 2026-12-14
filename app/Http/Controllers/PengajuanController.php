@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\JenisPertanggungjawaban;
+use App\Models\PaketPengadaan;
+use App\Models\Pengajuan;
+use App\Services\AlurPengajuan;
+use App\Support\Peran;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class PengajuanController extends Controller
+{
+    public function __construct(private AlurPengajuan $alur)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses lembar verifikasi.');
+
+        $q = Pengajuan::with('jenis')->latest();
+
+        if ($s = $request->query('q')) {
+            $q->where(fn ($w) => $w->where('nomor', 'like', "%{$s}%")->orWhere('uraian', 'like', "%{$s}%"));
+        }
+        if ($j = $request->query('jenis')) {
+            $q->where('jenis_id', $j);
+        }
+        if ($st = $request->query('status')) {
+            $q->where('status', $st);
+        }
+
+        $items = $q->paginate(15)->withQueryString();
+        $jenisList = JenisPertanggungjawaban::orderBy('urutan')->get();
+
+        return view('pengajuan.index', compact('items', 'jenisList'));
+    }
+
+    public function create(Request $request)
+    {
+        abort_unless($request->user()->peran === 'staf_ppk', 403, 'Hanya Staf PPK yang dapat membuat pengajuan.');
+
+        $jenisList = JenisPertanggungjawaban::where('aktif', true)->orderBy('urutan')->get();
+
+        // Realisasi hanya dari paket yang RO/KRO-nya masih aktif
+        $paketList = PaketPengadaan::with('roKro')
+            ->withSum('pengajuan as terpakai', 'nominal')
+            ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif'))
+            ->latest()
+            ->get();
+
+        return view('pengajuan.create', compact('jenisList', 'paketList'));
+    }
+
+    public function store(Request $request)
+    {
+        abort_unless($request->user()->peran === 'staf_ppk', 403, 'Hanya Staf PPK yang dapat membuat pengajuan.');
+
+        $data = $request->validate([
+            'paket_id' => ['required', 'exists:paket_pengadaan,id'],
+            'jenis_id' => ['required', 'exists:jenis_pertanggungjawaban,id'],
+            'nomor' => ['required', 'string', 'max:100', 'unique:pengajuan,nomor'],
+            'uraian' => ['required', 'string', 'max:2000'],
+            'nominal' => ['required', 'numeric', 'min:0'],
+            'mak' => ['nullable', 'string', 'max:100'],
+            'pelaksana' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $p = $this->alur->buat(
+                $request->user(),
+                (int) $data['jenis_id'],
+                $data['nomor'],
+                $data['uraian'],
+                (float) $data['nominal'],
+                $data['mak'] ?? null,
+                $data['pelaksana'] ?? null,
+                (int) $data['paket_id'],
+            );
+        } catch (\DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('pengajuan.show', $p)->with('ok', 'Pengajuan dibuat. Isi checklist dan unggah bukti, lalu kirim ke PPK.');
+    }
+
+    public function show(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses lembar verifikasi.');
+
+        $pengajuan->load(['jenis', 'pembuat', 'riwayat.pelaku']);
+
+        $baris = $pengajuan->checklist()->with('template.dokumen')->get();
+
+        // $lembar['ppk'|'ppspm'] = daftar dokumen; tiap dokumen membawa baris pengunggah dan penyetuju
+        $lembar = [];
+        foreach (array_keys(Peran::PASANGAN) as $set) {
+            $perSet = $baris->filter(fn ($b) => $b->template->set_checklist === $set);
+            if ($perSet->isEmpty()) {
+                continue;
+            }
+
+            $lembar[$set] = $perSet
+                ->groupBy('template_id')
+                ->map(fn ($grup) => [
+                    'template' => $grup->first()->template,
+                    'rows' => $grup->keyBy('peran'),
+                ])
+                ->sortBy(fn ($d) => $d['template']->urutan)
+                ->values();
+        }
+
+        return view('pengajuan.show', compact('pengajuan', 'lembar'));
+    }
+
+    /** Simpan checklist saja (tanpa keputusan) */
+    public function simpanChecklist(Request $request, Pengajuan $pengajuan)
+    {
+        $this->simpanItems($request, $pengajuan);
+
+        return back()->with('ok', 'Checklist disimpan.');
+    }
+
+    /** Simpan checklist yang sedang terbuka, lalu ambil keputusan */
+    public function proses(Request $request, Pengajuan $pengajuan)
+    {
+        $data = $request->validate([
+            'keputusan' => ['required', 'in:setuju,tolak'],
+            'alasan' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        // Centang/silang dan catatan ikut tersimpan bersama keputusan,
+        // jadi tidak perlu menekan "Simpan checklist" lebih dulu.
+        if ($pengajuan->giliran($request->user())) {
+            $this->simpanItems($request, $pengajuan);
+        }
+
+        try {
+            $this->alur->proses($request->user(), $pengajuan->id, $data['keputusan'], $data['alasan'] ?? null);
+        } catch (\DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        $pesan = $data['keputusan'] === 'setuju'
+            ? 'Pengajuan disetujui dan diteruskan.'
+            : 'Pengajuan dikembalikan ke tahap sebelumnya.';
+
+        return redirect()->route('pengajuan.show', $pengajuan)->with('ok', $pesan);
+    }
+
+    /**
+     * Simpan baris checklist milik peran yang sedang memegang pengajuan.
+     *  - Staf PPK dan Bendahara : hasil (ada/tidak ada/tidak berlaku), catatan, unggah bukti.
+     *  - PPK dan PPSPM          : hanya centang (ada) atau silang (tidak_ada) dan catatan. Tanpa unggah.
+     */
+    private function simpanItems(Request $request, Pengajuan $pengajuan): void
+    {
+        $user = $request->user();
+        abort_unless($pengajuan->giliran($user), 403, 'Bukan giliran Anda.');
+
+        $bolehUnggah = Peran::bolehUnggah($user->peran);
+        $hasilBoleh = $bolehUnggah ? ['belum', 'ada', 'tidak_ada', 'na'] : ['belum', 'ada', 'tidak_ada'];
+
+        $request->validate([
+            'hasil.*' => ['nullable', Rule::in($hasilBoleh)],
+            'catatan.*' => ['nullable', 'string', 'max:500'],
+            'file.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        // Hanya baris milik peran saya pada pengajuan ini yang boleh diubah
+        $items = $pengajuan->checklist()->where('peran', $user->peran)->get()->keyBy('id');
+
+        foreach ($items as $id => $item) {
+            $berubah = false;
+
+            if ($request->has("hasil.{$id}")) {
+                $item->hasil = $request->input("hasil.{$id}");
+                $berubah = true;
+            }
+            if ($request->has("catatan.{$id}")) {
+                $item->catatan = $request->input("catatan.{$id}") ?: null;
+                $berubah = true;
+            }
+            if ($bolehUnggah && ($file = $request->file("file.{$id}"))) {
+                $item->file_path = $file->store("pengajuan/{$pengajuan->id}", 'public');
+                $item->hasil = 'ada';
+                $berubah = true;
+            }
+
+            if (! $berubah) {
+                continue;
+            }
+
+            if ($item->hasil !== 'belum') {
+                $item->diperiksa_oleh = $user->id;
+                $item->diperiksa_at = now();
+            }
+            $item->save();
+        }
+    }
+}

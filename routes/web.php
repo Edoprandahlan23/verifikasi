@@ -1,0 +1,82 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\MasterController;
+use App\Http\Controllers\PaketController;
+use App\Http\Controllers\PenyediaController;
+use App\Http\Controllers\RealisasiController;
+use App\Http\Controllers\RevisiAnggaranController;
+use App\Http\Controllers\RkaklController;
+use App\Http\Controllers\ValidasiVoidController;
+use App\Http\Controllers\PengajuanController;
+use App\Http\Controllers\ProfilController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'form'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Pengajuan
+    Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
+    Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
+    Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
+    Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show');
+    Route::post('/pengajuan/{pengajuan}/checklist', [PengajuanController::class, 'simpanChecklist'])->name('pengajuan.checklist');
+    Route::post('/pengajuan/{pengajuan}/proses', [PengajuanController::class, 'proses'])->name('pengajuan.proses');
+
+    // Unduh Lembar Verifikasi
+    Route::get('/pengajuan/{pengajuan}/unduh/xlsx', [ExportController::class, 'xlsx'])->name('pengajuan.unduh.xlsx');
+    Route::get('/pengajuan/{pengajuan}/unduh/docx/{set}', [ExportController::class, 'docx'])->name('pengajuan.unduh.docx');
+
+    // Specimen tanda tangan milik sendiri
+    Route::get('/profil/tanda-tangan', [ProfilController::class, 'ttd'])->name('profil.ttd');
+    Route::post('/profil/tanda-tangan', [ProfilController::class, 'simpanTtd'])->name('profil.ttd.simpan');
+    Route::delete('/profil/tanda-tangan', [ProfilController::class, 'hapusTtd'])->name('profil.ttd.hapus');
+    Route::get('/profil/tanda-tangan/gambar', [ProfilController::class, 'lihatTtd'])->name('profil.ttd.gambar');
+
+    // Manajemen RKAKL (Bagian Anggaran dan Staf PPK)
+    Route::get('/rkakl', [RkaklController::class, 'index'])->name('rkakl.index');
+    Route::post('/rkakl', [RkaklController::class, 'store'])->name('rkakl.store');
+    Route::get('/rkakl/{roKro}', [RkaklController::class, 'show'])->name('rkakl.show');
+    Route::put('/rkakl/{roKro}', [RkaklController::class, 'update'])->name('rkakl.update');
+    Route::post('/rkakl/{roKro}/void', [RkaklController::class, 'void'])->name('rkakl.void');
+
+    // Revisi Anggaran (Bagian Anggaran)
+    Route::get('/revisi', [RevisiAnggaranController::class, 'index'])->name('revisi.index');
+    Route::get('/revisi/baru', [RevisiAnggaranController::class, 'create'])->name('revisi.create');
+    Route::post('/revisi', [RevisiAnggaranController::class, 'store'])->name('revisi.store');
+    Route::get('/revisi/{revisi}', [RevisiAnggaranController::class, 'show'])->name('revisi.show');
+
+    // Validasi void RO/KRO (PPK)
+    Route::get('/validasi-void', [ValidasiVoidController::class, 'index'])->name('void.index');
+    Route::post('/validasi-void/{roKro}', [ValidasiVoidController::class, 'proses'])->name('void.proses');
+
+    // Paket Pengadaan (Staf PPK), Realisasi (Staf PPK), Pembayaran (Bendahara)
+    Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
+    Route::get('/paket/baru', [PaketController::class, 'create'])->name('paket.create');
+    Route::post('/paket', [PaketController::class, 'store'])->name('paket.store');
+    Route::get('/paket/{paket}/ubah', [PaketController::class, 'edit'])->name('paket.edit');
+    Route::put('/paket/{paket}', [PaketController::class, 'update'])->name('paket.update');
+    Route::delete('/paket/{paket}', [PaketController::class, 'destroy'])->name('paket.destroy');
+    Route::get('/realisasi', [RealisasiController::class, 'index'])->name('realisasi.index');
+    Route::get('/pembayaran', [PaketController::class, 'pembayaran'])->name('pembayaran.index');
+
+    // Master Penyedia (CRUD Staff PPK; lihat untuk PPK, Bendahara, PPSPM, Admin)
+    Route::resource('penyedia', PenyediaController::class)->except(['show']);
+
+    // Kelola jenis dan dokumen (Staf PPK dan Bendahara)
+    Route::get('/master', [MasterController::class, 'index'])->name('master.index');
+    Route::post('/master/jenis', [MasterController::class, 'storeJenis'])->name('master.jenis.store');
+    Route::get('/master/jenis/{jenis}', [MasterController::class, 'show'])->name('master.show');
+    Route::delete('/master/jenis/{jenis}', [MasterController::class, 'destroyJenis'])->name('master.jenis.destroy');
+    Route::post('/master/jenis/{jenis}/dokumen', [MasterController::class, 'storeDokumen'])->name('master.dokumen.store');
+    Route::delete('/master/dokumen/{template}', [MasterController::class, 'destroyDokumen'])->name('master.dokumen.destroy');
+});
