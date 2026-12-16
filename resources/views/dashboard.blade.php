@@ -51,35 +51,35 @@
 @endif
 
 <div class="kpi-grid">
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Data Proses / Transaksi Aktif</span>
             <div class="kpi-ico warn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             </div>
         </div>
-        <div class="kpi-val warn">{{ $proses }}</div>
+        <div class="kpi-val warn" data-count="{{ $proses }}">{{ $proses }}</div>
         <div class="kpi-foot">
-            <span>Nilai Transaksi Aktif: <b>{{ $rupiah($nilaiAktif ?? 0) }}</b></span>
+            <span>Nilai Transaksi Aktif: <span class="kpi-pct">{{ $rupiah($nilaiAktif ?? 0) }}</span></span>
             <a href="{{ route('pengajuan.index') }}">Buka Antrean &rarr;</a>
         </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Data Selesai / Akumulasi Realisasi</span>
             <div class="kpi-ico ok">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
         </div>
-        <div class="kpi-val ok">{{ $selesai }}</div>
+        <div class="kpi-val ok" data-count="{{ $selesai }}">{{ $selesai }}</div>
         <div class="kpi-foot">
-            <span>Total Realisasi: <b>{{ $rupiah($nilaiSelesai ?? 0) }}</b></span>
-            <span>{{ $persenTuntas }}% selesai</span>
+            <span>Total Realisasi: <span class="kpi-pct">{{ $rupiah($nilaiSelesai ?? 0) }}</span></span>
+            <span><span class="kpi-pct">{{ $persenTuntas }}%</span> selesai</span>
         </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Total Pagu DIPA (RKKL)</span>
             <div class="kpi-ico primary">
@@ -93,7 +93,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="card-head">
         <div>
             <div class="card-title">Alur Verifikasi &amp; Pencairan Satker</div>
@@ -114,112 +114,51 @@
     </div>
 </div>
 
-<div class="bento-2">
-    <div class="card">
-        <div class="card-head">
-            <div>
-                <div class="card-title">{{ $admin ? 'Ringkasan Sistem' : 'Antrean Perlu Tindakan' }}</div>
-                <p class="card-sub">{{ $admin ? 'Daftar pengajuan dikelola pada menu Lembar Verifikasi' : 'Pengajuan terbaru yang sedang berada di meja Anda' }}</p>
-            </div>
-            <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.index') }}">Lihat Semua</a>
+<div class="card" data-reveal>
+    <div class="card-head">
+        <div>
+            <div class="card-title">{{ $admin ? 'Ringkasan Sistem' : 'Antrean Perlu Tindakan' }}</div>
+            <p class="card-sub">{{ $admin ? 'Daftar pengajuan dikelola pada menu Lembar Verifikasi' : 'Pengajuan terbaru yang sedang berada di meja Anda' }}</p>
         </div>
+        <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.index') }}">Lihat Semua</a>
+    </div>
 
-        @if ($antrean->isEmpty())
-            <div class="empty">
-                {{ $admin ? 'Mode Admin hanya melihat ringkasan. Buka Lembar Verifikasi untuk melihat seluruh data.' : 'Tidak ada antrean pengajuan yang menunggu pemeriksaan Anda.' }}
-            </div>
-        @else
-            <div class="table-wrap">
-                <table class="tbl">
-                    <thead>
+    @if ($antrean->isEmpty())
+        <div class="empty">
+            {{ $admin ? 'Mode Admin hanya melihat ringkasan. Buka Lembar Verifikasi untuk melihat seluruh data.' : 'Tidak ada antrean pengajuan yang menunggu pemeriksaan Anda.' }}
+        </div>
+    @else
+        <div class="table-wrap">
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Nomor &amp; Uraian</th>
+                        <th>Jenis</th>
+                        <th>Nama Transaksi</th>
+                        <th class="r">Nominal</th>
+                        <th class="r">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($antrean->take(5) as $item)
                         <tr>
-                            <th>Nomor &amp; Uraian</th>
-                            <th>Jenis</th>
-                            <th class="r">Nominal</th>
-                            <th class="r">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($antrean->take(5) as $item)
-                            <tr>
-                                <td>
-                                    <div class="nomor">{{ $item->nomor }}</div>
+                            <td>
+                                <div class="nomor">{{ $item->nomor }}</div>
+                                @if ($item->judul)
                                     <div class="sub-note">{{ $item->judul }}</div>
-                                </td>
-                                <td>{{ $item->jenis->nama ?? '-' }}</td>
-                                <td class="r">{{ $rupiah($item->nominal) }}</td>
-                                <td class="r">
-                                    <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $item) }}">Periksa</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </div>
-
-    <div class="card">
-        <div class="card-head">
-            <div>
-                <div class="card-title">Akses Cepat {{ $peranLabel }}</div>
-                <p class="card-sub">Menu utama sesuai kewenangan peran Anda</p>
-            </div>
+                                @endif
+                            </td>
+                            <td>{{ $item->jenis->nama ?? '-' }}</td>
+                            <td>{{ $item->uraian ? \Illuminate\Support\Str::limit($item->uraian, 70) : '-' }}</td>
+                            <td class="r">{{ $rupiah($item->nominal) }}</td>
+                            <td class="r">
+                                <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $item) }}">Periksa</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
-
-        <div class="quick-grid">
-            @if ($user->peran === 'staf_ppk')
-                <a class="quick-btn" href="{{ route('paket.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8l9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
-                    <b>Paket Pengadaan</b>
-                    <span>Kelola RUP, kontrak &amp; nomor dokumen</span>
-                </a>
-                <a class="quick-btn" href="{{ route('penyedia.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                    <b>Master Penyedia</b>
-                    <span>NPWP, status PKP &amp; rekening</span>
-                </a>
-                <a class="quick-btn" href="{{ route('realisasi.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-                    <b>Realisasi Pengadaan</b>
-                    <span>Input &amp; pantau realisasi paket</span>
-                </a>
-            @elseif ($user->peran === 'ppk')
-                <a class="quick-btn" href="{{ route('pengajuan.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-                    <b>Lembar Verifikasi</b>
-                    <span>Periksa &amp; setujui berkas PPK</span>
-                </a>
-                <a class="quick-btn" href="{{ route('void.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 8 8 8M16 8l-8 8"/></svg>
-                    <b>Validasi Void RO/KRO</b>
-                    <span>Setujui atau tolak usulan void</span>
-                </a>
-            @elseif ($user->peran === 'bendahara')
-                <a class="quick-btn" href="{{ route('pembayaran.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/></svg>
-                    <b>Pembayaran Paket</b>
-                    <span>Pantau jalur LS &amp; UP/GU</span>
-                </a>
-                <a class="quick-btn" href="{{ route('pengajuan.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/></svg>
-                    <b>Lembar Verifikasi</b>
-                    <span>Unggah bukti lembar PPSPM</span>
-                </a>
-            @else
-                <a class="quick-btn" href="{{ route('pengajuan.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/></svg>
-                    <b>Lembar Verifikasi</b>
-                    <span>Tinjau seluruh pengajuan</span>
-                </a>
-            @endif
-
-            <a class="quick-btn" href="{{ route('profil.ttd') }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s0 6 2 6 3-4 4-4 1 3 3 3"/><path d="M3 21h18"/></svg>
-                <b>Tanda Tangan Saya</b>
-                <span>Kelola specimen TTD dokumen</span>
-            </a>
-        </div>
-    </div>
+    @endif
 </div>
 @endsection

@@ -36,7 +36,7 @@
 </div>
 
 {{-- Ringkasan --}}
-<div class="card">
+<div class="card" data-reveal>
     <div class="sec-head">
         <div class="card-title" style="margin:0">Ringkasan</div>
         @include('pengajuan._status', ['s' => $pengajuan->status])
@@ -57,7 +57,7 @@
 </div>
 
 {{-- Tahapan --}}
-<div class="card">
+<div class="card" data-reveal>
     <div class="card-title">Tahapan Verifikasi</div>
     <div class="steps">
         @foreach ([1, 2, 3, 4] as $t)
@@ -74,7 +74,7 @@
 
 {{-- Unduh --}}
 @if (count($lembar) > 0)
-    <div class="card">
+    <div class="card" data-reveal>
         <div class="card-title">Unduh Lembar Verifikasi</div>
         <p class="card-sub">Format cetak Word dan Excel, terisi sesuai hasil verifikasi saat ini.</p>
         <div class="dl">
@@ -132,7 +132,7 @@
         </summary>
 
         <div class="table-wrap">
-            <table class="tbl">
+            <table class="tbl tbl-checklist">
                 <thead>
                     <tr>
                         <th style="width:56px">No</th>
@@ -152,8 +152,8 @@
                             $rLain = $editUp ? $rA : ($editAp ? $rU : null);
                         @endphp
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>
+                            <td class="cell-num">{{ $loop->iteration }}</td>
+                            <td class="cell-doc-title" data-num="{{ $loop->iteration }}">
                                 {{ $t->dokumen->nama ?? '-' }}
                                 @if (! $t->wajib)
                                     <span class="badge na">opsional</span>
@@ -161,7 +161,7 @@
                             </td>
 
                             {{-- Pengunggah: Staf PPK / Bendahara --}}
-                            <td>
+                            <td class="cell-stack">
                                 @if (! $rU)
                                     -
                                 @elseif ($editUp || ($giliran && $user->peran === 'bendahara' && $set === 'ppk' && empty($rU->file_path)))
@@ -187,15 +187,15 @@
                             </td>
 
                             {{-- Penyetuju: PPK / PPSPM, centang atau silang --}}
-                            <td class="c">
+                            <td class="c cell-tick">
                                 @if (! $rA)
                                     -
                                 @elseif ($editAp)
-                                    <span class="tick">
+                                    <span class="tick tick-mobile-full">
                                         <input type="radio" id="ok{{ $rA->id }}" name="hasil[{{ $rA->id }}]" value="ada" @checked(old('hasil.'.$rA->id, $rA->hasil) === 'ada')>
-                                        <label for="ok{{ $rA->id }}" class="t-ok" title="Diterima">✓</label>
+                                        <label for="ok{{ $rA->id }}" class="t-ok" title="Diterima"><span>✓</span><em class="tick-txt">Terima</em></label>
                                         <input type="radio" id="no{{ $rA->id }}" name="hasil[{{ $rA->id }}]" value="tidak_ada" @checked(old('hasil.'.$rA->id, $rA->hasil) === 'tidak_ada')>
-                                        <label for="no{{ $rA->id }}" class="t-no" title="Ditolak / dikembalikan">✗</label>
+                                        <label for="no{{ $rA->id }}" class="t-no" title="Ditolak / dikembalikan"><span>✗</span><em class="tick-txt">Tolak</em></label>
                                     </span>
                                 @elseif ($rA->hasil === 'ada')
                                     <span class="mark ok" title="Diterima">✓</span>
@@ -207,7 +207,7 @@
                             </td>
 
                             {{-- Keterangan --}}
-                            <td>
+                            <td class="cell-stack">
                                 @if ($rEdit)
                                     <input class="in sm" type="text" name="catatan[{{ $rEdit->id }}]" value="{{ old('catatan.'.$rEdit->id, $rEdit->catatan) }}" maxlength="500" placeholder="Catatan (opsional)">
                                     @if ($rLain && $rLain->catatan)
@@ -236,7 +236,7 @@
 
 {{-- Keputusan (di dalam form yang sama) --}}
 @if ($giliran)
-        <div class="card">
+        <div class="card" data-reveal>
             <div class="card-title">Keputusan {{ Peran::label($user->peran) }}</div>
             <p class="card-sub">
                 Centang, silang, bukti, dan catatan di atas ikut tersimpan saat Anda mengambil keputusan.
@@ -258,13 +258,34 @@
             @endphp
 
             <div class="decide" style="margin-top:0">
-                <button class="btn btn-outline" type="submit" formaction="{{ route('pengajuan.checklist', $pengajuan) }}">Simpan saja</button>
+                @if (Peran::bolehUnggah($user->peran))
+                    <button class="btn btn-outline" type="submit" formaction="{{ route('pengajuan.checklist', $pengajuan) }}">Simpan saja</button>
+                @endif
                 @if ($ppspmBolehSetuju)
                     <button class="btn btn-gold" type="submit" name="keputusan" value="setuju" id="btnSetuju" onclick="return konfirmasiDokumenKosong(event);">{{ $labelSetuju }}</button>
                 @endif
                 @if ($tahap > 1)
                     <button class="btn btn-danger" type="submit" name="keputusan" value="tolak" id="btnTolak">Kembalikan ke {{ Peran::labelTahap($tahap - 1) }}</button>
                 @endif
+            </div>
+        </div>
+
+        {{-- Sticky Action Bar Verifikasi (Desktop & Mobile) --}}
+        <div class="sticky-action-bar" id="stickyActionBar">
+            <div class="sticky-action-inner">
+                <div class="sticky-action-meta">
+                    <b>{{ $pengajuan->nomor }}</b>
+                    <span id="stickyProgressText">Giliran {{ Peran::label($user->peran) }}</span>
+                </div>
+                <div class="sticky-action-btns">
+                    <button class="btn btn-outline btn-sm" type="submit" formaction="{{ route('pengajuan.checklist', $pengajuan) }}">Simpan</button>
+                    @if ($tahap > 1)
+                        <button class="btn btn-danger btn-sm" type="button" id="stickyBtnTolak">Kembalikan</button>
+                    @endif
+                    @if ($ppspmBolehSetuju)
+                        <button class="btn btn-gold btn-sm" type="button" id="stickyBtnSetuju">{{ $labelSetuju }}</button>
+                    @endif
+                </div>
             </div>
         </div>
     </form>
@@ -315,16 +336,17 @@
 </details>
 @endsection
 
-<div id="modal-konfirmasi-kosong" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); backdrop-filter:blur(2px); z-index:999; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this) this.style.display='none'">
-    <div class="card" style="width:100%; max-width:520px; padding:0; box-shadow:0 20px 50px rgba(15,23,42,.28); margin:0; overflow:hidden;">
-        <div style="padding:18px 22px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+<div id="modal-konfirmasi-kosong" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) this.style.display='none'">
+    <div class="card modal-dialog modal-dialog-sm">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-head">
             <div class="card-title" style="margin:0;">Konfirmasi Dokumen Belum Lengkap</div>
-            <button type="button" onclick="document.getElementById('modal-konfirmasi-kosong').style.display='none'" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:8px; font-size:1.2rem; cursor:pointer; color:#475569;">&times;</button>
+            <button type="button" class="modal-close" onclick="document.getElementById('modal-konfirmasi-kosong').style.display='none'" aria-label="Tutup">&times;</button>
         </div>
-        <div style="padding:18px 22px;">
+        <div class="modal-body">
             <p class="muted" style="margin:0 0 12px;">Dokumen berikut masih belum diunggah. Apakah Anda yakin ingin meneruskan?</p>
             <ul id="list-dokumen-kosong" style="margin:0 0 16px; padding-left:20px; max-height:200px; overflow-y:auto; color:#0f172a; font-size:.92rem; line-height:1.6;"></ul>
-            <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <div class="modal-foot">
                 <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-konfirmasi-kosong').style.display='none'">Batal</button>
                 <button type="button" class="btn btn-gold" id="btnKonfirmasiLanjut">Ya, Teruskan</button>
             </div>
@@ -382,10 +404,49 @@
             var a = document.getElementById('alasan');
             if (!a.value.trim()) {
                 e.preventDefault();
-                alert('Alasan pengembalian wajib diisi.');
-                a.focus();
+                if (window.ifpasToast) {
+                    window.ifpasToast('Alasan pengembalian wajib diisi terlebih dahulu.', 'err');
+                }
+                a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(function () { a.focus(); }, 250);
             }
         });
     }
+
+    // Sticky Action Bar wiring & live checklist counter
+    (function () {
+        var stickySetuju = document.getElementById('stickyBtnSetuju');
+        var stickyTolak = document.getElementById('stickyBtnTolak');
+        var realSetuju = document.getElementById('btnSetuju');
+        var realTolak = document.getElementById('btnTolak');
+        var progEl = document.getElementById('stickyProgressText');
+
+        if (stickySetuju && realSetuju) {
+            stickySetuju.addEventListener('click', function () { realSetuju.click(); });
+        }
+        if (stickyTolak && realTolak) {
+            stickyTolak.addEventListener('click', function () { realTolak.click(); });
+        }
+
+        function updateStickyProg() {
+            if (!progEl) return;
+            var radios = document.querySelectorAll('.tick input[type="radio"]');
+            if (!radios.length) return;
+            var names = new Set();
+            var okCount = 0;
+            var noCount = 0;
+            radios.forEach(function (r) {
+                names.add(r.name);
+                if (r.checked && r.value === 'ada') okCount++;
+                if (r.checked && r.value === 'tidak_ada') noCount++;
+            });
+            var total = names.size;
+            progEl.textContent = okCount + '/' + total + ' diterima' + (noCount > 0 ? ' · ' + noCount + ' ditolak' : '');
+        }
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.matches('.tick input[type="radio"]')) updateStickyProg();
+        });
+        updateStickyProg();
+    })();
 </script>
 @endpush

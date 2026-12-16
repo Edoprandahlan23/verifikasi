@@ -16,7 +16,7 @@
 
 <form class="card" method="POST" action="{{ route('revisi.store') }}" style="max-width:980px">
     @csrf
-    <div class="filters" style="grid-template-columns: 1fr 1fr; padding:0 0 12px">
+    <div class="form-grid-2" style="margin-bottom:4px;">
         <div class="field">
             <label class="lbl" for="nomor_revisi">Revisi ke-</label>
             <input class="in" id="nomor_revisi" type="number" name="nomor_revisi" min="1" value="{{ old('nomor_revisi', $nomorBerikut) }}" required>
@@ -38,7 +38,7 @@
 
     <div id="baris">
         @foreach ($baris as $i => $b)
-            <div class="filters item" style="grid-template-columns: 3fr 1.3fr 1.3fr auto; padding:0 0 12px">
+            <div class="revisi-item-grid item">
                 <select class="in ro" name="item[{{ $i }}][ro_kro_id]" required>
                     <option value="">Pilih RO/KRO…</option>
                     @foreach ($roList as $ro)

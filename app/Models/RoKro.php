@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -19,6 +20,22 @@ class RoKro extends Model
         'void_diajukan' => 'Void menunggu validasi PPK',
         'void' => 'Void',
     ];
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /** Hanya baris daun (tidak punya anak) agar pagu induk tidak terhitung ganda */
+    public function scopeDaun($query)
+    {
+        return $query->whereDoesntHave('children');
+    }
 
     public function paket(): HasOne
     {

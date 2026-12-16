@@ -1,0 +1,742 @@
+[
+    {
+        "kode": "135.BF",
+        "uraian": "Program Penegakan dan Pelayanan Hukum",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110",
+        "uraian": "Penyelenggaraan Administrasi Hukum Umum di Wilayah",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BAH",
+        "uraian": "Pelayanan Publik Lainnya",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BAH.001",
+        "uraian": "Layanan Administrasi Hukum Umum di Wilayah",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "051",
+        "uraian": "Layanan Kewarganegaraan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "uraian": "Pengambilan Sumpah Kewarganegaraan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "uraian": "Honor Output Kegiatan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "uraian": "Layanan Kewarganegaraan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "C",
+        "uraian": "Penegasan Status Kewarganegaraan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "052",
+        "uraian": "Pelantikan PPNS",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "053",
+        "uraian": "Layanan Kenotariatan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "054",
+        "uraian": "Verifikasi Pendaftaran Partai Politik",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "055",
+        "uraian": "Layanan AHU Lainnya",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524114",
+        "uraian": "Belanja Perjalanan Dinas Paket Meeting Dalam Kota",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524119",
+        "uraian": "Belanja Perjalanan Dinas Paket Meeting Luar Kota",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "056",
+        "uraian": "Migrasi Data Layanan AHU",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "057",
+        "uraian": "Sosialisasi \/ Diseminasi \/ FGD \/ Rakor \/ Seminar \/ Webinar \/ Workshop \/ Pendalaman Materi Layanan Administrasi Hukum Umum di Wilayah",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "D",
+        "uraian": "Sosialisasi \/ Diseminasi \/ FGD \/ Rakor \/ Seminar \/ Webinar \/ Workshop \/ Pendalaman Materi Layanan AHU Lainnya",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "058",
+        "uraian": "Publikasi, Pameran dan Helpdesk",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BCB",
+        "uraian": "Perkara Hukum Lembaga",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "7110.BCB.001",
+        "uraian": "Penanganan Perkara terkait Produk Layanan AHU di Wilayah",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "522131",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "KANWIL",
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BIC",
+        "uraian": "Pengawasan dan Pengendalian Lembaga",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "7110.BIC.001",
+        "uraian": "Pengawasan Kenotariatan oleh Majelis Pengawas di Wilayah",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "7110.FAE",
+        "uraian": "Pemantauan dan Evaluasi serta Pelaporan",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "7110.FAE.Q01",
+        "uraian": "Pemantauan dan Evaluasi Layanan AHU di Wilayah",
+        "sumber": [
+            "KANWIL"
+        ]
+    },
+    {
+        "kode": "BALAI HARTA PENINGGALAN",
+        "uraian": "",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BAH.002",
+        "uraian": "Layanan Balai Harta Peninggalan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "135.WA",
+        "uraian": "Program Dukungan Manajemen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113",
+        "uraian": "Dukungan Manajemen dan Teknis Lainnya BHP",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.962",
+        "uraian": "Layanan Umum",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521115",
+        "uraian": "Belanja Honor Operasional Satuan Kerja",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521252",
+        "uraian": "B. Peralatan & Mesin - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521253",
+        "uraian": "B. Gedung dan Bangunan - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521254",
+        "uraian": "B. Aset Tetap Lainnya - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521811",
+        "uraian": "Belanja Barang Persediaan Barang Konsumsi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.994",
+        "uraian": "Layanan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "001",
+        "uraian": "Gaji dan Tunjangan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511111",
+        "uraian": "Belanja Gaji Pokok PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511119",
+        "uraian": "Belanja Pembulatan Gaji PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511121",
+        "uraian": "Belanja Tunj. Suami\/Istri PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511122",
+        "uraian": "Belanja Tunj. Anak PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511123",
+        "uraian": "Belanja Tunj. Struktural PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511124",
+        "uraian": "Belanja Tunj. Fungsional PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511125",
+        "uraian": "Belanja Tunj. PPh PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511126",
+        "uraian": "Belanja Tunj. Beras PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511129",
+        "uraian": "Belanja Uang Makan PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511151",
+        "uraian": "Belanja Tunj Umum PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511611",
+        "uraian": "Belanja Gaji Pokok PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511619",
+        "uraian": "Biaya Pembulatan Gaji PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511621",
+        "uraian": "Belanja Tunjangan Suami\/IstriPPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511622",
+        "uraian": "Belanja Tunjangan Anak PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511623",
+        "uraian": "Belanja Tunjangan Struktural PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511624",
+        "uraian": "Belanja Tunjangan Fungsional PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511625",
+        "uraian": "Belanja Tunjangan Beras PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511628",
+        "uraian": "Belanja Uang Makan PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511633",
+        "uraian": "Belanja Tunjangan Umum PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "512211",
+        "uraian": "Belanja Uang Lembur",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "512212",
+        "uraian": "Belanja Uang Lembur PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "002",
+        "uraian": "Operasional dan Pemeliharaan Kantor",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521113",
+        "uraian": "Belanja Penambahan Daya Tahan Tubuh",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521111",
+        "uraian": "Belanja Keperluan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523111",
+        "uraian": "B. Pemeliharaan Gedung & Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523119",
+        "uraian": "Belanja Pemeliharaan Gedung dan Bangunan Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523112",
+        "uraian": "B. Brg Persediaan Pemeliharaan Gedung & Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523121",
+        "uraian": "B. Pemeliharaan Peralatan dan mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523123",
+        "uraian": "B. Brg Persediaan Pemeliharaan Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "E",
+        "uraian": "Pemeliharaan Kendaraan Dinas",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "F",
+        "uraian": "Langganan daya dan jasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522111",
+        "uraian": "Belanja Langganan Listrik",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522112",
+        "uraian": "Belanja Langganan Telepon",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522113",
+        "uraian": "Belanja Langganan air",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522119",
+        "uraian": "Belanja Langganan daya & jasa lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "G",
+        "uraian": "Jasa Pos",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521114",
+        "uraian": "Belanja Pengiriman Surat Dinas Pos Pusat",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "H",
+        "uraian": "Keperluan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "I",
+        "uraian": "Honor Operasional Satker",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.Z03",
+        "uraian": "Layanan Hubungan Masyarakat dan Informasi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.Z07",
+        "uraian": "Layanan BMN",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBB",
+        "uraian": "Layanan Sarana dan Prasarana Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBB.951",
+        "uraian": "Layanan Sarana Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "532111",
+        "uraian": "Belanja Modal Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "532121",
+        "uraian": "Belanja Penambahan Nilai Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "536111",
+        "uraian": "Belanja Modal Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBB.971",
+        "uraian": "Layanan Prasarana Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "533111",
+        "uraian": "Belanja Modal Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "533121",
+        "uraian": "Belanja Penambahan Nilai Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "536121",
+        "uraian": "Belanja Penambahan Nilai Fisik Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBC",
+        "uraian": "Layanan Manajemen SDM Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBC.Z10",
+        "uraian": "Layanan Manajemen SDM",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD",
+        "uraian": "Layanan Manajemen Kinerja Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z25",
+        "uraian": "Layanan Pemantauan dan Evaluasi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z27",
+        "uraian": "Layanan Manajemen Keuangan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z32",
+        "uraian": "Layanan Reformasi Kinerja",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z34",
+        "uraian": "Layanan Penyelenggaraan Kearsipan",
+        "sumber": [
+            "BHP"
+        ]
+    }
+]

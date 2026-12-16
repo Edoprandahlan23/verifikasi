@@ -2,16 +2,25 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#1b2150">
     <title>@yield('title', 'Beranda') · IFPAS</title>
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-circle.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="preload" as="style" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body>
+<script>
+    if (localStorage.getItem('ifpas_sidebar_collapsed') === '1') {
+        document.body.classList.add('sidebar-collapsed', 'no-sidebar-anim');
+        requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-sidebar-anim')));
+    }
+</script>
 @php
     $user = auth()->user();
     $peranLabel = \App\Support\Peran::label($user->peran);
@@ -20,13 +29,19 @@
 
 <div class="overlay" id="overlay"></div>
 
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
     <div class="brand">
         <img src="{{ asset('images/logo-pengayoman-mark.png') }}" alt="Pengayoman">
-        <div>
+        <div class="brand-text">
             <b>IFPAS</b>
             <small>Pertanggungjawaban</small>
         </div>
+        <button type="button" class="sidebar-toggle-in" id="sidebarCollapseBtn" title="Tutup Sidebar" aria-label="Tutup sidebar" aria-controls="sidebar" aria-expanded="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+        </button>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Tutup menu navigasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
     </div>
 
     @php
@@ -42,6 +57,15 @@
             'sign' => '<path d="M3 17c3-6 5-9 6-9s0 6 2 6 3-4 4-4 1 3 3 3"/><path d="M3 21h18"/>',
         ];
         $peranSaya = $user->peran;
+        $tahapSayaNav = \App\Support\Peran::tahapDari($peranSaya);
+        $navBadges = [
+            'pengajuan.index' => $tahapSayaNav !== null
+                ? \App\Models\Pengajuan::where('tahap', $tahapSayaNav)->where('status', '!=', 'selesai')->count()
+                : 0,
+            'void.index' => $peranSaya === 'ppk'
+                ? \App\Models\RoKro::where('status', 'void_diajukan')->count()
+                : 0,
+        ];
         $menu = [['Dashboard', [['dashboard', 'Beranda', 'home', 'dashboard']]]];
 
         // 1. Menu Pengadaan (Siklus Transaksi)
@@ -89,22 +113,49 @@
 
     <nav class="nav">
         @foreach ($menu as [$judul, $butir])
-            <div class="nav-title">{{ $judul }}</div>
-            @foreach ($butir as [$rute, $teks, $ikon, $pola])
-                <a href="{{ route($rute) }}" class="{{ request()->routeIs($pola) ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $ik[$ikon] !!}</svg>
-                    {{ $teks }}
-                </a>
-            @endforeach
+            @php
+                $isDashboard = $judul === 'Dashboard';
+                $hasActive = collect($butir)->contains(fn ($b) => request()->routeIs($b[3]));
+                $slug = \Illuminate\Support\Str::slug($judul);
+            @endphp
+            @if ($isDashboard)
+                <div class="nav-title">{{ $judul }}</div>
+                @foreach ($butir as [$rute, $teks, $ikon, $pola])
+                    <a href="{{ route($rute) }}" class="{{ request()->routeIs($pola) ? 'active' : '' }}" @if (request()->routeIs($pola)) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $ik[$ikon] !!}</svg>
+                        {{ $teks }}
+                    </a>
+                @endforeach
+            @else
+                <div class="nav-group{{ $hasActive ? ' has-active' : '' }}" data-group="{{ $slug }}">
+                    <button type="button" class="nav-group-btn" aria-expanded="true">
+                        <span>{{ $judul }}</span>
+                        <svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-group-items">
+                        <div class="nav-group-inner">
+                            @foreach ($butir as [$rute, $teks, $ikon, $pola])
+                                @php $bCount = (int) ($navBadges[$rute] ?? 0); @endphp
+                                <a href="{{ route($rute) }}" class="{{ request()->routeIs($pola) ? 'active' : '' }}" @if (request()->routeIs($pola)) aria-current="page" @endif>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $ik[$ikon] !!}</svg>
+                                    <span class="nav-link-text">{{ $teks }}</span>
+                                    @if ($bCount > 0)
+                                        <span class="nav-badge" aria-label="{{ $bCount }} menunggu tindakan">{{ $bCount > 99 ? '99+' : $bCount }}</span>
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
         @endforeach
-
     </nav>
 
-    <div class="side-foot" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <div style="flex:1; text-align:center;">@2026 IFPAS<br>KEMENKUM</div>
-        <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+    <div class="side-foot">
+        <div class="side-foot-text">@2026 IFPAS<br>KEMENKUM</div>
+        <form method="POST" action="{{ route('logout') }}" class="side-foot-form">
             @csrf
-            <button type="submit" title="Keluar" aria-label="Keluar" style="background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:8px; padding:7px 9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+            <button type="submit" title="Keluar" aria-label="Keluar" class="btn-logout">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
             </button>
         </form>
@@ -113,49 +164,519 @@
 
 <div class="main">
     <header class="topbar">
-        <div style="display:flex;align-items:center;gap:12px">
-            <button class="burger" id="burger" aria-label="Menu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <div class="topbar-left">
+            <button type="button" class="burger" id="burger" title="Buka / Tutup Sidebar" aria-label="Buka atau tutup sidebar" aria-controls="sidebar" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
             </button>
-            <div>
+            <div class="topbar-title-wrap">
                 <h1>@yield('title', 'Beranda')</h1>
                 <div class="date">{{ $tanggal }}</div>
             </div>
         </div>
-        <div class="who">
-            <div class="name">
-                <b>{{ $user->name }}</b>
-                <span>{{ $peranLabel }}</span>
+        @php
+            $inisial = collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($w) => strtoupper(mb_substr($w, 0, 1)))->implode('');
+        @endphp
+        <div class="who-wrap">
+            <button type="button" class="who" id="profileToggle" aria-expanded="false" aria-controls="profileSheet" aria-label="Menu profil {{ $user->name }}">
+                <div class="name">
+                    <b>{{ $user->name }}</b>
+                    <span>{{ $peranLabel }}</span>
+                </div>
+                <div class="avatar" aria-hidden="true">{{ $inisial ?: 'U' }}</div>
+            </button>
+            <div class="profile-sheet" id="profileSheet" role="menu" hidden>
+                <div class="profile-sheet-head">
+                    <div class="avatar">{{ $inisial ?: 'U' }}</div>
+                    <div class="profile-sheet-meta">
+                        <b>{{ $user->name }}</b>
+                        <span>{{ $peranLabel }}</span>
+                        <small>{{ $tanggal }}</small>
+                    </div>
+                </div>
+                <div class="profile-sheet-actions">
+                    <a href="{{ route('profil.ttd') }}" class="profile-sheet-link" role="menuitem">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $ik['sign'] !!}</svg>
+                        Tanda Tangan Saya
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="profile-sheet-link danger" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                            Keluar
+                        </button>
+                    </form>
+                </div>
             </div>
-            @php
-                $inisial = collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($w) => strtoupper(mb_substr($w, 0, 1)))->implode('');
-            @endphp
-            <div class="avatar" aria-hidden="true">{{ $inisial ?: 'U' }}</div>
         </div>
     </header>
 
     <main class="content">
         <div class="container">
-            @if (session('ok'))
-                <div class="flash ok">{{ session('ok') }}</div>
-            @endif
-            @if (session('error'))
-                <div class="flash err">{{ session('error') }}</div>
-            @endif
-            @if ($errors->any())
-                <div class="flash err">{{ $errors->first() }}</div>
-            @endif
-
             @yield('content')
         </div>
     </main>
 </div>
 
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true">
+    @if (session('ok'))
+        <div class="toast toast-ok" role="status" data-auto-toast>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>{{ session('ok') }}</span>
+            <button type="button" class="toast-close" aria-label="Tutup">&times;</button>
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="toast toast-err" role="alert" data-auto-toast>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+            <span>{{ session('error') }}</span>
+            <button type="button" class="toast-close" aria-label="Tutup">&times;</button>
+        </div>
+    @endif
+    @if ($errors->any())
+        <div class="toast toast-err" role="alert" data-auto-toast>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+            <span>{{ $errors->first() }}</span>
+            <button type="button" class="toast-close" aria-label="Tutup">&times;</button>
+        </div>
+    @endif
+</div>
+
+<div id="ifpasConfirmModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ifpasConfirmTitle">
+    <div class="card modal-dialog modal-dialog-sm">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+            <div class="card-title" id="ifpasConfirmTitle" style="margin:0;">Konfirmasi Tindakan</div>
+            <button type="button" class="modal-close" id="ifpasConfirmClose" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="ifpasConfirmMsg" style="margin:0 0 18px; color:var(--text-secondary); font-size:14px; line-height:1.55;"></p>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" id="ifpasConfirmCancel">Batal</button>
+                <button type="button" class="btn btn-danger" id="ifpasConfirmOk">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@php
+    $shortLabels = [
+        'dashboard' => 'Beranda',
+        'paket.index' => 'RUP',
+        'realisasi.index' => 'Realisasi',
+        'pembayaran.index' => 'Pembayaran',
+        'pengajuan.index' => 'Verifikasi',
+        'penyelesaian.index' => 'Selesai',
+        'rkakl.index' => 'RKKL',
+        'revisi.index' => 'Revisi',
+        'void.index' => 'Void',
+        'penyedia.index' => 'Penyedia',
+        'master.index' => 'Dokumen',
+        'profil.ttd' => 'TTD Saya',
+        'administrasi.index' => 'Cetak',
+    ];
+    $allBottomNav = [];
+    foreach ($menu as [$judulGrup, $butirGrup]) {
+        foreach ($butirGrup as [$rute, $teks, $ikon, $pola]) {
+            $allBottomNav[] = [$rute, $shortLabels[$rute] ?? $teks, $teks, $ikon, $pola];
+        }
+    }
+@endphp
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigasi menu mobile">
+    <div class="mbn-track" id="mbnTrack">
+        @foreach ($allBottomNav as [$rute, $labelPendek, $labelPenuh, $ikon, $pola])
+            @php
+                $isAktif = request()->routeIs($pola);
+                $bCount = (int) ($navBadges[$rute] ?? 0);
+            @endphp
+            <a href="{{ route($rute) }}"
+               class="mbn-item{{ $isAktif ? ' active' : '' }}"
+               title="{{ $labelPenuh }}"
+               @if ($isAktif) aria-current="page" @endif>
+                <span class="mbn-ico-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $ik[$ikon] !!}</svg>
+                    @if ($bCount > 0)
+                        <span class="mbn-badge">{{ $bCount > 99 ? '99+' : $bCount }}</span>
+                    @endif
+                </span>
+                <span>{{ $labelPendek }}</span>
+            </a>
+        @endforeach
+    </div>
+</nav>
+
 <script>
-    var sb = document.getElementById('sidebar'), ov = document.getElementById('overlay');
-    function toggleSb() { sb.classList.toggle('open'); ov.classList.toggle('open'); }
-    document.getElementById('burger').addEventListener('click', toggleSb);
-    ov.addEventListener('click', toggleSb);
+    var sb = document.getElementById('sidebar'),
+        ov = document.getElementById('overlay'),
+        bg = document.getElementById('burger'),
+        sbCollapse = document.getElementById('sidebarCollapseBtn'),
+        sbClose = document.getElementById('sidebarClose'),
+        mbnMenuBtn = document.getElementById('mbnMenuBtn'),
+        profileToggle = document.getElementById('profileToggle'),
+        profileSheet = document.getElementById('profileSheet');
+
+    function setDrawer(open) {
+        sb.classList.toggle('open', open);
+        ov.classList.toggle('open', open);
+        document.body.classList.toggle('drawer-open', open);
+        if (bg) bg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (mbnMenuBtn) {
+            mbnMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            mbnMenuBtn.classList.toggle('active', open);
+        }
+    }
+
+    function toggleSb() {
+        if (window.innerWidth > 960) {
+            const collapsed = document.body.classList.toggle('sidebar-collapsed');
+            try { localStorage.setItem('ifpas_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+            if (bg) bg.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            if (sbCollapse) sbCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        } else {
+            setDrawer(!sb.classList.contains('open'));
+        }
+    }
+
+    if (bg) bg.addEventListener('click', toggleSb);
+    if (sbCollapse) sbCollapse.addEventListener('click', toggleSb);
+    if (mbnMenuBtn) mbnMenuBtn.addEventListener('click', () => setDrawer(!sb.classList.contains('open')));
+    if (ov) ov.addEventListener('click', () => setDrawer(false));
+    if (sbClose) sbClose.addEventListener('click', () => setDrawer(false));
+
+    // Swipe-left to close drawer on touch devices
+    let touchStartX = 0, touchStartY = 0;
+    sb.addEventListener('touchstart', e => {
+        if (!sb.classList.contains('open')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    sb.addEventListener('touchend', e => {
+        if (!sb.classList.contains('open')) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+        if (dx < -60 && dy < 80) setDrawer(false);
+    }, { passive: true });
+
+    // Profile popover toggle
+    function closeProfileSheet() {
+        if (!profileSheet || profileSheet.hidden) return;
+        profileSheet.hidden = true;
+        if (profileToggle) profileToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (profileToggle && profileSheet) {
+        profileToggle.addEventListener('click', e => {
+            e.stopPropagation();
+            const willOpen = profileSheet.hidden;
+            profileSheet.hidden = !willOpen;
+            profileToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', e => {
+            if (!profileSheet.hidden && !profileSheet.contains(e.target) && !profileToggle.contains(e.target)) {
+                closeProfileSheet();
+            }
+        });
+    }
+
+    // Escape closes drawer & profile sheet
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            if (sb.classList.contains('open')) setDrawer(false);
+            closeProfileSheet();
+        }
+    });
+
+    // Reset drawer lock if resized to desktop
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 960 && sb.classList.contains('open')) {
+            setDrawer(false);
+        }
+    });
+
+    // Auto-center active item & update scroll fade cues on mobile bottom nav
+    (function () {
+        const nav = document.getElementById('mobileBottomNav');
+        const track = document.getElementById('mbnTrack');
+        if (!nav || !track) return;
+
+        function updateFades() {
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            nav.classList.toggle('can-scroll-left', track.scrollLeft > 6);
+            nav.classList.toggle('can-scroll-right', maxScroll > 6 && track.scrollLeft < maxScroll - 6);
+        }
+
+        const active = track.querySelector('.mbn-item.active');
+        if (active && window.innerWidth <= 767) {
+            requestAnimationFrame(() => {
+                active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+                updateFades();
+            });
+        } else {
+            updateFades();
+        }
+
+        track.addEventListener('scroll', updateFades, { passive: true });
+        window.addEventListener('resize', updateFades, { passive: true });
+    })();
+
+    // Reveal on scroll
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+        }), { threshold: .15 });
+        document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+    } else {
+        document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('in-view'));
+    }
+
+    // Loading state & progress bar
+    function bar(w) {
+        let n = document.getElementById('nprogress');
+        if (!n) { n = document.createElement('div'); n.id = 'nprogress'; document.body.appendChild(n); }
+        n.style.opacity = 1; n.style.width = w + '%';
+    }
+    document.addEventListener('submit', e => {
+        const b = e.target.querySelector('button[type=submit]:not([data-no-loading])');
+        if (b) setTimeout(() => b.classList.add('is-loading'), 0);
+        bar(70);
+    });
+    document.addEventListener('click', e => {
+        const a = e.target.closest('a[href]');
+        if (a && a.origin === location.origin && !a.target && !e.metaKey && !e.ctrlKey && !a.hash) bar(60);
+    });
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('.is-loading').forEach(b => b.classList.remove('is-loading'));
+        const n = document.getElementById('nprogress');
+        if (n) { n.style.width = '100%'; setTimeout(() => { n.style.opacity = 0; }, 200); }
+    });
+
+    // KPI count-up
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const f = new Intl.NumberFormat('id-ID');
+        document.querySelectorAll('[data-count]').forEach(el => {
+            const to = +el.dataset.count, t0 = performance.now(), d = 700;
+            if (!to) return;
+            (function tick(t) {
+                const p = Math.min((t - t0) / d, 1);
+                el.textContent = f.format(Math.round(to * (1 - Math.pow(1 - p, 3))));
+                if (p < 1) requestAnimationFrame(tick);
+            })(t0);
+        });
+    }
+
+    // Topbar scroll shadow
+    const tb = document.querySelector('.topbar');
+    if (tb) addEventListener('scroll', () => tb.classList.toggle('scrolled', scrollY > 4), { passive: true });
+
+    // Toast notification helper & auto-hide
+    (function () {
+        const stack = document.getElementById('toastStack');
+        function dismissToast(el) {
+            if (!el || el.dataset.closing) return;
+            el.dataset.closing = '1';
+            el.classList.add('is-hiding');
+            setTimeout(() => el.remove(), 220);
+        }
+        function bindToast(el) {
+            const closeBtn = el.querySelector('.toast-close');
+            if (closeBtn) closeBtn.addEventListener('click', () => dismissToast(el));
+            setTimeout(() => dismissToast(el), 4800);
+        }
+        document.querySelectorAll('[data-auto-toast]').forEach(bindToast);
+
+        window.ifpasToast = function (msg, type = 'ok') {
+            if (!stack) return;
+            const el = document.createElement('div');
+            el.className = 'toast ' + (type === 'err' ? 'toast-err' : 'toast-ok');
+            el.setAttribute('role', type === 'err' ? 'alert' : 'status');
+            const ico = type === 'err'
+                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+            el.innerHTML = ico + '<span></span><button type="button" class="toast-close" aria-label="Tutup">&times;</button>';
+            el.querySelector('span').textContent = msg;
+            stack.appendChild(el);
+            bindToast(el);
+        };
+    })();
+
+    // Global Custom Confirmation Modal (replaces browser confirm())
+    (function () {
+        const modal = document.getElementById('ifpasConfirmModal');
+        const msgEl = document.getElementById('ifpasConfirmMsg');
+        const btnOk = document.getElementById('ifpasConfirmOk');
+        const btnCancel = document.getElementById('ifpasConfirmCancel');
+        const btnClose = document.getElementById('ifpasConfirmClose');
+        let pendingCb = null;
+
+        function closeConfirm() {
+            if (!modal) return;
+            modal.style.display = 'none';
+            pendingCb = null;
+        }
+
+        window.ifpasConfirm = function (message, onConfirm) {
+            if (!modal || !msgEl) {
+                if (confirm(message)) onConfirm();
+                return;
+            }
+            msgEl.textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
+            pendingCb = onConfirm;
+            modal.style.display = 'flex';
+            if (btnOk) btnOk.focus();
+        };
+
+        if (btnOk) btnOk.addEventListener('click', () => {
+            const cb = pendingCb;
+            closeConfirm();
+            if (typeof cb === 'function') cb();
+        });
+        if (btnCancel) btnCancel.addEventListener('click', closeConfirm);
+        if (btnClose) btnClose.addEventListener('click', closeConfirm);
+        if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeConfirm(); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && modal && modal.style.display === 'flex') closeConfirm();
+        });
+
+        // Auto-intercept forms with data-confirm attribute
+        document.addEventListener('submit', e => {
+            const form = e.target;
+            if (!form || !form.dataset || !form.dataset.confirm || form.dataset.confirmed === '1') return;
+            e.preventDefault();
+            window.ifpasConfirm(form.dataset.confirm, () => {
+                form.dataset.confirmed = '1';
+                form.requestSubmit ? form.requestSubmit() : form.submit();
+            });
+        }, true);
+    })();
+
+    // Progressive mobile table-to-card labeling
+    document.querySelectorAll('table.tbl').forEach(tbl => {
+        if (tbl.classList.contains('no-mobile-cards')) return;
+        const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        if (!headers.length) return;
+        tbl.classList.add('tbl-cards');
+        tbl.querySelectorAll('tbody tr').forEach(tr => {
+            const cells = Array.from(tr.children);
+            if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+            cells.forEach((td, i) => {
+                if (!td.hasAttribute('data-label')) {
+                    td.setAttribute('data-label', headers[i] || '');
+                }
+                if (i === 0 && !td.classList.contains('cell-primary') && !tbl.classList.contains('tbl-checklist')) {
+                    td.classList.add('cell-primary');
+                }
+                const lastIdx = cells.length - 1;
+                if (i === lastIdx && !headers[i] && td.querySelector('a.btn, button.btn')) {
+                    td.classList.add('cell-actions');
+                }
+            });
+        });
+    });
+
+    // Table rows stagger entrance (desktop only for snappy mobile INP)
+    if (window.innerWidth > 768 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('table.tbl tbody tr').forEach((tr, i) => {
+            if (i >= 15) return;
+            tr.animate([
+                { opacity: 0, transform: 'translateY(6px)' },
+                { opacity: 1, transform: 'translateY(0)' }
+            ], { duration: 240, delay: i * 25, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'backwards' });
+        });
+    }
+
+    // Checklist tick micro-bounce
+    document.addEventListener('change', e => {
+        if (!e.target.matches('.tick input')) return;
+        const lbl = e.target.nextElementSibling;
+        if (lbl && lbl.tagName === 'LABEL') {
+            lbl.animate([
+                { transform: 'scale(1)' },
+                { transform: 'scale(1.16)' },
+                { transform: 'scale(1.06)' }
+            ], { duration: 240, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+        }
+    });
+
+    // Collapsible sidebar groups (Web Animations API)
+    (function () {
+        const KEY = 'ifpas_nav_groups';
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+        document.querySelectorAll('.nav-group[data-group]').forEach(g => {
+            const id = g.dataset.group;
+            const btn = g.querySelector('.nav-group-btn');
+            const box = g.querySelector('.nav-group-items');
+            const inner = g.querySelector('.nav-group-inner');
+            const chev = g.querySelector('.nav-chev');
+            const collapsed = !g.classList.contains('has-active') && saved[id] === false;
+            let anim = null;
+            let chevAnim = null;
+
+            if (collapsed) {
+                g.classList.add('is-collapsed');
+                box.style.height = '0px';
+                box.style.opacity = '0';
+                btn.setAttribute('aria-expanded', 'false');
+            } else {
+                box.style.height = 'auto';
+                box.style.opacity = '1';
+            }
+
+            btn.addEventListener('click', () => {
+                const opening = g.classList.contains('is-collapsed');
+                const startH = box.getBoundingClientRect().height;
+                const startOp = parseFloat(getComputedStyle(box).opacity) || (opening ? 0 : 1);
+
+                if (anim) anim.cancel();
+                if (chevAnim) chevAnim.cancel();
+
+                if (opening) {
+                    g.classList.remove('is-collapsed');
+                    btn.setAttribute('aria-expanded', 'true');
+                    const endH = inner.scrollHeight;
+                    box.style.height = endH + 'px';
+                    box.style.opacity = '1';
+
+                    anim = box.animate([
+                        { height: startH + 'px', opacity: startOp, transform: 'translateY(-6px)' },
+                        { height: endH + 'px', opacity: 1, transform: 'translateY(0)' }
+                    ], { duration: 300, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
+
+                    anim.onfinish = () => {
+                        anim = null;
+                        if (!g.classList.contains('is-collapsed')) box.style.height = 'auto';
+                    };
+
+                    if (chev) {
+                        chevAnim = chev.animate([
+                            { transform: 'rotate(-90deg)' },
+                            { transform: 'rotate(0deg)' }
+                        ], { duration: 280, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+                    }
+                } else {
+                    g.classList.add('is-collapsed');
+                    btn.setAttribute('aria-expanded', 'false');
+                    box.style.height = '0px';
+                    box.style.opacity = '0';
+
+                    anim = box.animate([
+                        { height: startH + 'px', opacity: startOp, transform: 'translateY(0)' },
+                        { height: '0px', opacity: 0, transform: 'translateY(-6px)' }
+                    ], { duration: 260, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
+
+                    anim.onfinish = () => { anim = null; };
+
+                    if (chev) {
+                        chevAnim = chev.animate([
+                            { transform: 'rotate(0deg)' },
+                            { transform: 'rotate(-90deg)' }
+                        ], { duration: 260, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
+                    }
+                }
+
+                saved[id] = opening;
+                try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+            });
+        });
+    })();
 </script>
 @stack('scripts')
 <script>

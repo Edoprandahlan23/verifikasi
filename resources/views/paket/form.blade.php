@@ -65,7 +65,7 @@
     </div>
     <div class="field">
         <label class="lbl">Pelaksanaan Kontrak</label>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="form-grid-2">
             <div>
                 <label class="muted" for="bulan_awal" style="font-size:.85rem; display:block; margin-bottom:4px;">Awal</label>
                 <input class="in" id="bulan_awal" type="month" required>
@@ -102,7 +102,7 @@
     <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
     <h3 style="margin: 0 0 12px; font-size: 1.05rem;">Dokumen Kontrak &amp; Pencairan (Opsional / Diisi Staff PPK)</h3>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div class="form-grid-2">
         <div class="field">
             <label class="lbl" for="penyedia_id">Pilih dari Master Penyedia</label>
             @php $pid = old('penyedia_id', $paket->penyedia_id ?? ''); @endphp
@@ -119,7 +119,7 @@
         </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div class="form-grid-2">
         <div class="field">
             <label class="lbl" for="nomor_kontrak">Nomor Kontrak / SPK</label>
             <input class="in" id="nomor_kontrak" name="nomor_kontrak" value="{{ $v('nomor_kontrak') }}" maxlength="100">

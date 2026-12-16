@@ -11,7 +11,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
             <thead><tr><th>RO/KRO</th><th>Jalur</th><th class="r">Nominal</th><th>Nama Paket Pengadaan</th><th class="r">Terealisasi</th><th class="r">Sisa</th></tr></thead>

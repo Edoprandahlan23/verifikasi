@@ -20,7 +20,19 @@ class PengajuanController extends Controller
     {
         abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses lembar verifikasi.');
 
-        $q = Pengajuan::with('jenis')->latest();
+        $base = Pengajuan::query();
+        if ($request->user()->peran !== 'staf_ppk') {
+            $base->where(fn ($w) => $w->where('tahap', '>', 1)->orWhere('status', '!=', 'proses'));
+        }
+
+        $statusCounts = [
+            'semua' => (clone $base)->count(),
+            'proses' => (clone $base)->where('status', 'proses')->count(),
+            'dikembalikan' => (clone $base)->where('status', 'dikembalikan')->count(),
+            'selesai' => (clone $base)->where('status', 'selesai')->count(),
+        ];
+
+        $q = (clone $base)->with('jenis')->latest();
 
         if ($s = $request->query('q')) {
             $q->where(fn ($w) => $w->where('nomor', 'like', "%{$s}%")->orWhere('uraian', 'like', "%{$s}%"));
@@ -35,7 +47,7 @@ class PengajuanController extends Controller
         $items = $q->paginate(15)->withQueryString();
         $jenisList = JenisPertanggungjawaban::orderBy('urutan')->get();
 
-        return view('pengajuan.index', compact('items', 'jenisList'));
+        return view('pengajuan.index', compact('items', 'jenisList', 'statusCounts'));
     }
 
     public function create(Request $request)

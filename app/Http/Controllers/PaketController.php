@@ -137,10 +137,10 @@ class PaketController extends Controller
         ]);
     }
 
-    /** RO/KRO aktif yang belum punya paket (kecualikan akun 51, ditambah RO/KRO milik paket yang sedang diedit) */
+    /** RO/KRO aktif akun 52 & 53 yang belum punya paket (ditambah RO/KRO milik paket yang sedang diedit) */
     private function roTersedia(?PaketPengadaan $paket)
     {
-        return RoKro::where('kode', 'not like', '51%')
+        return RoKro::where(fn ($k) => $k->where('kode', 'like', '52%')->orWhere('kode', 'like', '53%'))
             ->where(function ($q) use ($paket) {
                 $q->where(fn ($w) => $w->where('status', 'aktif')->whereDoesntHave('paket'));
                 if ($paket) {

@@ -33,8 +33,8 @@
                             @endif
                         </td>
                         <td class="r">{{ $rupiah($p->nominal) }}</td>
-                        <td>
-                            <form method="POST" action="{{ route('penyelesaian.simpan', $p) }}" style="display:grid; grid-template-columns:repeat(3, minmax(120px, 1fr)); gap:6px; align-items:center;">
+                        <td class="cell-stack">
+                            <form method="POST" action="{{ route('penyelesaian.simpan', $p) }}" class="penyelesaian-form-grid">
                                 @csrf
                                 <input class="in sm" type="text" name="nomor_kontrak" value="{{ $p->paket->nomor_kontrak ?? '' }}" placeholder="No. Kontrak">
                                 <input class="in sm" type="text" name="nomor_bast" value="{{ $p->paket->nomor_bast ?? '' }}" placeholder="No. BST / BAST">

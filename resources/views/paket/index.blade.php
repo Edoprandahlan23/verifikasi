@@ -12,7 +12,7 @@
     <a class="btn btn-gold" href="{{ route('paket.create') }}">+ Tambah Paket</a>
 </div>
 
-<div class="stats" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom:22px">
+<div class="stats" style="margin-bottom:22px">
     <div class="stat">
         <small>Jumlah Paket Pengadaan</small>
         <div class="num">{{ $jumlah }}</div>
@@ -20,12 +20,12 @@
     </div>
     <div class="stat gold">
         <small>Total Nilai Paket Pengadaan</small>
-        <div class="num" style="font-size:30px">{{ $rupiah($total) }}</div>
+        <div class="num">{{ $rupiah($total) }}</div>
         <div class="cap">Jumlah pagu seluruh paket</div>
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
             <thead><tr><th>Kode RUP</th><th>Nama Paket</th><th>RO/KRO</th><th class="r">Total Pagu</th><th>Metode</th><th>Jenis</th><th>Waktu</th><th></th></tr></thead>
@@ -47,7 +47,7 @@
                         <td class="r">
                             <div class="row-actions">
                                 <a class="btn btn-outline btn-sm" href="{{ route('paket.edit', $p) }}">Revisi</a>
-                                <form method="POST" action="{{ route('paket.destroy', $p) }}" data-pesan="Hapus paket pengadaan ini?" onsubmit="return confirm(this.dataset.pesan);">
+                                <form method="POST" action="{{ route('paket.destroy', $p) }}" data-confirm="Hapus paket pengadaan ini?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-danger btn-sm" type="submit">Hapus</button>
                                 </form>

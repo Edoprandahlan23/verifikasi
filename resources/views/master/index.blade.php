@@ -20,7 +20,7 @@
     </div>
 </form>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="card-title">Daftar Jenis ({{ $jenisList->count() }})</div>
     <p class="card-sub">Jenis yang sudah dipakai pengajuan akan disembunyikan (bukan dihapus) agar pengajuan lama tetap utuh.</p>
 

@@ -30,17 +30,17 @@
                         <td>{{ $p->uraian }}</td>
                         <td>{{ $p->pelaksana ?: 'TERLAMPIR' }}</td>
                         <td class="r">{{ $rupiah($p->nominal) }}</td>
-                        <td>
-                            <form method="POST" action="{{ route('administrasi.cetak', $p) }}" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <td class="cell-stack">
+                            <form method="POST" action="{{ route('administrasi.cetak', $p) }}" class="admin-print-form">
                                 @csrf
-                                <select class="in sm" name="jenis_dokumen" required style="width:auto;">
+                                <select class="in sm" name="jenis_dokumen" required>
                                     <option value="BAHP">BAHP</option>
                                     <option value="BAST">BAST</option>
                                     <option value="BAP">BAP / Kuitansi</option>
                                 </select>
-                                <input class="in sm" type="date" name="tanggal" value="{{ date('Y-m-d') }}" required style="width:auto;" title="Tanggal Dokumen (mendukung backdate)">
-                                <input class="in sm" type="text" name="nomor_sps" value="SPS-{{ $p->id }}/{{ date('Y') }}" required placeholder="Nomor SPS" style="width:140px;">
-                                <button class="btn btn-navy btn-sm" type="submit">⬇ Cetak Word</button>
+                                <input class="in sm" type="date" name="tanggal" value="{{ date('Y-m-d') }}" required title="Tanggal Dokumen (mendukung backdate)">
+                                <input class="in sm admin-sps" type="text" name="nomor_sps" value="SPS-{{ $p->id }}/{{ date('Y') }}" required placeholder="Nomor SPS">
+                                <button class="btn btn-navy btn-sm admin-submit" type="submit">⬇ Cetak Word</button>
                             </form>
                         </td>
                     </tr>

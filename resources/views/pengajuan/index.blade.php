@@ -17,6 +17,35 @@
     @endif
 </div>
 
+@php
+    $activeStatus = (string) request('status', '');
+    $tabList = [
+        ['', 'Semua', $statusCounts['semua'] ?? 0, ''],
+        ['proses', 'Dalam Proses', $statusCounts['proses'] ?? 0, 'info'],
+        ['dikembalikan', 'Dikembalikan', $statusCounts['dikembalikan'] ?? 0, 'warn'],
+        ['selesai', 'Selesai', $statusCounts['selesai'] ?? 0, 'ok'],
+    ];
+@endphp
+<div class="filter-tabs" role="tablist" aria-label="Filter cepat status pengajuan">
+    @foreach ($tabList as [$val, $label, $cnt, $tone])
+        @php
+            $params = array_filter([
+                'q' => request('q'),
+                'jenis' => request('jenis'),
+                'status' => $val !== '' ? $val : null,
+            ], fn ($v) => $v !== null && $v !== '');
+            $isActive = $activeStatus === $val;
+        @endphp
+        <a href="{{ route('pengajuan.index', $params) }}"
+           class="filter-tab{{ $isActive ? ' active' : '' }}{{ $tone ? ' tone-'.$tone : '' }}"
+           role="tab"
+           aria-selected="{{ $isActive ? 'true' : 'false' }}">
+            <span>{{ $label }}</span>
+            <span class="filter-tab-count">{{ $cnt }}</span>
+        </a>
+    @endforeach
+</div>
+
 <form class="card filters" method="GET" action="{{ route('pengajuan.index') }}">
     <input class="in" type="text" name="q" value="{{ request('q') }}" placeholder="Cari nomor / nama transaksi">
 
@@ -38,7 +67,7 @@
     <button class="btn btn-navy" type="submit">Terapkan</button>
 </form>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
             <thead>

@@ -16,7 +16,7 @@
     <div class="note-box">{{ $revisi->catatan }}</div>
 @endif
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
             <thead><tr><th>RO/KRO</th><th class="r">Sebelum</th><th class="r">Sesudah</th><th class="r">Selisih</th></tr></thead>

@@ -13,7 +13,7 @@
     @endif
 </div>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
             <thead>
@@ -57,7 +57,7 @@
                         @if ($bisaKelola)
                             <td class="r" style="white-space: nowrap;">
                                 <a class="btn btn-outline" href="{{ route('penyedia.edit', $item) }}">Ubah</a>
-                                <form method="POST" action="{{ route('penyedia.destroy', $item) }}" style="display:inline;" onsubmit="return confirm('Hapus penyedia ini?')">
+                                <form method="POST" action="{{ route('penyedia.destroy', $item) }}" style="display:inline;" data-confirm="Hapus penyedia ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-outline" type="submit">Hapus</button>

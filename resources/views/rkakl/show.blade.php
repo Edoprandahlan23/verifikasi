@@ -27,7 +27,7 @@
 @if ($ro->aktif() && $punya)
     <div class="card" style="max-width:820px">
         <h3 class="card-title">Ubah Data</h3>
-        <form method="POST" action="{{ route('rkakl.update', $ro) }}" class="filters" style="grid-template-columns: 1fr 2fr auto; padding:0">
+        <form method="POST" action="{{ route('rkakl.update', $ro) }}" class="filters filters-edit">
             @csrf @method('PUT')
             <input class="in" name="kode" value="{{ old('kode', $ro->kode) }}" maxlength="60" required>
             <input class="in" name="nama" value="{{ old('nama', $ro->nama) }}" maxlength="255" required>
@@ -37,7 +37,7 @@
     </div>
 @endif
 
-<div class="card">
+<div class="card" data-reveal>
     <h3 class="card-title">Riwayat Perubahan Nominal</h3>
     <div class="table-wrap">
         <table class="tbl">
@@ -62,7 +62,7 @@
     <div class="card" style="max-width:820px">
         <h3 class="card-title">Void RO/KRO</h3>
         <p class="card-sub">Void harus divalidasi PPK. Setelah disetujui, RO/KRO tidak muncul untuk transaksi baru, tetapi tetap tampil bagi Staf PPK untuk pembaruan paket.</p>
-        <form method="POST" action="{{ route('rkakl.void', $ro) }}" data-pesan="Ajukan void untuk RO/KRO ini?" onsubmit="return confirm(this.dataset.pesan);">
+        <form method="POST" action="{{ route('rkakl.void', $ro) }}" data-confirm="Ajukan void untuk RO/KRO ini?">
             @csrf
             <div class="field">
                 <label class="lbl" for="alasan">Alasan dihapus</label>

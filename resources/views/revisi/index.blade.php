@@ -11,7 +11,7 @@
     <a class="btn btn-gold" href="{{ route('revisi.create') }}">+ Revisi Baru</a>
 </div>
 
-<div class="card">
+<div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
             <thead><tr><th>Revisi</th><th>Tanggal Pengesahan</th><th>Jumlah RO/KRO Berubah</th><th>Catatan</th><th></th></tr></thead>

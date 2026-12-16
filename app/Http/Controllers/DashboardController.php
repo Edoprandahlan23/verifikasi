@@ -24,7 +24,7 @@ class DashboardController extends Controller
 
         if ($user->peran === 'anggaran') {
             $roAktifQuery = RoKro::where('status', 'aktif');
-            $totalPagu = (float) (clone $roAktifQuery)->sum('pagu');
+            $totalPagu = (float) (clone $roAktifQuery)->daun()->sum('pagu');
             $totalPaket = (float) (clone $roAktifQuery)->whereHas('paket')->sum('pagu');
             $prosesRealisasi = (float) Pengajuan::whereNotNull('paket_id')
                 ->where('status', '!=', 'selesai')
@@ -46,7 +46,7 @@ class DashboardController extends Controller
 
         $voidMenunggu = $user->peran === 'ppk' ? RoKro::where('status', 'void_diajukan')->count() : 0;
         $tahapSaya = Peran::tahapDari($user->peran);
-        $totalPaguDipa = (float) RoKro::where('status', 'aktif')->sum('pagu');
+        $totalPaguDipa = (float) RoKro::where('status', 'aktif')->daun()->sum('pagu');
 
         if ($tahapSaya === null) {
             $antrean = collect();

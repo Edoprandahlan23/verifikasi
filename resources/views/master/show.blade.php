@@ -28,7 +28,7 @@
 @endif
 
 @foreach ($dokumen as $set => $daftar)
-    <div class="card">
+    <div class="card" data-reveal>
         <div class="card-title">{{ Peran::LABEL_SET[$set] }} ({{ $daftar->count() }} dokumen)</div>
         <p class="card-sub">{{ $keterangan[$set] }}</p>
 

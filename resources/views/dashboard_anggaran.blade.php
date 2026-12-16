@@ -10,12 +10,6 @@
     $persenProses = $totalPagu > 0 ? min(100, round(($prosesRealisasi / $totalPagu) * 100, 1)) : 0;
     $sisaPagu = max(0, $totalPagu - $totalRealisasi - $prosesRealisasi);
     $persenSisa = max(0, round(100 - $persenRealisasi - $persenProses, 1));
-
-    // Donut SVG circumference (r = 56 -> C = 2 * pi * 56 = 351.86)
-    $c = 351.86;
-    $lenRealisasi = ($persenRealisasi / 100) * $c;
-    $lenProses = ($persenProses / 100) * $c;
-    $offProses = -$lenRealisasi;
 @endphp
 
 <div class="page-head">
@@ -40,7 +34,7 @@
 @endif
 
 <div class="kpi-grid">
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Total Pagu RKAKL</span>
             <div class="kpi-ico primary">
@@ -54,7 +48,7 @@
         </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Komitmen Paket</span>
             <div class="kpi-ico">
@@ -63,12 +57,12 @@
         </div>
         <div class="kpi-val">Rp {{ number_format($totalPaket, 0, ',', '.') }}</div>
         <div class="kpi-foot">
-            <span>{{ $persenKomitmen }}% dari total pagu</span>
+            <span><span class="kpi-pct">{{ $persenKomitmen }}%</span> dari total pagu</span>
             <span>{{ $revisi }} revisi tercatat</span>
         </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Proses Verifikasi</span>
             <div class="kpi-ico warn">
@@ -77,12 +71,12 @@
         </div>
         <div class="kpi-val warn">Rp {{ number_format($prosesRealisasi, 0, ',', '.') }}</div>
         <div class="kpi-foot">
-            <span>{{ $persenProses }}% sedang diverifikasi</span>
+            <span><span class="kpi-pct">{{ $persenProses }}%</span> sedang diverifikasi</span>
             <span>PPK / Bendahara / PPSPM</span>
         </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" data-reveal>
         <div class="kpi-top">
             <span class="kpi-label">Realisasi Selesai</span>
             <div class="kpi-ico ok">
@@ -91,14 +85,14 @@
         </div>
         <div class="kpi-val ok">Rp {{ number_format($totalRealisasi, 0, ',', '.') }}</div>
         <div class="kpi-foot">
-            <span>{{ $persenRealisasi }}% terserap tuntas</span>
+            <span><span class="kpi-pct">{{ $persenRealisasi }}%</span> terserap tuntas</span>
             <a href="{{ route('revisi.index') }}">Riwayat Revisi &rarr;</a>
         </div>
     </div>
 </div>
 
 <div class="bento-2">
-    <div class="card">
+    <div class="card" data-reveal>
         <div class="card-head">
             <div>
                 <div class="card-title">Komposisi Serapan Pagu RKAKL</div>
@@ -107,34 +101,18 @@
         </div>
 
         <div class="chart-wrap">
-            <div class="donut-box">
-                <svg viewBox="0 0 140 140" width="148" height="148" style="transform: rotate(-90deg);">
-                    <circle cx="70" cy="70" r="56" fill="none" stroke="#E2E8F0" stroke-width="16"/>
-                    @if ($persenRealisasi > 0)
-                        <circle cx="70" cy="70" r="56" fill="none" stroke="#059669" stroke-width="16"
-                            stroke-dasharray="{{ $lenRealisasi }} {{ $c }}" stroke-linecap="butt"/>
-                    @endif
-                    @if ($persenProses > 0)
-                        <circle cx="70" cy="70" r="56" fill="none" stroke="#D97706" stroke-width="16"
-                            stroke-dasharray="{{ $lenProses }} {{ $c }}" stroke-dashoffset="{{ $offProses }}" stroke-linecap="butt"/>
-                    @endif
-                </svg>
-                <div class="donut-center">
-                    <b>{{ $persenRealisasi }}%</b>
-                    <span>Terealisasi</span>
-                </div>
-            </div>
+            <div id="apexDonutAnggaran" style="width: 184px; min-height: 184px; flex: none;"></div>
 
             <div class="legend-list">
-                <div class="legend-item">
+                <div class="legend-item" data-index="0">
                     <div class="legend-left"><span class="legend-dot" style="background:#059669;"></span>Realisasi Selesai</div>
                     <div class="legend-val">Rp {{ number_format($totalRealisasi, 0, ',', '.') }}</div>
                 </div>
-                <div class="legend-item">
+                <div class="legend-item" data-index="1">
                     <div class="legend-left"><span class="legend-dot" style="background:#D97706;"></span>Dalam Proses Verifikasi</div>
                     <div class="legend-val">Rp {{ number_format($prosesRealisasi, 0, ',', '.') }}</div>
                 </div>
-                <div class="legend-item">
+                <div class="legend-item" data-index="2">
                     <div class="legend-left"><span class="legend-dot" style="background:#CBD5E1;"></span>Sisa Pagu Bebas ({{ $persenSisa }}%)</div>
                     <div class="legend-val">Rp {{ number_format($sisaPagu, 0, ',', '.') }}</div>
                 </div>
@@ -142,7 +120,7 @@
         </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-reveal>
         <div class="card-head">
             <div>
                 <div class="card-title">Progres &amp; Aksi Cepat</div>
@@ -157,7 +135,7 @@
                     <span>{{ $persenKomitmen }}%</span>
                 </div>
                 <div class="prog-track">
-                    <div class="prog-fill" style="width: {{ $persenKomitmen }}%;"></div>
+                    <div class="prog-fill" style="width: 0%;" data-width="{{ $persenKomitmen }}%"></div>
                 </div>
             </div>
             <div>
@@ -166,7 +144,7 @@
                     <span>{{ $persenRealisasi }}%</span>
                 </div>
                 <div class="prog-track">
-                    <div class="prog-fill ok" style="width: {{ $persenRealisasi }}%;"></div>
+                    <div class="prog-fill ok" style="width: 0%;" data-width="{{ $persenRealisasi }}%"></div>
                 </div>
             </div>
         </div>
@@ -185,4 +163,101 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+(function () {
+    const bars = document.querySelectorAll('.prog-fill[data-width]');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        bars.forEach(b => { b.style.width = b.dataset.width; });
+    }));
+
+    const el = document.getElementById('apexDonutAnggaran');
+    if (!el || typeof ApexCharts === 'undefined') return;
+
+    const totalPagu = {{ (float) $totalPagu }};
+    const rawSeries = [{{ (float) $totalRealisasi }}, {{ (float) $prosesRealisasi }}, {{ (float) $sisaPagu }}];
+    const hasData = rawSeries.some(v => v > 0);
+    const fmtRp = new Intl.NumberFormat('id-ID');
+
+    const chart = new ApexCharts(el, {
+        series: hasData ? [0, 0, totalPagu || 1] : [0, 0, 1],
+        labels: ['Realisasi Selesai', 'Dalam Proses Verifikasi', 'Sisa Pagu Bebas'],
+        colors: ['#059669', '#D97706', '#CBD5E1'],
+        chart: {
+            type: 'donut',
+            width: 184,
+            height: 184,
+            fontFamily: 'Plus Jakarta Sans, sans-serif',
+            animations: {
+                enabled: true,
+                easing: 'easeinout',
+                speed: 900,
+                animateGradually: { enabled: true, delay: 120 },
+                dynamicAnimation: { enabled: true, speed: 900 }
+            }
+        },
+        stroke: { width: 2, colors: ['#ffffff'] },
+        dataLabels: { enabled: false },
+        legend: { show: false },
+        plotOptions: {
+            pie: {
+                expandOnClick: false,
+                donut: {
+                    size: '70%',
+                    labels: {
+                        show: true,
+                        name: {
+                            show: true,
+                            fontSize: '11.5px',
+                            fontWeight: 600,
+                            color: '#647096',
+                            offsetY: 16
+                        },
+                        value: {
+                            show: true,
+                            fontSize: '20px',
+                            fontWeight: 800,
+                            color: '#151a3d',
+                            offsetY: -18,
+                            formatter: (val) => {
+                                if (!hasData) return '0%';
+                                const pct = totalPagu > 0 ? Math.round((Number(val) / totalPagu) * 1000) / 10 : 0;
+                                return pct + '%';
+                            }
+                        },
+                        total: {
+                            show: true,
+                            showAlways: true,
+                            label: 'Terealisasi',
+                            fontSize: '11.5px',
+                            fontWeight: 600,
+                            color: '#647096',
+                            formatter: () => '{{ $persenRealisasi }}%'
+                        }
+                    }
+                }
+            }
+        },
+        tooltip: {
+            enabled: hasData,
+            y: {
+                formatter: (val) => 'Rp ' + fmtRp.format(Math.round(val))
+            }
+        },
+        states: {
+            hover: { filter: { type: 'darken', value: 0.06 } },
+            active: { filter: { type: 'none' } }
+        }
+    });
+
+    chart.render().then(() => {
+        if (hasData) {
+            setTimeout(() => chart.updateSeries(rawSeries), 80);
+        }
+    });
+})();
+</script>
+@endpush
 @endsection

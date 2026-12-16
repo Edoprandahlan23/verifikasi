@@ -27,7 +27,14 @@ class RkaklController extends Controller
             $q->where('status', $st);
         }
 
-        return view('rkakl.index', ['items' => $q->paginate(20)->withQueryString()]);
+        $posturPath = database_path('seeders/data/postur_kode.json');
+        $posturList = file_exists($posturPath) ? json_decode(file_get_contents($posturPath), true) : [];
+
+        return view('rkakl.index', [
+            'items' => $q->paginate(20)->withQueryString(),
+            'posturList' => $posturList,
+            'parentList' => RoKro::whereNull('parent_id')->orderBy('kode')->get(),
+        ]);
     }
 
     public function store(Request $request)

@@ -2,20 +2,23 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1b2150">
     <title>Masuk · IFPAS</title>
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-circle.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        button, input, label, a { touch-action: manipulation; }
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px;
+            padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
             background: linear-gradient(135deg, #d8f3ff 0%, #e2ecff 48%, #c7d9ff 100%);
             color: #0f172a;
         }
@@ -96,9 +99,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
         .in-wrap input {
             flex: 1;
+            min-width: 0;
+            width: 100%;
             border: none;
             background: transparent;
             padding: 12px 12px 12px 0;
@@ -115,6 +121,8 @@
             cursor: pointer;
             display: flex;
             align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
         .remember {
             display: flex;
@@ -182,20 +190,191 @@
             margin-bottom: 24px;
         }
         .illus { width: 100%; max-width: 320px; height: auto; }
+        .mobile-hero {
+            display: none;
+        }
+        .mobile-foot {
+            display: none;
+        }
         @media (max-width: 840px) {
-            .shell { grid-template-columns: 1fr; padding: 18px; }
+            body {
+                display: block;
+                padding: 0;
+                background: #ffffff;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+            .shell {
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                min-height: 100dvh;
+                max-width: none;
+                padding: 0;
+                gap: 0;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                backdrop-filter: none;
+                box-shadow: none;
+                align-items: stretch;
+            }
             .showcase { display: none; }
+
+            .mobile-hero {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                background: linear-gradient(160deg, #1b2150 0%, #141941 65%, #1e3a8a 100%);
+                color: #ffffff;
+                padding: calc(32px + env(safe-area-inset-top, 0px)) 24px 48px;
+                position: relative;
+                overflow: hidden;
+            }
+            .mobile-hero::after {
+                content: "";
+                position: absolute;
+                width: 240px;
+                height: 240px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(56, 189, 248, .20) 0%, rgba(56, 189, 248, 0) 70%);
+                top: -80px;
+                right: -60px;
+                pointer-events: none;
+            }
+            .mobile-hero-logo {
+                width: 62px;
+                height: 62px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, .12);
+                border: 2px solid rgba(255, 255, 255, .35);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
+                margin-bottom: 12px;
+                position: relative;
+                z-index: 1;
+            }
+            .mobile-hero-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            .mobile-hero b {
+                font-size: 1.25rem;
+                font-weight: 800;
+                letter-spacing: .04em;
+                line-height: 1.2;
+                position: relative;
+                z-index: 1;
+            }
+            .mobile-hero small {
+                display: block;
+                font-size: .82rem;
+                color: #cbd5e1;
+                font-weight: 500;
+                margin-top: 4px;
+                max-width: 280px;
+                line-height: 1.4;
+                position: relative;
+                z-index: 1;
+            }
+
+            .login-card {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                max-width: 480px;
+                margin: -24px auto 0;
+                background: #ffffff;
+                border-radius: 26px 26px 0 0;
+                padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -8px 28px rgba(15, 23, 42, .12);
+                position: relative;
+                z-index: 2;
+            }
+            .title {
+                font-size: 1.35rem;
+                color: #151a3d;
+            }
+            .sub {
+                font-size: .88rem;
+                margin-bottom: 22px;
+            }
+            .field {
+                margin-bottom: 16px;
+            }
+            .lbl {
+                font-size: .85rem;
+                margin-bottom: 7px;
+            }
+            .in-wrap {
+                min-height: 50px;
+                border-radius: 14px;
+            }
+            .in-ico {
+                padding: 0 12px 0 14px;
+            }
+            .in-wrap input {
+                font-size: 16px;
+                padding: 13px 10px 13px 0;
+            }
+            .eye-btn {
+                min-width: 46px;
+                min-height: 46px;
+                padding: 0 12px;
+            }
+            .remember {
+                min-height: 44px;
+                margin: 2px 0 20px;
+                font-size: .9rem;
+            }
+            .remember input {
+                width: 20px;
+                height: 20px;
+            }
+            .btn-submit {
+                min-height: 50px;
+                font-size: 1rem;
+                border-radius: 14px;
+                background: linear-gradient(90deg, #1b2150 0%, #1d4ed8 100%);
+                box-shadow: 0 8px 20px rgba(27, 33, 80, .24);
+            }
+            .btn-submit:active {
+                transform: scale(.98);
+            }
+            .mobile-foot {
+                display: block;
+                margin-top: auto;
+                padding-top: 28px;
+                text-align: center;
+                font-size: .78rem;
+                color: #94a3b8;
+                font-weight: 500;
+            }
         }
     </style>
 </head>
 <body>
     <div class="shell">
+        <div class="mobile-hero">
+            <div class="mobile-hero-logo">
+                <img src="{{ asset('images/favicon-circle.png') }}" alt="Pengayoman">
+            </div>
+            <b>IFPAS</b>
+            <small>Sistem Manajemen Anggaran &amp; Verifikasi · Kemenkum</small>
+        </div>
+
         <div class="login-card">
             <h1 class="title">Masuk</h1>
             <p class="sub">Silakan masuk menggunakan akun Anda.</p>
 
             @if ($errors->any())
-                <div class="err-box">{{ $errors->first() }}</div>
+                <div class="err-box" role="alert">{{ $errors->first() }}</div>
             @endif
 
             <form method="POST" action="{{ route('login') }}">
@@ -203,22 +382,23 @@
                 <div class="field">
                     <label class="lbl" for="email">Email</label>
                     <div class="in-wrap">
-                        <span class="in-ico">
+                        <span class="in-ico" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                         </span>
-                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@kemenkum.go.id">
+                        <input id="email" type="email" inputmode="email" autocomplete="email" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@kemenkum.go.id">
                     </div>
                 </div>
 
                 <div class="field">
                     <label class="lbl" for="password">Password</label>
                     <div class="in-wrap">
-                        <span class="in-ico">
+                        <span class="in-ico" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </span>
-                        <input id="password" type="password" name="password" required placeholder="••••••••">
-                        <button type="button" class="eye-btn" onclick="var p=document.getElementById('password'); p.type=p.type==='password'?'text':'password';" aria-label="Tampilkan password">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <input id="password" type="password" autocomplete="current-password" name="password" required placeholder="••••••••">
+                        <button type="button" class="eye-btn" id="togglePwd" aria-label="Tampilkan password" aria-pressed="false">
+                            <svg id="eyeOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg id="eyeClosed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
                         </button>
                     </div>
                 </div>
@@ -230,6 +410,8 @@
 
                 <button type="submit" class="btn-submit">Masuk ke Dashboard</button>
             </form>
+
+            <div class="mobile-foot">&copy; 2026 IFPAS &middot; Kementerian Hukum</div>
         </div>
 
         <div class="showcase">
@@ -251,5 +433,22 @@
             </svg>
         </div>
     </div>
+    <script>
+        (function () {
+            var btn = document.getElementById('togglePwd');
+            var pwd = document.getElementById('password');
+            var openIco = document.getElementById('eyeOpen');
+            var closedIco = document.getElementById('eyeClosed');
+            if (!btn || !pwd) return;
+            btn.addEventListener('click', function () {
+                var show = pwd.type === 'password';
+                pwd.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+                if (openIco) openIco.style.display = show ? 'none' : 'block';
+                if (closedIco) closedIco.style.display = show ? 'block' : 'none';
+            });
+        })();
+    </script>
 </body>
 </html>
