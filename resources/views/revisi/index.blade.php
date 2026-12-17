@@ -14,7 +14,7 @@
 <div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
-            <thead><tr><th>Revisi</th><th>Tanggal Pengesahan</th><th>Jumlah RO/KRO Berubah</th><th>Catatan</th><th></th></tr></thead>
+            <thead><tr><th>Revisi</th><th>Tanggal Pengesahan</th><th>Jumlah Akun / MAK Berubah</th><th>Catatan</th><th></th></tr></thead>
             <tbody>
                 @forelse ($items as $r)
                     <tr>

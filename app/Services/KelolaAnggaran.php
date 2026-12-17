@@ -10,47 +10,72 @@ use DomainException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Struktur anggaran (RO/KRO): tambah/ubah, revisi nominal dengan riwayat,
- * dan void yang harus divalidasi PPK.
+ * Struktur anggaran RKAKL (Program -> Kegiatan -> KRO -> RO -> Komponen -> Subkomponen -> Akun/MAK):
+ * tambah/ubah hierarki, revisi nominal akun dengan riwayat, dan void yang harus divalidasi PPK.
  */
 class KelolaAnggaran
 {
-    public function tambah(User $user, string $kode, string $nama, float $pagu): RoKro
-    {
+    public function tambah(
+        User $user,
+        string $kode,
+        string $nama,
+        float $pagu = 0,
+        ?int $parentId = null,
+        ?string $level = null,
+    ): RoKro {
         $this->izinRkakl($user);
 
         $kode = trim($kode);
-        if (RoKro::where('kode', $kode)->exists()) {
-            throw new DomainException('Kode RO/KRO "'.$kode.'" sudah ada.');
-        }
+        $level = $level && isset(RoKro::LEVEL_LABEL[$level]) ? $level : RoKro::deteksiLevel($kode);
+
+        $this->validasiInduk($parentId, $level);
+        $this->pastikanKodeUnikDiInduk($kode, $parentId);
 
         return RoKro::create([
+            'parent_id' => $parentId,
+            'level' => $level,
             'kode' => $kode,
             'nama' => trim($nama),
-            'pagu' => max(0, $pagu),
+            'pagu' => $level === 'akun' ? max(0, $pagu) : max(0, $pagu),
             'status' => 'aktif',
             'dibuat_oleh' => $user->id,
         ]);
     }
 
-    /** Ubah kode/nama. Nominal hanya berubah lewat Revisi Anggaran supaya riwayatnya tercatat. */
-    public function ubah(User $user, RoKro $ro, string $kode, string $nama): RoKro
-    {
+    /** Ubah kode/nama/induk/level. Nominal hanya berubah lewat Revisi Anggaran supaya riwayatnya tercatat. */
+    public function ubah(
+        User $user,
+        RoKro $ro,
+        string $kode,
+        string $nama,
+        ?int $parentId = null,
+        ?string $level = null,
+    ): RoKro {
         $this->izinRkakl($user);
         $this->harusAktif($ro);
 
         $kode = trim($kode);
-        if (RoKro::where('kode', $kode)->where('id', '!=', $ro->id)->exists()) {
-            throw new DomainException('Kode RO/KRO "'.$kode.'" sudah dipakai RO/KRO lain.');
+        $level = $level && isset(RoKro::LEVEL_LABEL[$level]) ? $level : ($ro->level ?? RoKro::deteksiLevel($kode));
+
+        if ($level === 'akun' && $ro->children()->exists()) {
+            throw new DomainException('Pos ini masih memiliki sub-pos di bawahnya sehingga tidak bisa diubah menjadi level Akun / MAK.');
         }
 
-        $ro->update(['kode' => $kode, 'nama' => trim($nama)]);
+        $this->validasiInduk($parentId, $level, $ro);
+        $this->pastikanKodeUnikDiInduk($kode, $parentId, $ro->id);
+
+        $ro->update([
+            'parent_id' => $parentId,
+            'level' => $level,
+            'kode' => $kode,
+            'nama' => trim($nama),
+        ]);
 
         return $ro;
     }
 
     /**
-     * Revisi anggaran: catat nomor revisi + tanggal pengesahan, lalu ubah nominal tiap RO/KRO terpilih.
+     * Revisi anggaran: catat nomor revisi + tanggal pengesahan, lalu ubah nominal tiap Akun/daun terpilih.
      *
      * @param array<int, array{ro_kro_id:int, nominal_sesudah:float}> $item
      */
@@ -67,25 +92,46 @@ class KelolaAnggaran
 
             $ids = array_map(fn ($i) => (int) $i['ro_kro_id'], $item);
             if (count($ids) !== count(array_unique($ids))) {
-                throw new DomainException('Satu RO/KRO hanya boleh muncul sekali dalam satu revisi.');
+                throw new DomainException('Satu pos anggaran hanya boleh muncul sekali dalam satu revisi.');
             }
 
-            $ro = RoKro::whereIn('id', $ids)->lockForUpdate()->get()->keyBy('id');
+            $ro = RoKro::with(['pakets.pengajuan'])->whereIn('id', $ids)->lockForUpdate()->get()->keyBy('id');
 
             $perubahan = [];
             foreach ($item as $i) {
                 $r = $ro->get((int) $i['ro_kro_id']);
                 if (! $r) {
-                    throw new DomainException('RO/KRO tidak ditemukan.');
+                    throw new DomainException('Pos anggaran tidak ditemukan.');
                 }
                 if (! $r->aktif()) {
-                    throw new DomainException('RO/KRO '.$r->kode.' berstatus void atau sedang diajukan void, tidak dapat direvisi.');
+                    throw new DomainException('Pos '.$r->kodeLengkap().' berstatus void atau sedang diajukan void, tidak dapat direvisi.');
+                }
+                if (! $r->adalahAkun() || $r->children()->exists()) {
+                    throw new DomainException('Revisi anggaran hanya dapat dilakukan pada level Akun / MAK, bukan level '.$r->levelLabel().' ('.$r->kodeLengkap().').');
                 }
 
                 $sesudah = max(0, (float) $i['nominal_sesudah']);
                 if (abs($sesudah - (float) $r->pagu) < 0.005) {
                     continue;   // tidak berubah
                 }
+
+                $totalRealisasi = (float) $r->pakets->sum(fn ($p) => (float) $p->pengajuan->sum('nominal'));
+                if ($sesudah < $totalRealisasi - 0.005) {
+                    throw new DomainException(
+                        'Nominal revisi Akun '.$r->kodeLengkap().' (Rp '.number_format($sesudah, 0, ',', '.')
+                        .') tidak boleh lebih kecil dari total realisasi yang sudah tercatat (Rp '.number_format($totalRealisasi, 0, ',', '.').').'
+                    );
+                }
+
+                $totalPaket = $r->totalDialokasikanPaket();
+                if ($totalPaket > 0 && $sesudah < $totalPaket - 0.005) {
+                    throw new DomainException(
+                        'Nominal revisi Akun '.$r->kodeLengkap().' (Rp '.number_format($sesudah, 0, ',', '.')
+                        .') lebih kecil dari total pagu paket pengadaan yang sudah dialokasikan (Rp '.number_format($totalPaket, 0, ',', '.')
+                        .'). Sesuaikan pagu paket terlebih dahulu.'
+                    );
+                }
+
                 $perubahan[] = [$r, (float) $r->pagu, $sesudah];
             }
 
@@ -113,24 +159,29 @@ class KelolaAnggaran
         });
     }
 
-    /** Ajukan void RO/KRO. Berlaku setelah PPK menyetujui. */
+    /** Ajukan void pos anggaran. Berlaku setelah PPK menyetujui. */
     public function ajukanVoid(User $user, RoKro $ro, string $alasan): RoKro
     {
         $this->izinRkakl($user);
 
         return DB::transaction(function () use ($user, $ro, $alasan) {
-            $ro = RoKro::lockForUpdate()->findOrFail($ro->id);
+            $ro = RoKro::with('pakets')->lockForUpdate()->findOrFail($ro->id);
             $this->harusAktif($ro);
 
             if (trim($alasan) === '') {
                 throw new DomainException('Alasan void wajib diisi.');
             }
 
-            $berjalan = $ro->paket
-                ? $ro->paket->pengajuan()->where('status', '!=', 'selesai')->count()
-                : 0;
+            if ($ro->children()->where('status', '!=', 'void')->exists()) {
+                throw new DomainException('Pos induk ini masih memiliki sub-pos aktif di bawahnya. Ajukan void sub-pos terlebih dahulu.');
+            }
+
+            $berjalan = 0;
+            foreach ($ro->pakets as $paket) {
+                $berjalan += $paket->pengajuan()->where('status', '!=', 'selesai')->count();
+            }
             if ($berjalan > 0) {
-                throw new DomainException('RO/KRO ini masih punya '.$berjalan.' transaksi yang belum selesai. Selesaikan atau batalkan dulu.');
+                throw new DomainException('Pos anggaran ini masih punya '.$berjalan.' transaksi yang belum selesai. Selesaikan atau batalkan dulu.');
             }
 
             $ro->update([
@@ -150,7 +201,7 @@ class KelolaAnggaran
     public function validasiVoid(User $user, RoKro $ro, string $keputusan, ?string $alasan = null): RoKro
     {
         if (! Peran::validatorVoid($user->peran)) {
-            throw new DomainException('Hanya PPK yang dapat memvalidasi void RO/KRO.');
+            throw new DomainException('Hanya PPK yang dapat memvalidasi void.');
         }
         if (! in_array($keputusan, ['setuju', 'tolak'], true)) {
             throw new DomainException('Keputusan tidak dikenal.');
@@ -160,7 +211,7 @@ class KelolaAnggaran
             $ro = RoKro::lockForUpdate()->findOrFail($ro->id);
 
             if ($ro->status !== 'void_diajukan') {
-                throw new DomainException('RO/KRO ini tidak sedang menunggu validasi void.');
+                throw new DomainException('Pos anggaran ini tidak sedang menunggu validasi void.');
             }
             if ($keputusan === 'tolak' && trim((string) $alasan) === '') {
                 throw new DomainException('Alasan penolakan void wajib diisi.');
@@ -177,6 +228,61 @@ class KelolaAnggaran
         });
     }
 
+    private function validasiInduk(?int $parentId, string $level, ?RoKro $self = null): void
+    {
+        if ($parentId === null) {
+            return;
+        }
+
+        if ($self && $parentId === $self->id) {
+            throw new DomainException('Pos anggaran tidak dapat menjadi induk bagi dirinya sendiri.');
+        }
+
+        $induk = RoKro::find($parentId);
+        if (! $induk) {
+            throw new DomainException('Induk pos anggaran tidak ditemukan.');
+        }
+        if (! $induk->aktif()) {
+            throw new DomainException('Induk '.$induk->kodeLengkap().' tidak aktif.');
+        }
+        if ($induk->adalahAkun()) {
+            throw new DomainException('Akun / MAK ('.$induk->kode.') adalah level terbawah dan tidak dapat memiliki sub-pos.');
+        }
+
+        $urutanInduk = RoKro::LEVEL_URUTAN[$induk->level ?? 'program'] ?? 1;
+        $urutanAnak = RoKro::LEVEL_URUTAN[$level] ?? 7;
+        if ($urutanAnak <= $urutanInduk) {
+            throw new DomainException(
+                'Level '.(RoKro::LEVEL_LABEL[$level] ?? $level).' harus berada di bawah level induknya ('.$induk->levelLabel().').'
+            );
+        }
+
+        // Cegah siklus hierarki saat update
+        if ($self) {
+            $cur = $induk;
+            $guard = 0;
+            while ($cur && $guard < 12) {
+                if ($cur->id === $self->id) {
+                    throw new DomainException('Induk tidak boleh berasal dari sub-pos milik sendiri.');
+                }
+                $cur = $cur->parent;
+                $guard++;
+            }
+        }
+    }
+
+    private function pastikanKodeUnikDiInduk(string $kode, ?int $parentId, ?int $kecualiId = null): void
+    {
+        $ada = RoKro::where('kode', $kode)
+            ->when($parentId === null, fn ($q) => $q->whereNull('parent_id'), fn ($q) => $q->where('parent_id', $parentId))
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->exists();
+
+        if ($ada) {
+            throw new DomainException('Kode "'.$kode.'" sudah ada di bawah induk yang sama.');
+        }
+    }
+
     private function izinRkakl(User $user): void
     {
         if (! Peran::bolehKelolaRkakl($user->peran)) {
@@ -187,7 +293,7 @@ class KelolaAnggaran
     private function harusAktif(RoKro $ro): void
     {
         if (! $ro->aktif()) {
-            throw new DomainException('RO/KRO '.$ro->kode.' berstatus "'.$ro->statusLabel().'" sehingga tidak dapat diubah.');
+            throw new DomainException('Pos '.$ro->kodeLengkap().' berstatus "'.$ro->statusLabel().'" sehingga tidak dapat diubah.');
         }
     }
 }

@@ -47,10 +47,16 @@ class AlurPengajuan
                 }
 
                 $terpakai = (float) $paket->pengajuan()->sum('nominal');
-                $sisa = $paket->totalPagu() - $terpakai;
+                $batasKontrak = $paket->nilai_kontrak !== null && (float) $paket->nilai_kontrak > 0
+                    ? min($paket->totalPagu(), (float) $paket->nilai_kontrak)
+                    : $paket->totalPagu();
+                $labelBatas = $paket->nilai_kontrak !== null && (float) $paket->nilai_kontrak > 0
+                    ? 'Nilai Kontrak'
+                    : 'Pagu Paket';
+                $sisa = $batasKontrak - $terpakai;
                 if ($nominal > $sisa + 0.005) {
                     throw new DomainException(
-                        'Nominal melebihi sisa pagu paket. Pagu Rp '.number_format($paket->totalPagu(), 0, ',', '.')
+                        'Nominal melebihi sisa '.$labelBatas.'. '.$labelBatas.' Rp '.number_format($batasKontrak, 0, ',', '.')
                         .', sudah terealisasi Rp '.number_format($terpakai, 0, ',', '.')
                         .', sisa Rp '.number_format(max(0, $sisa), 0, ',', '.').'.'
                     );

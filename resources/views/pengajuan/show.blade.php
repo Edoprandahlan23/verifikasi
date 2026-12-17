@@ -169,7 +169,7 @@
                                     @if ($rU->file_path)
                                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                             <span class="badge ada" id="status-file-{{ $rU->id }}">Terunggah</span>
-                                            <a class="btn btn-outline btn-sm" href="{{ asset('storage/'.$rU->file_path) }}" target="_blank" rel="noopener">Lihat</a>
+                                            <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.bukti', [$pengajuan, $rU]) }}" target="_blank" rel="noopener">Lihat</a>
                                             <label for="file-{{ $rU->id }}" class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">Ganti</label>
                                         </div>
                                     @else
@@ -181,7 +181,7 @@
                                 @else
                                     <span class="badge {{ $rU->hasil }}">{{ $hasilBadge[$rU->hasil] ?? $rU->hasil }}</span>
                                     @if ($rU->file_path)
-                                        <div><a class="file-link" href="{{ asset('storage/'.$rU->file_path) }}" target="_blank" rel="noopener">Lihat bukti</a></div>
+                                        <div><a class="file-link" href="{{ route('pengajuan.bukti', [$pengajuan, $rU]) }}" target="_blank" rel="noopener">Lihat bukti</a></div>
                                     @endif
                                 @endif
                             </td>

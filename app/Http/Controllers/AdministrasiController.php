@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengajuan;
 use App\Services\Export\Terbilang;
+use App\Support\Peran;
 use Illuminate\Http\Request;
 use ZipArchive;
 
 class AdministrasiController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses modul administrasi.');
+
         $transaksi = Pengajuan::with(['paket.roKro', 'jenis'])
             ->latest()
             ->get();
@@ -20,6 +23,8 @@ class AdministrasiController extends Controller
 
     public function cetak(Request $request, Pengajuan $pengajuan)
     {
+        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses cetak dokumen administrasi.');
+
         $data = $request->validate([
             'jenis_dokumen' => ['required', 'in:BAHP,BAST,BAP'],
             'tanggal' => ['required', 'date'],

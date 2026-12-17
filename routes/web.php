@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show');
     Route::post('/pengajuan/{pengajuan}/checklist', [PengajuanController::class, 'simpanChecklist'])->name('pengajuan.checklist');
     Route::post('/pengajuan/{pengajuan}/proses', [PengajuanController::class, 'proses'])->name('pengajuan.proses');
+    Route::get('/pengajuan/{pengajuan}/bukti/{checklist}', [PengajuanController::class, 'lihatBukti'])->name('pengajuan.bukti');
 
     // Unduh Lembar Verifikasi
     Route::get('/pengajuan/{pengajuan}/unduh/xlsx', [ExportController::class, 'xlsx'])->name('pengajuan.unduh.xlsx');

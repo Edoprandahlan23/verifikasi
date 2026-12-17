@@ -12,6 +12,12 @@ class PaketPengadaan extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'pagu_paket' => 'decimal:2',
+        'nilai_hps' => 'decimal:2',
+        'nilai_kontrak' => 'decimal:2',
+    ];
+
     public function roKro(): BelongsTo
     {
         return $this->belongsTo(RoKro::class, 'ro_kro_id');
@@ -27,9 +33,16 @@ class PaketPengadaan extends Model
         return $this->hasMany(Pengajuan::class, 'paket_id');
     }
 
-    /** Total pagu paket = nominal terbaru RO/KRO (ikut berubah otomatis saat ada revisi anggaran) */
+    /**
+     * Total pagu paket: memakai pagu_paket khusus jika dialokasikan (multi-paket per akun),
+     * atau mengikuti nominal terbaru Akun/MAK jika 1-to-1.
+     */
     public function totalPagu(): float
     {
+        if ($this->pagu_paket !== null && (float) $this->pagu_paket > 0) {
+            return (float) $this->pagu_paket;
+        }
+
         return (float) ($this->roKro->pagu ?? 0);
     }
 }

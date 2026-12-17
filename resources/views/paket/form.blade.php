@@ -20,19 +20,27 @@
     @if ($paket) @method('PUT') @endif
 
     <div class="field">
-        <label class="lbl" for="ro_kro_id">RO/KRO (pos anggaran)</label>
+        <label class="lbl" for="ro_kro_id">Akun / MAK Belanja Pengadaan (52xxxx / 53xxxx)</label>
         <select class="in" id="ro_kro_id" name="ro_kro_id" required>
-            <option value="">Pilih RO/KRO…</option>
+            <option value="">Pilih Akun / MAK…</option>
             @foreach ($roList as $ro)
-                <option value="{{ $ro->id }}" data-pagu="{{ (float) $ro->pagu }}" @selected((string) $pilih === (string) $ro->id)>{{ $ro->kode }} · {{ $ro->nama }}{{ $ro->aktif() ? '' : ' ('.$ro->statusLabel().')' }}</option>
+                @php $sisaRo = $ro->sisaPaguPaket($paket?->id); @endphp
+                <option value="{{ $ro->id }}" data-pagu="{{ (float) $ro->pagu }}" data-sisa="{{ $sisaRo }}" @selected((string) $pilih === (string) $ro->id)>{{ $ro->kodeLengkap() }} · {{ $ro->nama }} (Sisa: {{ $rupiah($sisaRo) }}){{ $ro->aktif() ? '' : ' ('.$ro->statusLabel().')' }}</option>
             @endforeach
         </select>
-        <div class="hint">Hanya RO/KRO aktif yang belum punya paket. RO/KRO belum ada? Minta Bagian Anggaran, atau <a href="{{ route('rkakl.index') }}">tambah di Manajemen RKAKL</a>.</div>
+        <div class="hint">Menampilkan Akun Belanja Barang (52xxxx) &amp; Modal (53xxxx) aktif yang masih memiliki sisa pagu. Satu Akun dapat dipecah menjadi beberapa paket pengadaan. Belum ada? <a href="{{ route('rkakl.index') }}">Tambah di Manajemen RKAKL</a>.</div>
     </div>
 
-    <div class="field">
-        <label class="lbl" for="pagu">Total pagu (otomatis dari RO/KRO)</label>
-        <input class="in" id="pagu" type="text" readonly tabindex="-1" value="{{ $paket ? $rupiah($paket->totalPagu()) : '' }}">
+    <div class="form-grid-2">
+        <div class="field">
+            <label class="lbl" for="pagu">Sisa Pagu Akun / MAK Tersedia</label>
+            <input class="in" id="pagu" type="text" readonly tabindex="-1" value="{{ $paket && $paket->roKro ? $rupiah($paket->roKro->sisaPaguPaket($paket->id)) : '' }}">
+        </div>
+        <div class="field">
+            <label class="lbl" for="pagu_paket">Pagu Paket Ini (Rp)</label>
+            @php $pp = old('pagu_paket', $paket ? (float) $paket->totalPagu() : ''); @endphp
+            <input class="in rupiah-input" id="pagu_paket" type="text" inputmode="numeric" name="pagu_paket" value="{{ $pp !== '' ? number_format((float) $pp, 0, ',', '.') : '' }}" placeholder="Otomatis mengikuti sisa pagu Akun">
+        </div>
     </div>
 
     <div class="field">
@@ -88,6 +96,19 @@
             const [y, m] = ym.split('-');
             return (bulanNama[parseInt(m, 10) - 1] || '') + ' ' + y;
         };
+        const parseBulan = (teks) => {
+            const m = String(teks || '').trim().match(/^([A-Za-z]+)\s+(\d{4})$/);
+            if (!m) return '';
+            const idx = bulanNama.findIndex(b => b.toLowerCase() === m[1].toLowerCase());
+            return idx >= 0 ? m[2] + '-' + String(idx + 1).padStart(2, '0') : '';
+        };
+        if (target.value) {
+            const bagian = target.value.split(/\s*[–-]\s*/);
+            const ymAwal = parseBulan(bagian[0]);
+            const ymAkhir = parseBulan(bagian[1] || bagian[0]);
+            if (ymAwal) awal.value = ymAwal;
+            if (ymAkhir) akhir.value = ymAkhir;
+        }
         const sync = () => {
             if (awal.value && akhir.value) {
                 target.value = fmt(awal.value) + ' – ' + fmt(akhir.value);
@@ -174,10 +195,16 @@
 
 <script>
 (function () {
-    var sel = document.getElementById('ro_kro_id'), pagu = document.getElementById('pagu');
+    var sel = document.getElementById('ro_kro_id'), pagu = document.getElementById('pagu'), paguPaket = document.getElementById('pagu_paket');
+    var initialized = false;
     function segarkan() {
         var o = sel.options[sel.selectedIndex];
-        pagu.value = o && o.dataset.pagu !== undefined ? 'Rp ' + Number(o.dataset.pagu).toLocaleString('id-ID') : '';
+        var sisa = o && o.dataset.sisa !== undefined ? Number(o.dataset.sisa) : null;
+        pagu.value = sisa !== null ? 'Rp ' + sisa.toLocaleString('id-ID') : '';
+        if (sisa !== null && (initialized || !paguPaket.value.trim())) {
+            paguPaket.value = sisa.toLocaleString('id-ID');
+        }
+        initialized = true;
     }
     sel.addEventListener('change', segarkan);
     segarkan();

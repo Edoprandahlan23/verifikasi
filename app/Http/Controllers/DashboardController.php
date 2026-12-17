@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
 use App\Models\RevisiAnggaran;
 use App\Models\RoKro;
@@ -25,7 +26,10 @@ class DashboardController extends Controller
         if ($user->peran === 'anggaran') {
             $roAktifQuery = RoKro::where('status', 'aktif');
             $totalPagu = (float) (clone $roAktifQuery)->daun()->sum('pagu');
-            $totalPaket = (float) (clone $roAktifQuery)->whereHas('paket')->sum('pagu');
+            $totalPaket = (float) PaketPengadaan::with('roKro')
+                ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif'))
+                ->get()
+                ->sum(fn (PaketPengadaan $p) => $p->totalPagu());
             $prosesRealisasi = (float) Pengajuan::whereNotNull('paket_id')
                 ->where('status', '!=', 'selesai')
                 ->sum('nominal');
@@ -33,14 +37,42 @@ class DashboardController extends Controller
                 ->where('status', 'selesai')
                 ->sum('nominal');
 
+            $serapanAkun = RoKro::with(['parent.parent.parent.parent.parent.parent', 'pakets.pengajuan'])
+                ->where('status', 'aktif')
+                ->where('level', 'akun')
+                ->orderBy('kode')
+                ->get()
+                ->map(function (RoKro $akun) {
+                    $pagu = (float) $akun->pagu;
+                    $komitmen = (float) $akun->pakets->sum(fn (PaketPengadaan $p) => $p->totalPagu());
+                    $semuaPengajuan = $akun->pakets->flatMap->pengajuan;
+                    $realisasi = (float) $semuaPengajuan->where('status', 'selesai')->sum('nominal');
+                    $proses = (float) $semuaPengajuan->where('status', '!=', 'selesai')->sum('nominal');
+                    $sisa = max(0.0, $pagu - $realisasi - $proses);
+                    $persen = $pagu > 0 ? min(100, round(($realisasi / $pagu) * 100, 1)) : 0;
+
+                    return [
+                        'id' => $akun->id,
+                        'kode' => $akun->kodeLengkap(),
+                        'nama' => $akun->nama,
+                        'pagu' => $pagu,
+                        'komitmen' => $komitmen,
+                        'proses' => $proses,
+                        'realisasi' => $realisasi,
+                        'sisa' => $sisa,
+                        'persen' => $persen,
+                    ];
+                });
+
             return view('dashboard_anggaran', [
-                'roAktif' => (clone $roAktifQuery)->count(),
+                'roAktif' => (clone $roAktifQuery)->where('level', 'akun')->count(),
                 'revisi' => RevisiAnggaran::count(),
                 'voidMenunggu' => RoKro::where('status', 'void_diajukan')->count(),
                 'totalPagu' => $totalPagu,
                 'totalPaket' => $totalPaket,
                 'prosesRealisasi' => $prosesRealisasi,
                 'totalRealisasi' => $totalRealisasi,
+                'serapanAkun' => $serapanAkun,
             ]);
         }
 

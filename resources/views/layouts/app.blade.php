@@ -31,13 +31,15 @@
 
 <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
     <div class="brand">
-        <img src="{{ asset('images/logo-pengayoman-mark.png') }}" alt="Pengayoman">
+        <div class="brand-mark">
+            <img src="{{ asset('images/logo-pengayoman-mark.png') }}" alt="Pengayoman">
+        </div>
         <div class="brand-text">
             <b>IFPAS</b>
-            <small>Pertanggungjawaban</small>
+            <small>Kemenkum &middot; Pertanggungjawaban</small>
         </div>
         <button type="button" class="sidebar-toggle-in" id="sidebarCollapseBtn" title="Tutup Sidebar" aria-label="Tutup sidebar" aria-controls="sidebar" aria-expanded="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path class="sb-chevron" d="m15 15-3-3 3-3"/></svg>
         </button>
         <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Tutup menu navigasi">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -70,8 +72,10 @@
 
         // 1. Menu Pengadaan (Siklus Transaksi)
         $pengadaan = [];
-        if ($peranSaya === 'staf_ppk') {
+        if (in_array($peranSaya, ['staf_ppk', 'ppk'], true)) {
             $pengadaan[] = ['paket.index', 'RUP', 'box', 'paket.*'];
+        }
+        if ($peranSaya === 'staf_ppk') {
             $pengadaan[] = ['realisasi.index', 'Realisasi Pengadaan', 'coin', 'realisasi.*'];
         }
         if ($peranSaya === 'bendahara') {
@@ -87,14 +91,14 @@
 
         // 2. Menu Manajemen (Master Data, Anggaran, & Tanda Tangan)
         $manajemen = [];
-        if (in_array($peranSaya, ['anggaran', 'staf_ppk'], true)) {
-            $manajemen[] = ['rkakl.index', 'Manajemen RKKL', 'list', 'rkakl.*'];
+        if (\App\Support\Peran::bolehLihatRkakl($peranSaya)) {
+            $manajemen[] = ['rkakl.index', 'Manajemen RKAKL', 'list', 'rkakl.*'];
         }
         if ($peranSaya === 'anggaran') {
             $manajemen[] = ['revisi.index', 'Revisi Anggaran', 'edit', 'revisi.*'];
         }
         if ($peranSaya === 'ppk') {
-            $manajemen[] = ['void.index', 'Validasi Void RO/KRO', 'void', 'void.*'];
+            $manajemen[] = ['void.index', 'Validasi Void RKAKL', 'void', 'void.*'];
         }
         if (\App\Support\Peran::bolehLihatPengajuan($peranSaya)) {
             $manajemen[] = ['penyedia.index', 'Master Penyedia', 'box', 'penyedia.*'];
@@ -152,11 +156,14 @@
     </nav>
 
     <div class="side-foot">
-        <div class="side-foot-text">@2026 IFPAS<br>KEMENKUM</div>
+        <div class="side-foot-text">
+            <strong>IFPAS</strong>
+            <span>&copy; 2026 Kemenkum</span>
+        </div>
         <form method="POST" action="{{ route('logout') }}" class="side-foot-form">
             @csrf
-            <button type="submit" title="Keluar" aria-label="Keluar" class="btn-logout">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            <button type="submit" title="Keluar dari aplikasi" aria-label="Keluar" class="btn-logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
             </button>
         </form>
     </div>
@@ -165,8 +172,8 @@
 <div class="main">
     <header class="topbar">
         <div class="topbar-left">
-            <button type="button" class="burger" id="burger" title="Buka / Tutup Sidebar" aria-label="Buka atau tutup sidebar" aria-controls="sidebar" aria-expanded="false">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+            <button type="button" class="burger burger-gsap" id="burger" title="Buka Sidebar" aria-label="Buka atau tutup sidebar" aria-controls="sidebar" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path class="sb-chevron" d="m15 15-3-3 3-3"/></svg>
             </button>
             <div class="topbar-title-wrap">
                 <h1>@yield('title', 'Beranda')</h1>
@@ -304,8 +311,10 @@
     </div>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>
     var sb = document.getElementById('sidebar'),
+        mainEl = document.querySelector('.main'),
         ov = document.getElementById('overlay'),
         bg = document.getElementById('burger'),
         sbCollapse = document.getElementById('sidebarCollapseBtn'),
@@ -325,12 +334,77 @@
         }
     }
 
+    function animateSidebarState(collapsed, instant) {
+        const dur = instant ? 0 : 0.36;
+        const hasGsap = typeof window.gsap !== 'undefined';
+
+        if (bg) bg.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        if (sbCollapse) sbCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+
+        if (!hasGsap) {
+            return;
+        }
+
+        const chevrons = document.querySelectorAll('#sidebarCollapseBtn .sb-chevron, #burger .sb-chevron');
+        gsap.to(chevrons, {
+            scaleX: collapsed ? -1 : 1,
+            svgOrigin: '13.5 12',
+            duration: instant ? 0 : 0.42,
+            ease: 'back.out(1.7)',
+            overwrite: 'auto'
+        });
+
+        if (window.innerWidth > 960) {
+            gsap.to(sb, {
+                xPercent: collapsed ? -100 : 0,
+                duration: dur,
+                ease: 'power3.out',
+                overwrite: 'auto'
+            });
+            if (mainEl) {
+                gsap.to(mainEl, {
+                    marginLeft: collapsed ? 0 : 252,
+                    duration: dur,
+                    ease: 'power3.out',
+                    overwrite: 'auto'
+                });
+            }
+            if (bg) {
+                if (collapsed) {
+                    gsap.set(bg, { display: 'inline-flex', pointerEvents: 'auto' });
+                    gsap.fromTo(bg,
+                        { opacity: instant ? 1 : 0, scale: instant ? 1 : 0.78, x: instant ? 0 : -10 },
+                        { opacity: 1, scale: 1, x: 0, duration: instant ? 0 : 0.34, ease: 'back.out(1.6)', overwrite: 'auto' }
+                    );
+                } else {
+                    gsap.to(bg, {
+                        opacity: 0,
+                        scale: 0.78,
+                        x: -8,
+                        duration: instant ? 0 : 0.2,
+                        ease: 'power2.in',
+                        overwrite: 'auto',
+                        onComplete: () => {
+                            if (!document.body.classList.contains('sidebar-collapsed') && window.innerWidth > 960) {
+                                gsap.set(bg, { display: 'none', pointerEvents: 'none' });
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    }
+
+    // Sinkronkan state awal GSAP tanpa animasi saat halaman dimuat
+    if (window.innerWidth > 960) {
+        animateSidebarState(document.body.classList.contains('sidebar-collapsed'), true);
+    }
+
     function toggleSb() {
         if (window.innerWidth > 960) {
             const collapsed = document.body.classList.toggle('sidebar-collapsed');
             try { localStorage.setItem('ifpas_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
-            if (bg) bg.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            if (sbCollapse) sbCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            animateSidebarState(collapsed, false);
         } else {
             setDrawer(!sb.classList.contains('open'));
         }

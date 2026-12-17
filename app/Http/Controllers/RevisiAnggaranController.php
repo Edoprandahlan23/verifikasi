@@ -30,7 +30,12 @@ class RevisiAnggaranController extends Controller
         $this->izin($request);
 
         return view('revisi.create', [
-            'roList' => RoKro::where('status', 'aktif')->orderBy('kode')->get(),
+            'roList' => RoKro::with('parent.parent.parent.parent.parent.parent')
+                ->where('status', 'aktif')
+                ->where('level', 'akun')
+                ->daun()
+                ->orderBy('kode')
+                ->get(),
             'nomorBerikut' => ((int) RevisiAnggaran::max('nomor_revisi')) + 1,
         ]);
     }
@@ -47,7 +52,7 @@ class RevisiAnggaranController extends Controller
             'item.*.ro_kro_id' => ['required', 'integer', 'exists:ro_kro,id'],
             'item.*.nominal_sesudah' => ['required', 'numeric', 'min:0'],
         ], [
-            'item.required' => 'Pilih minimal satu RO/KRO yang berubah.',
+            'item.required' => 'Pilih minimal satu Akun / MAK yang berubah.',
         ]);
 
         try {
@@ -62,7 +67,7 @@ class RevisiAnggaranController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('revisi.show', $revisi)->with('ok', 'Revisi ke-'.$revisi->nomor_revisi.' tersimpan dan nominal RO/KRO diperbarui.');
+        return redirect()->route('revisi.show', $revisi)->with('ok', 'Revisi ke-'.$revisi->nomor_revisi.' tersimpan dan nominal Akun / MAK diperbarui.');
     }
 
     public function show(Request $request, RevisiAnggaran $revisi)

@@ -2869,3 +2869,152 @@ body:has(.sticky-action-bar) .content {
         width: auto;
     }
 }
+
+
+/* ===== Sidebar Header, Footer & 3D Flip Logo Toggle ===== */
+.brand {
+    position: relative;
+    padding: 16px 16px;
+    gap: 11px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .055) 0%, rgba(255, 255, 255, .015) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, .09);
+}
+.brand::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(212, 175, 55, .55) 0%, rgba(212, 175, 55, .15) 48%, transparent 100%);
+    pointer-events: none;
+}
+
+.brand-text {
+    min-width: 0;
+    flex: 1;
+}
+.brand b {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    line-height: 1.15;
+    color: #ffffff;
+}
+.brand small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.8px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: rgba(219, 234, 254, .78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Logo Pengayoman statis & elegan di header sidebar */
+.brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
+    border: 1px solid rgba(212, 175, 55, .42);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.brand-mark img {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    object-fit: contain;
+}
+
+/* Sidebar Toggle & Topbar Burger (dikendalikan GSAP agar tajam 60fps tanpa blur/pecah) */
+@media (min-width: 961px) {
+    .sidebar,
+    .main {
+        transition: none;
+    }
+    .topbar .burger.burger-gsap {
+        display: none;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        margin-right: 0;
+        border-width: 1px;
+        overflow: visible;
+        transform: none;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    body.sidebar-collapsed .topbar .burger.burger-gsap {
+        display: inline-flex;
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* Professional Sidebar Footer */
+.side-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 12px 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, .10);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .055) 0%, rgba(0, 0, 0, .14) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+    text-align: left;
+}
+.side-foot-text {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    text-align: left;
+    line-height: 1.3;
+    min-width: 0;
+}
+.side-foot-text strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #ffffff;
+}
+.side-foot-text span {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .015em;
+    color: rgba(226, 232, 240, .74);
+    white-space: nowrap;
+}
+.side-foot .btn-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .06);
+    color: #dbeafe;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.side-foot .btn-logout:hover {
+    background: rgba(239, 68, 68, .18);
+    border-color: rgba(248, 113, 113, .48);
+    color: #fca5a5;
+    transform: translateY(-1px);
+}
+.side-foot .btn-logout:active {
+    transform: scale(.94);
+}

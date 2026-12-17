@@ -19,9 +19,9 @@ class PaketController extends Controller
 
     public function index(Request $request)
     {
-        $this->khusus($request, 'staf_ppk');
+        abort_unless(in_array($request->user()->peran, ['staf_ppk', 'ppk'], true), 403, 'Halaman ini khusus untuk Staf PPK dan PPK.');
 
-        $items = PaketPengadaan::with('roKro')->latest()->get();
+        $items = PaketPengadaan::with('roKro.parent.parent.parent.parent.parent.parent')->latest()->get();
 
         return view('paket.index', [
             'items' => $items,
@@ -91,15 +91,20 @@ class PaketController extends Controller
         return redirect()->route('paket.index')->with('ok', 'Paket pengadaan dihapus.');
     }
 
-    /** Modul Pembayaran Bendahara: RO/KRO, nominal, nama paket. RO/KRO yang sudah void tidak ditampilkan. */
+    /** Modul Pembayaran Bendahara: MAK, jalur (LS/UP-GU), penyedia, pagu/kontrak, realisasi, sisa. */
     public function pembayaran(Request $request)
     {
         $this->khusus($request, 'bendahara');
 
-        $items = PaketPengadaan::with('roKro')
-            ->whereHas('roKro', fn ($q) => $q->where('status', '!=', 'void'))
-            ->latest()
-            ->get();
+        $q = PaketPengadaan::with(['roKro.parent.parent.parent.parent.parent.parent', 'penyedia'])
+            ->whereHas('roKro', fn ($w) => $w->where('status', '!=', 'void'))
+            ->latest();
+
+        if (in_array($request->query('jalur'), ['LS', 'UP/GU'], true)) {
+            $q->where('jalur_pembayaran', $request->query('jalur'));
+        }
+
+        $items = $q->get();
 
         $realisasi = Pengajuan::whereIn('paket_id', $items->pluck('id'))
             ->get()
@@ -113,6 +118,7 @@ class PaketController extends Controller
     {
         return $request->validate([
             'ro_kro_id' => ['required', 'integer', 'exists:ro_kro,id'],
+            'pagu_paket' => ['nullable', 'numeric', 'min:0'],
             'kode_rup' => ['required', 'string', 'max:50'],
             'nama' => ['required', 'string', 'max:255'],
             'metode_pemilihan' => ['required', 'string', 'max:100'],
@@ -137,16 +143,24 @@ class PaketController extends Controller
         ]);
     }
 
-    /** RO/KRO aktif akun 52 & 53 yang belum punya paket (ditambah RO/KRO milik paket yang sedang diedit) */
+    /**
+     * Akun/MAK belanja pengadaan aktif (52xxxx & 53xxxx) yang masih punya sisa pagu
+     * (ditambah akun milik paket yang sedang diedit).
+     */
     private function roTersedia(?PaketPengadaan $paket)
     {
-        return RoKro::where(fn ($k) => $k->where('kode', 'like', '52%')->orWhere('kode', 'like', '53%'))
+        return RoKro::with(['parent.parent.parent.parent.parent.parent', 'pakets'])
+            ->akunPengadaan()
             ->where(function ($q) use ($paket) {
-                $q->where(fn ($w) => $w->where('status', 'aktif')->whereDoesntHave('paket'));
+                $q->where('status', 'aktif');
                 if ($paket) {
                     $q->orWhere('id', $paket->ro_kro_id);
                 }
-            })->orderBy('kode')->get();
+            })
+            ->orderBy('kode')
+            ->get()
+            ->filter(fn (RoKro $ro) => ($paket && $ro->id === $paket->ro_kro_id) || $ro->sisaPaguPaket() > 0)
+            ->values();
     }
 
     private function khusus(Request $request, string $peran): void

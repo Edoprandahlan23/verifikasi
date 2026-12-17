@@ -103,10 +103,16 @@ class Peran
         return $peran !== 'anggaran';
     }
 
-    /** Manajemen RKAKL: tambah/ubah RO/KRO dan ajukan void */
+    /** Melihat struktur RKAKL: Bagian Anggaran (kelola), Staf PPK, PPK & PPSPM (referensi read-only) */
+    public static function bolehLihatRkakl(?string $peran): bool
+    {
+        return in_array($peran, ['anggaran', 'staf_ppk', 'ppk', 'ppspm'], true);
+    }
+
+    /** Manajemen RKAKL (tambah/ubah/ajukan void): eksklusif Bagian Anggaran sesuai standar SAKTI */
     public static function bolehKelolaRkakl(?string $peran): bool
     {
-        return in_array($peran, ['anggaran', 'staf_ppk'], true);
+        return $peran === 'anggaran';
     }
 
     /** Revisi Anggaran hanya oleh Bagian Anggaran */

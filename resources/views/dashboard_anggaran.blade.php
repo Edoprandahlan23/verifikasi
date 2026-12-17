@@ -23,14 +23,8 @@
     </div>
 </div>
 
-@if (empty($user->ttd_path))
-    <div class="note-box">
-        Specimen tanda tangan Anda belum diunggah. <a href="{{ route('profil.ttd') }}"><b>Unggah sekarang</b></a>
-    </div>
-@endif
-
 @if ($voidMenunggu > 0)
-    <div class="note-box">{{ $voidMenunggu }} permintaan void RO/KRO sedang menunggu validasi PPK.</div>
+    <div class="note-box">{{ $voidMenunggu }} permintaan void pos RKAKL sedang menunggu validasi PPK.</div>
 @endif
 
 <div class="kpi-grid">
@@ -43,7 +37,7 @@
         </div>
         <div class="kpi-val">Rp {{ number_format($totalPagu, 0, ',', '.') }}</div>
         <div class="kpi-foot">
-            <span>{{ $roAktif }} RO/KRO aktif</span>
+            <span>{{ $roAktif }} Akun / MAK aktif</span>
             <a href="{{ route('rkakl.index') }}">Lihat RKAKL &rarr;</a>
         </div>
     </div>
@@ -153,7 +147,7 @@
             <a class="quick-btn" href="{{ route('rkakl.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
                 <b>Manajemen RKAKL</b>
-                <span>Tambah atau ubah pos RO/KRO</span>
+                <span>Tambah atau ubah pos RKAKL</span>
             </a>
             <a class="quick-btn" href="{{ route('revisi.create') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
@@ -161,6 +155,47 @@
                 <span>Catat perubahan pagu DIPA</span>
             </a>
         </div>
+    </div>
+</div>
+
+<div class="card" data-reveal style="margin-top:20px;">
+    <div class="card-head">
+        <div>
+            <div class="card-title">Monitoring Serapan per Akun / MAK</div>
+            <p class="card-sub">Perbandingan Pagu DIPA, komitmen paket, realisasi selesai, dan sisa pagu tiap Akun aktif</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="{{ route('rkakl.index') }}">Kelola RKAKL</a>
+    </div>
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Kode MAK &amp; Uraian</th>
+                    <th class="r">Pagu DIPA</th>
+                    <th class="r">Komitmen Paket</th>
+                    <th class="r">Realisasi Selesai</th>
+                    <th class="r">Sisa Pagu</th>
+                    <th class="r">Serapan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($serapanAkun ?? [] as $row)
+                    <tr>
+                        <td>
+                            <a href="{{ route('rkakl.show', $row['id']) }}" class="nomor" style="font-weight:700; text-decoration:none;">{{ $row['kode'] }}</a>
+                            <div class="muted" style="font-size:.82rem;">{{ $row['nama'] }}</div>
+                        </td>
+                        <td class="r">Rp {{ number_format($row['pagu'], 0, ',', '.') }}</td>
+                        <td class="r">Rp {{ number_format($row['komitmen'], 0, ',', '.') }}</td>
+                        <td class="r" style="color:var(--ok, #059669); font-weight:600;">Rp {{ number_format($row['realisasi'], 0, ',', '.') }}</td>
+                        <td class="r">Rp {{ number_format($row['sisa'], 0, ',', '.') }}</td>
+                        <td class="r"><span class="badge">{{ $row['persen'] }}%</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="empty">Belum ada Akun / MAK aktif.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 

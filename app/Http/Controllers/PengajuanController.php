@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\JenisPertanggungjawaban;
 use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
+use App\Models\PengajuanChecklist;
 use App\Services\AlurPengajuan;
 use App\Support\Peran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
@@ -205,7 +207,7 @@ class PengajuanController extends Controller
                 $berubah = true;
             }
             if ($bolehUnggah && ($file = $request->file("file.{$id}"))) {
-                $path = $file->store("pengajuan/{$pengajuan->id}", 'public');
+                $path = $file->store("pengajuan/{$pengajuan->id}", 'local');
                 $item->file_path = $path;
                 $item->hasil = 'ada';
                 $berubah = true;
@@ -236,5 +238,22 @@ class PengajuanController extends Controller
             }
             $item->save();
         }
+    }
+
+    /** Sajikan berkas bukti unggahan dari penyimpanan privat (hanya pengguna berwenang). */
+    public function lihatBukti(Request $request, Pengajuan $pengajuan, PengajuanChecklist $checklist)
+    {
+        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses berkas verifikasi.');
+        abort_unless((int) $checklist->pengajuan_id === (int) $pengajuan->id && ! empty($checklist->file_path), 404);
+
+        if (Storage::disk('local')->exists($checklist->file_path)) {
+            return response()->file(Storage::disk('local')->path($checklist->file_path));
+        }
+
+        if (Storage::disk('public')->exists($checklist->file_path)) {
+            return response()->file(Storage::disk('public')->path($checklist->file_path));
+        }
+
+        abort(404, 'Berkas bukti tidak ditemukan.');
     }
 }

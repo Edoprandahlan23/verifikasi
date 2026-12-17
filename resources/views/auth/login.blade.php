@@ -7,7 +7,8 @@
     <title>Masuk · IFPAS</title>
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-circle.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         button, input, label, a { touch-action: manipulation; }
@@ -175,18 +176,31 @@
             overflow: hidden;
         }
         .showcase-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .showcase-eyebrow {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: #1d4ed8;
+            margin-bottom: 4px;
+        }
         .showcase h2 {
-            font-size: 1.55rem;
+            font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: 2.25rem;
             font-weight: 800;
+            letter-spacing: .06em;
             color: #0f296b;
-            line-height: 1.3;
+            line-height: 1.1;
             margin-bottom: 10px;
         }
         .showcase p {
             font-size: .92rem;
+            font-weight: 500;
+            font-style: italic;
             color: #475569;
             max-width: 360px;
-            line-height: 1.55;
+            line-height: 1.6;
             margin-bottom: 24px;
         }
         .illus { width: 100%; max-width: 320px; height: auto; }
@@ -366,7 +380,7 @@
                 <img src="{{ asset('images/favicon-circle.png') }}" alt="Pengayoman">
             </div>
             <b>IFPAS</b>
-            <small>Sistem Manajemen Anggaran &amp; Verifikasi · Kemenkum</small>
+            <small>Integrated Financial &amp; Procurement Administration System</small>
         </div>
 
         <div class="login-card">
@@ -418,8 +432,9 @@
             <div class="showcase-logo">
                 <img src="{{ asset('images/favicon-circle.png') }}" alt="Pengayoman">
             </div>
-            <h2>Selamat Datang di IFPAS</h2>
-            <p>Sistem Manajemen Anggaran, Pengadaan, dan Verifikasi Pertanggungjawaban Terpadu.</p>
+            <div class="showcase-eyebrow">Selamat Datang di</div>
+            <h2>IFPAS</h2>
+            <p>Integrated Financial &amp; Procurement Administration System</p>
             <svg class="illus" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect x="35" y="145" width="290" height="45" rx="14" fill="rgba(255,255,255,0.65)"/>
                 <rect x="65" y="105" width="32" height="55" rx="6" fill="#93c5fd"/>

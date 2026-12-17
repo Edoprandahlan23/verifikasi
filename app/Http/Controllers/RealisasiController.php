@@ -28,15 +28,18 @@ class RealisasiController extends Controller
             ->map(function (PaketPengadaan $paket) {
                 $terpakai = (float) Pengajuan::where('paket_id', $paket->id)->sum('nominal');
                 $pagu = $paket->totalPagu();
+                $batas = $paket->nilai_kontrak !== null && (float) $paket->nilai_kontrak > 0
+                    ? min($pagu, (float) $paket->nilai_kontrak)
+                    : $pagu;
 
                 return [
                     'id' => $paket->id,
                     'nama' => $paket->nama,
                     'kode_rup' => $paket->kode_rup,
-                    'mak' => $paket->roKro->kode ?? '-',
-                    'pagu' => $pagu,
+                    'mak' => $paket->roKro ? $paket->roKro->kodeLengkap() : '-',
+                    'pagu' => $batas,
                     'terpakai' => $terpakai,
-                    'sisa' => max(0, $pagu - $terpakai),
+                    'sisa' => max(0, $batas - $terpakai),
                 ];
             });
 

@@ -20,8 +20,15 @@ class ValidasiVoidController extends Controller
         $this->izin($request);
 
         return view('void.index', [
-            'menunggu' => RoKro::where('status', 'void_diajukan')->orderBy('updated_at')->get(),
-            'riwayat' => RoKro::whereNotNull('void_divalidasi_at')->orderByDesc('void_divalidasi_at')->limit(15)->get(),
+            'menunggu' => RoKro::with(['parent.parent.parent.parent.parent.parent', 'children'])
+                ->where('status', 'void_diajukan')
+                ->orderBy('updated_at')
+                ->get(),
+            'riwayat' => RoKro::with(['parent.parent.parent.parent.parent.parent', 'children'])
+                ->whereNotNull('void_divalidasi_at')
+                ->orderByDesc('void_divalidasi_at')
+                ->limit(15)
+                ->get(),
         ]);
     }
 

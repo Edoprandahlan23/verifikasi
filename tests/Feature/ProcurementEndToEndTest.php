@@ -74,15 +74,71 @@ class ProcurementEndToEndTest extends TestCase
             $this->actingAs($u)->get('/')->assertOk();
         }
 
-        // 4. Manajer Anggaran: Buat RO/KRO & Revisi Anggaran
+        // 4. Manajer Anggaran: Buat hierarki RKAKL standar SAKTI (RO -> Komponen -> Akun 532111) & Revisi Anggaran
         $this->actingAs($anggaran)->post('/rkakl', [
-            'kode' => '1234.ABC.001',
-            'nama' => 'Pengadaan Perangkat TI Dummy',
+            'kode' => '7112.EBB.951',
+            'nama' => 'Layanan Sarana Internal',
+            'level' => 'ro',
+        ])->assertRedirect();
+
+        $roNode = RoKro::where('kode', '7112.EBB.951')->firstOrFail();
+        $this->assertEquals('ro', $roNode->level);
+
+        $this->actingAs($anggaran)->post('/rkakl', [
+            'parent_id' => $roNode->id,
+            'kode' => '051',
+            'nama' => 'Pengadaan Peralatan Perkantoran',
+            'level' => 'komponen',
+        ])->assertRedirect();
+
+        $komp = RoKro::where('kode', '051')->where('parent_id', $roNode->id)->firstOrFail();
+
+        $this->actingAs($anggaran)->post('/rkakl', [
+            'parent_id' => $komp->id,
+            'kode' => '532111',
+            'nama' => 'Belanja Modal Peralatan dan Mesin',
+            'level' => 'akun',
             'pagu' => 100000000,
         ])->assertRedirect();
 
-        $ro = RoKro::where('kode', '1234.ABC.001')->firstOrFail();
+        $ro = RoKro::where('kode', '532111')->where('parent_id', $komp->id)->firstOrFail();
         $this->assertEquals(100000000, (float) $ro->pagu);
+        $this->assertEquals('7112.EBB.951.051.532111', $ro->kodeLengkap());
+        $this->assertEquals(100000000, $roNode->fresh()->paguEfektif());
+
+        // Kode akun sama (532111) di bawah komponen berbeda diperbolehkan, sedangkan di induk sama ditolak
+        $this->actingAs($anggaran)->post('/rkakl', [
+            'parent_id' => $komp->id,
+            'kode' => '532111',
+            'nama' => 'Duplikat di induk sama',
+            'level' => 'akun',
+            'pagu' => 10000000,
+        ])->assertSessionHas('error');
+
+        $this->actingAs($anggaran)->post('/rkakl', [
+            'parent_id' => $roNode->id,
+            'kode' => '052',
+            'nama' => 'Komponen Kedua',
+            'level' => 'komponen',
+        ])->assertRedirect();
+        $komp2 = RoKro::where('kode', '052')->where('parent_id', $roNode->id)->firstOrFail();
+        $this->actingAs($anggaran)->post('/rkakl', [
+            'parent_id' => $komp2->id,
+            'kode' => '532111',
+            'nama' => 'Belanja Modal Komponen Kedua',
+            'level' => 'akun',
+            'pagu' => 25000000,
+        ])->assertRedirect();
+        $this->assertEquals(125000000, $roNode->fresh()->paguEfektif());
+
+        // Revisi pada level non-Akun (RO) harus ditolak
+        $this->actingAs($anggaran)->post('/revisi', [
+            'nomor_revisi' => 1,
+            'tanggal_pengesahan' => '2026-12-13',
+            'item' => [
+                ['ro_kro_id' => $roNode->id, 'nominal_sesudah' => 200000000],
+            ],
+        ])->assertSessionHas('error');
 
         $this->actingAs($anggaran)->post('/revisi', [
             'nomor_revisi' => 1,
@@ -113,27 +169,39 @@ class ProcurementEndToEndTest extends TestCase
         $this->assertTrue($penyedia->is_pkp);
         $this->actingAs($bendahara)->get('/penyedia')->assertOk()->assertSee('PT Solusi Teknologi Dummy');
 
-        // 6. Staff PPK: Validasi HPS > Pagu ditolak, Paket valid tersimpan dengan Jalur UP/GU & nomor dokumen
+        // 6. Staff PPK: Paket di level RO (non-Akun) ditolak; HPS > Pagu Paket ditolak; Multi-paket pada 1 Akun berhasil
+        $this->actingAs($staf)->post('/paket', [
+            'ro_kro_id' => $roNode->id,
+            'kode_rup' => 'RUP-NON-AKUN',
+            'nama' => 'Paket Salah Level',
+            'metode_pemilihan' => 'Pengadaan Langsung',
+            'jenis_pengadaan' => 'Barang',
+            'waktu_pelaksanaan' => 'Desember 2026',
+            'jalur_pembayaran' => 'LS',
+        ])->assertSessionHas('error');
+
         $this->actingAs($staf)->post('/paket', [
             'ro_kro_id' => $ro->id,
+            'pagu_paket' => 80000000,
             'kode_rup' => 'RUP-999',
             'nama' => 'Paket Gagal HPS',
             'metode_pemilihan' => 'Pengadaan Langsung',
             'jenis_pengadaan' => 'Barang',
             'waktu_pelaksanaan' => 'Desember 2026',
             'jalur_pembayaran' => 'LS',
-            'nilai_hps' => 150000000, // melebihi pagu 120jt
+            'nilai_hps' => 90000000, // melebihi pagu paket 80jt
         ])->assertSessionHas('error');
 
         $this->actingAs($staf)->post('/paket', [
             'ro_kro_id' => $ro->id,
+            'pagu_paket' => 80000000,
             'kode_rup' => 'RUP-2026-001',
             'nama' => 'Pengadaan Laptop Operasional',
             'metode_pemilihan' => 'E-Purchasing',
             'jenis_pengadaan' => 'Barang',
             'jenis_kontrak' => 'Lumsum',
-            'nilai_hps' => 110000000,
-            'nilai_kontrak' => 105000000,
+            'nilai_hps' => 78000000,
+            'nilai_kontrak' => 75000000,
             'waktu_pelaksanaan' => 'Desember 2026',
             'jalur_pembayaran' => 'UP/GU',
             'penyedia_id' => $penyedia->id,
@@ -149,7 +217,31 @@ class ProcurementEndToEndTest extends TestCase
             'tanggal_sp2d' => '2026-12-13',
         ])->assertRedirect('/paket');
 
+        // Paket kedua pada Akun yang sama (sisa 40jt dari 120jt) harus diterima, sedangkan > 40jt ditolak
+        $this->actingAs($staf)->post('/paket', [
+            'ro_kro_id' => $ro->id,
+            'pagu_paket' => 50000000,
+            'kode_rup' => 'RUP-2026-OVER',
+            'nama' => 'Paket Melebihi Sisa Akun',
+            'metode_pemilihan' => 'Pengadaan Langsung',
+            'jenis_pengadaan' => 'Barang',
+            'waktu_pelaksanaan' => 'Desember 2026',
+            'jalur_pembayaran' => 'LS',
+        ])->assertSessionHas('error');
+
+        $this->actingAs($staf)->post('/paket', [
+            'ro_kro_id' => $ro->id,
+            'pagu_paket' => 40000000,
+            'kode_rup' => 'RUP-2026-002',
+            'nama' => 'Pengadaan Printer & Scanner',
+            'metode_pemilihan' => 'E-Purchasing',
+            'jenis_pengadaan' => 'Barang',
+            'waktu_pelaksanaan' => 'Desember 2026',
+            'jalur_pembayaran' => 'LS',
+        ])->assertRedirect('/paket');
+
         $paket = PaketPengadaan::where('kode_rup', 'RUP-2026-001')->firstOrFail();
+        $this->assertEquals(80000000, $paket->totalPagu());
         $this->assertEquals('UP/GU', $paket->jalur_pembayaran);
         $this->assertEquals('PT Solusi Teknologi Dummy', $paket->nama_penyedia);
         $this->assertEquals('SPK-001/2026', $paket->nomor_kontrak);
@@ -160,7 +252,18 @@ class ProcurementEndToEndTest extends TestCase
             ->assertSee('UP/GU')
             ->assertSee('Pengadaan Laptop Operasional');
 
-        // 7. Staff PPK: Buat pengajuan realisasi dari paket dan jalankan alur verifikasi penuh
+        // 7. Staff PPK: Realisasi melebihi nilai kontrak (75jt) ditolak meski di bawah pagu paket (80jt)
+        $this->actingAs($staf)->post('/pengajuan', [
+            'paket_id' => $paket->id,
+            'jenis_id' => $jenis->id,
+            'nomor' => 'VER-2026-OVER',
+            'uraian' => 'Realisasi Melebihi Kontrak',
+            'nominal' => 78000000,
+            'mak' => $ro->kodeLengkap(),
+            'pelaksana' => $penyedia->nama,
+        ])->assertSessionHas('error');
+
+        // Buat pengajuan realisasi valid dari paket dan jalankan alur verifikasi penuh
         $this->actingAs($staf)->post('/pengajuan', [
             'paket_id' => $paket->id,
             'jenis_id' => $jenis->id,
@@ -214,10 +317,63 @@ class ProcurementEndToEndTest extends TestCase
         $pengajuan->refresh();
         $this->assertEquals('selesai', $pengajuan->status);
 
-        // 8. Cek Dashboard Manajer Anggaran menampilkan angka realisasi selesai 50jt
+        // Revisi turun di bawah total pagu paket yang sudah dialokasikan (120jt) harus ditolak
+        $this->actingAs($anggaran)->post('/revisi', [
+            'nomor_revisi' => 2,
+            'tanggal_pengesahan' => '2026-12-14',
+            'item' => [
+                ['ro_kro_id' => $ro->id, 'nominal_sesudah' => 100000000],
+            ],
+        ])->assertSessionHas('error');
+
+        // 8. Cek Dashboard Manajer Anggaran menampilkan angka realisasi selesai 50jt & halaman RKAKL/Paket/Revisi render bersih
         $this->actingAs($anggaran)->get('/')
             ->assertOk()
             ->assertSee('50.000.000');
+
+        $this->actingAs($anggaran)->get('/rkakl')
+            ->assertOk()
+            ->assertSee('7112.EBB.951')
+            ->assertSee('7112.EBB.951.051.532111');
+
+        $this->actingAs($anggaran)->get("/rkakl/{$ro->id}")
+            ->assertOk()
+            ->assertSee('Pengadaan Laptop Operasional')
+            ->assertSee('Pengadaan Printer');
+
+        $this->actingAs($anggaran)->get('/revisi/baru')
+            ->assertOk()
+            ->assertSee('7112.EBB.951.051.532111');
+
+        $this->actingAs($staf)->get('/paket')
+            ->assertOk()
+            ->assertSee('7112.EBB.951.051.532111');
+
+        $this->actingAs($staf)->get('/paket/baru')->assertOk();
+
+        // Pemisahan tugas: Staf PPK hanya read-only di RKAKL; Anggaran dilarang akses Penyelesaian/Administrasi; Admin read-only di Penyelesaian
+        $this->actingAs($staf)->get('/rkakl')->assertOk();
+        $this->actingAs($staf)->post('/rkakl', [
+            'kode' => '521211',
+            'nama' => 'Ilegal oleh Staf PPK',
+            'pagu' => 1000000,
+        ])->assertForbidden();
+        $this->actingAs($anggaran)->get('/penyelesaian')->assertForbidden();
+        $this->actingAs($anggaran)->get('/administrasi')->assertForbidden();
+        $this->actingAs($admin)->post("/penyelesaian/{$pengajuan->id}", [
+            'nomor_sp2d' => 'ILEGAL-ADMIN',
+        ])->assertForbidden();
+
+        // PPK: read-only di RUP (/paket), Manajemen RKAKL (/rkakl), dan akses Validasi Void
+        $this->actingAs($ppk)->get('/paket')->assertOk()->assertSee('Pengadaan Laptop Operasional');
+        $this->actingAs($ppk)->get('/rkakl')->assertOk()->assertSee('7112.EBB.951.051.532111');
+        $this->actingAs($ppk)->get('/validasi-void')->assertOk();
+        $this->actingAs($ppk)->post('/paket', ['kode_rup' => 'ILEGAL-PPK'])->assertForbidden();
+        $this->actingAs($ppk)->post('/rkakl', ['kode' => '521211', 'nama' => 'Ilegal'])->assertForbidden();
+
+        // PPSPM: read-only di Manajemen RKAKL untuk pengujian pembebanan MAK & pagu DIPA
+        $this->actingAs($ppspm)->get('/rkakl')->assertOk()->assertSee('7112.EBB.951.051.532111');
+        $this->actingAs($ppspm)->post('/rkakl', ['kode' => '521211', 'nama' => 'Ilegal PPSPM'])->assertForbidden();
 
         // 9. Cek Ekspor Excel & Word
         $this->actingAs($staf)->get("/pengajuan/{$pengajuan->id}/unduh/xlsx")->assertOk();

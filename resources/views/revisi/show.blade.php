@@ -24,7 +24,7 @@
                 @foreach ($revisi->item as $i)
                     @php $selisih = (float) $i->nominal_sesudah - (float) $i->nominal_sebelum; @endphp
                     <tr>
-                        <td>{{ $i->roKro->kode }} &middot; {{ $i->roKro->nama }}</td>
+                        <td>{{ $i->roKro->kodeLengkap() }} &middot; {{ $i->roKro->nama }}</td>
                         <td class="r">{{ $rupiah($i->nominal_sebelum) }}</td>
                         <td class="r">{{ $rupiah($i->nominal_sesudah) }}</td>
                         <td class="r" style="color: {{ $selisih >= 0 ? 'var(--ok)' : 'var(--err)' }}; font-weight:700">{{ $selisih >= 0 ? '+' : '-' }}{{ $rupiah(abs($selisih)) }}</td>

@@ -3,7 +3,10 @@
 @section('title', 'Penyelesaian Pengadaan')
 
 @section('content')
-@php $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.'); @endphp
+@php
+    $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    $bolehUbah = in_array(auth()->user()->peran, ['staf_ppk', 'ppk', 'bendahara', 'ppspm'], true);
+@endphp
 <div class="page-head">
     <div>
         <h2 class="h2">Penyelesaian Pengadaan</h2>
@@ -36,12 +39,14 @@
                         <td class="cell-stack">
                             <form method="POST" action="{{ route('penyelesaian.simpan', $p) }}" class="penyelesaian-form-grid">
                                 @csrf
-                                <input class="in sm" type="text" name="nomor_kontrak" value="{{ $p->paket->nomor_kontrak ?? '' }}" placeholder="No. Kontrak">
-                                <input class="in sm" type="text" name="nomor_bast" value="{{ $p->paket->nomor_bast ?? '' }}" placeholder="No. BST / BAST">
-                                <input class="in sm" type="text" name="nomor_spp" value="{{ $p->paket->nomor_spp ?? '' }}" placeholder="No. SPP">
-                                <input class="in sm" type="text" name="nomor_spm" value="{{ $p->paket->nomor_spm ?? '' }}" placeholder="No. SPM">
-                                <input class="in sm" type="text" name="nomor_sp2d" value="{{ $p->paket->nomor_sp2d ?? '' }}" placeholder="No. SP2D">
-                                <button class="btn btn-navy btn-sm" type="submit">Simpan</button>
+                                <input class="in sm" type="text" name="nomor_kontrak" value="{{ $p->paket->nomor_kontrak ?? '' }}" placeholder="No. Kontrak" @disabled(! $bolehUbah)>
+                                <input class="in sm" type="text" name="nomor_bast" value="{{ $p->paket->nomor_bast ?? '' }}" placeholder="No. BST / BAST" @disabled(! $bolehUbah)>
+                                <input class="in sm" type="text" name="nomor_spp" value="{{ $p->paket->nomor_spp ?? '' }}" placeholder="No. SPP" @disabled(! $bolehUbah)>
+                                <input class="in sm" type="text" name="nomor_spm" value="{{ $p->paket->nomor_spm ?? '' }}" placeholder="No. SPM" @disabled(! $bolehUbah)>
+                                <input class="in sm" type="text" name="nomor_sp2d" value="{{ $p->paket->nomor_sp2d ?? '' }}" placeholder="No. SP2D" @disabled(! $bolehUbah)>
+                                @if ($bolehUbah)
+                                    <button class="btn btn-navy btn-sm" type="submit">Simpan</button>
+                                @endif
                             </form>
                         </td>
                     </tr>
