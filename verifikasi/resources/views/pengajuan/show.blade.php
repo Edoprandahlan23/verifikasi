@@ -293,6 +293,15 @@
     </form>
 @elseif ($selesai)
     <div class="flash ok">Pengajuan ini sudah selesai diverifikasi.</div>
+    @if (Peran::bolehLihatPengajuan($user->peran))
+        <div class="card card-muted">
+            <div class="card-title">Penyelesaian Administrasi</div>
+            <p class="card-sub">Catat nomor dan tanggal Kontrak, BAST, SPP, SPM, dan SP2D untuk transaksi ini melalui menu Penyelesaian.</p>
+            <div class="dl">
+                <a class="btn btn-navy" href="{{ route('penyelesaian.index', ['q' => $pengajuan->nomor]) }}">Buka Penyelesaian</a>
+            </div>
+        </div>
+    @endif
 @else
     <div class="card card-muted">
         <div class="card-sub">Sekarang giliran <b>{{ Peran::labelTahap($tahap) }}</b>. Anda tidak dapat mengambil keputusan pada tahap ini.</div>

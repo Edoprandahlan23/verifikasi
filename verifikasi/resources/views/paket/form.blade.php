@@ -146,7 +146,7 @@
     </script>
 
     <hr class="section-divider">
-    <h3 class="section-title">Dokumen Kontrak &amp; Pencairan <span class="section-title-sub">Opsional — diisi Staf PPK</span></h3>
+    <h3 class="section-title">Penyedia / Pelaksana <span class="section-title-sub">Opsional — diisi Staf PPK</span></h3>
 
     <div class="form-grid-2">
         <div class="field">
@@ -164,60 +164,9 @@
             <input class="in" id="nama_penyedia" name="nama_penyedia" value="{{ $v('nama_penyedia') }}" maxlength="255" placeholder="Otomatis terisi jika memilih Master Penyedia">
         </div>
     </div>
+    <p class="card-sub" style="margin-top:-4px;">Nomor dan tanggal administrasi (Kontrak, BAST, SPP, SPM, SP2D) dicatat melalui menu <b>Penyelesaian</b> setelah transaksi selesai divalidasi PPSPM.</p>
 
-    <div class="form-grid-2">
-        <div class="field">
-            <label class="lbl" for="nomor_kontrak">Nomor Kontrak / SPK</label>
-            <input class="in" id="nomor_kontrak" name="nomor_kontrak" value="{{ $v('nomor_kontrak') }}" maxlength="100">
-        </div>
-        <div class="field">
-            <label class="lbl" for="tanggal_kontrak">Tanggal Kontrak / SPK</label>
-            <input class="in @error('tanggal_kontrak') is-invalid @enderror" id="tanggal_kontrak" type="date" name="tanggal_kontrak" value="{{ $v('tanggal_kontrak') }}">
-            @error('tanggal_kontrak') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div class="field">
-            <label class="lbl" for="nomor_bast">Nomor BAST</label>
-            <input class="in" id="nomor_bast" name="nomor_bast" value="{{ $v('nomor_bast') }}" maxlength="100">
-        </div>
-        <div class="field">
-            <label class="lbl" for="tanggal_bast">Tanggal BAST</label>
-            <input class="in @error('tanggal_bast') is-invalid @enderror" id="tanggal_bast" type="date" name="tanggal_bast" value="{{ $v('tanggal_bast') }}">
-            @error('tanggal_bast') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div class="field">
-            <label class="lbl" for="nomor_spp">Nomor SPP</label>
-            <input class="in" id="nomor_spp" name="nomor_spp" value="{{ $v('nomor_spp') }}" maxlength="100">
-        </div>
-        <div class="field">
-            <label class="lbl" for="tanggal_spp">Tanggal SPP</label>
-            <input class="in @error('tanggal_spp') is-invalid @enderror" id="tanggal_spp" type="date" name="tanggal_spp" value="{{ $v('tanggal_spp') }}">
-            @error('tanggal_spp') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div class="field">
-            <label class="lbl" for="nomor_spm">Nomor SPM</label>
-            <input class="in" id="nomor_spm" name="nomor_spm" value="{{ $v('nomor_spm') }}" maxlength="100">
-        </div>
-        <div class="field">
-            <label class="lbl" for="tanggal_spm">Tanggal SPM</label>
-            <input class="in @error('tanggal_spm') is-invalid @enderror" id="tanggal_spm" type="date" name="tanggal_spm" value="{{ $v('tanggal_spm') }}">
-            @error('tanggal_spm') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div class="field">
-            <label class="lbl" for="nomor_sp2d">Nomor SP2D</label>
-            <input class="in" id="nomor_sp2d" name="nomor_sp2d" value="{{ $v('nomor_sp2d') }}" maxlength="100">
-        </div>
-        <div class="field">
-            <label class="lbl" for="tanggal_sp2d">Tanggal SP2D</label>
-            <input class="in @error('tanggal_sp2d') is-invalid @enderror" id="tanggal_sp2d" type="date" name="tanggal_sp2d" value="{{ $v('tanggal_sp2d') }}">
-            @error('tanggal_sp2d') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-    </div>
-
-    <div class="decide">
+    <div class="decide decide-sticky">
         <button class="btn btn-navy" type="submit">Simpan &amp; Proses</button>
         <a class="btn btn-outline" href="{{ route('paket.index') }}">Batal</a>
     </div>

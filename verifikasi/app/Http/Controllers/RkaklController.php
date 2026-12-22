@@ -85,7 +85,7 @@ class RkaklController extends Controller
                 $d['level'] ?? null,
             );
         } catch (DomainException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+            return $this->tolakRkakl($e->getMessage());
         }
 
         return redirect()->route('rkakl.index')->with('ok', $ro->levelLabel().' '.$ro->kodeLengkap().' ditambahkan.');
@@ -129,7 +129,7 @@ class RkaklController extends Controller
                 $d['level'] ?? null,
             );
         } catch (DomainException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+            return $this->tolakRkakl($e->getMessage());
         }
 
         return back()->with('ok', 'Pos anggaran diperbarui.');
@@ -146,7 +146,7 @@ class RkaklController extends Controller
         try {
             $this->anggaran->ajukanVoid($request->user(), $roKro, $d['alasan']);
         } catch (DomainException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->withErrors(['alasan' => $e->getMessage()])->with('error', $e->getMessage());
         }
 
         return back()->with('ok', 'Void diajukan dan menunggu validasi PPK.');
@@ -155,6 +155,22 @@ class RkaklController extends Controller
     private function izinLihat(Request $request): void
     {
         abort_unless(Peran::bolehLihatRkakl($request->user()->peran), 403, 'Anda tidak memiliki akses melihat Manajemen RKAKL.');
+    }
+
+    /** Tampilkan error aturan bisnis di field terkait, bukan hanya toast. */
+    private function tolakRkakl(string $pesan)
+    {
+        if (str_contains($pesan, 'Kode "')) {
+            $field = 'kode';
+        } elseif (str_contains($pesan, 'Level ') || str_contains($pesan, 'menjadi level Akun')) {
+            $field = 'level';
+        } elseif (stripos($pesan, 'induk') !== false || str_contains($pesan, 'sub-pos')) {
+            $field = 'parent_id';
+        } else {
+            $field = 'kode';
+        }
+
+        return back()->withInput()->withErrors([$field => $pesan])->with('error', $pesan);
     }
 
     private function izin(Request $request): void

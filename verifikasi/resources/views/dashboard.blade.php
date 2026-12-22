@@ -7,6 +7,12 @@
     $user = auth()->user();
     $peranLabel = \App\Support\Peran::label($user->peran);
     $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    $rupiahKompak = function ($n) {
+        $n = (float) $n;
+        if ($n >= 1000000000) return 'Rp '.number_format($n / 1000000000, 2, ',', '.').' M';
+        if ($n >= 1000000) return 'Rp '.number_format($n / 1000000, 1, ',', '.').' Jt';
+        return 'Rp '.number_format($n, 0, ',', '.');
+    };
     $admin = $tahapSaya === null;
     $totalSemua = $proses + $selesai;
     $persenTuntas = $totalSemua > 0 ? round(($selesai / $totalSemua) * 100, 1) : 0;
@@ -29,9 +35,9 @@
     <div class="page-actions">
         @if ($user->peran === 'staf_ppk')
             <a class="btn btn-outline" href="{{ route('paket.create') }}">+ Paket Pengadaan</a>
-            <a class="btn btn-navy" href="{{ route('pengajuan.create') }}">+ Pengajuan Baru</a>
+            <a class="btn btn-navy page-action-primary" href="{{ route('pengajuan.create') }}">+ Pengajuan Baru</a>
         @else
-            <a class="btn btn-navy" href="{{ route('pengajuan.index') }}">Buka Lembar Verifikasi</a>
+            <a class="btn btn-navy page-action-primary" href="{{ route('pengajuan.index') }}">Buka Lembar Verifikasi</a>
         @endif
     </div>
 </div>
@@ -57,7 +63,7 @@
         </div>
         <div class="kpi-val" data-count="{{ $proses }}">{{ $proses }}</div>
         <div class="kpi-foot">
-            <span>Nilai Transaksi Aktif: <span class="kpi-pct kpi-pct-warn">{{ $rupiah($nilaiAktif ?? 0) }}</span></span>
+            <span>Nilai Transaksi Aktif: <span class="kpi-pct kpi-pct-warn" title="{{ $rupiah($nilaiAktif ?? 0) }}"><span class="rp-full">{{ $rupiah($nilaiAktif ?? 0) }}</span><span class="rp-compact">{{ $rupiahKompak($nilaiAktif ?? 0) }}</span></span></span>
             <a href="{{ route('pengajuan.index') }}">Buka Antrean &rarr;</a>
         </div>
     </div>
@@ -68,8 +74,11 @@
         </div>
         <div class="kpi-val" data-count="{{ $selesai }}">{{ $selesai }}</div>
         <div class="kpi-foot">
-            <span>Total Realisasi: <span class="kpi-pct kpi-pct-ok">{{ $rupiah($nilaiSelesai ?? 0) }}</span></span>
+            <span>Total Realisasi: <span class="kpi-pct kpi-pct-ok" title="{{ $rupiah($nilaiSelesai ?? 0) }}"><span class="rp-full">{{ $rupiah($nilaiSelesai ?? 0) }}</span><span class="rp-compact">{{ $rupiahKompak($nilaiSelesai ?? 0) }}</span></span></span>
             <span><span class="kpi-pct kpi-pct-ok">{{ $persenTuntas }}%</span> selesai</span>
+            @if (\App\Support\Peran::bolehLihatPengajuan($user->peran))
+                <a href="{{ route('penyelesaian.index') }}">Buka Penyelesaian &rarr;</a>
+            @endif
         </div>
     </div>
 
@@ -77,7 +86,7 @@
         <div class="kpi-top">
             <span class="kpi-label">Total Pagu DIPA (RKAKL)</span>
         </div>
-        <div class="kpi-val">{{ $rupiah($totalPaguDipa ?? 0) }}</div>
+        <div class="kpi-val" title="{{ $rupiah($totalPaguDipa ?? 0) }}"><span class="rp-full">{{ $rupiah($totalPaguDipa ?? 0) }}</span><span class="rp-compact">{{ $rupiahKompak($totalPaguDipa ?? 0) }}</span></div>
         <div class="kpi-foot">
             <span>Akumulasi otomatis dari Manajemen RKKL</span>
         </div>
@@ -93,6 +102,7 @@
         <span class="badge tag-info">{{ $peranLabel }}</span>
     </div>
 
+    <div class="steps-scroll-wrap">
     <div class="steps steps-mobile-scroll">
         @foreach ($alur as $idx => $step)
             @php $isMe = $user->peran === $step['peran']; @endphp
@@ -102,6 +112,8 @@
                 <div class="sub-note">{{ $step['ket'] }}</div>
             </div>
         @endforeach
+    </div>
+    <span class="steps-scroll-hint" aria-hidden="true">Geser &rarr;</span>
     </div>
 </div>
 

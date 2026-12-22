@@ -130,16 +130,6 @@ class PaketController extends Controller
             'jalur_pembayaran' => ['required', 'in:LS,UP/GU'],
             'penyedia_id' => ['nullable', 'integer', 'exists:penyedia,id'],
             'nama_penyedia' => ['nullable', 'string', 'max:255'],
-            'nomor_kontrak' => ['nullable', 'string', 'max:100'],
-            'tanggal_kontrak' => ['nullable', 'date'],
-            'nomor_bast' => ['nullable', 'string', 'max:100'],
-            'tanggal_bast' => ['nullable', 'date'],
-            'nomor_spp' => ['nullable', 'string', 'max:100'],
-            'tanggal_spp' => ['nullable', 'date'],
-            'nomor_spm' => ['nullable', 'string', 'max:100'],
-            'tanggal_spm' => ['nullable', 'date'],
-            'nomor_sp2d' => ['nullable', 'string', 'max:100'],
-            'tanggal_sp2d' => ['nullable', 'date'],
         ]);
     }
 

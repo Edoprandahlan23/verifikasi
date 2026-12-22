@@ -144,7 +144,6 @@ class DummyPengajuanSeeder extends Seeder
                 'jalur_pembayaran' => 'UP/GU',
                 'penyedia_id' => $penyedia2->id,
                 'nama_penyedia' => $penyedia2->nama,
-                'nomor_kontrak' => 'SPK-04/PPK/2026',
                 'dibuat_oleh' => $staf->id,
             ]
         );
@@ -164,11 +163,6 @@ class DummyPengajuanSeeder extends Seeder
                 'jalur_pembayaran' => 'LS',
                 'penyedia_id' => $penyedia1->id,
                 'nama_penyedia' => $penyedia1->nama,
-                'nomor_kontrak' => 'KTR-05/PPK/2026',
-                'nomor_bast' => 'BAST-05/PPK/2026',
-                'nomor_spp' => 'SPP-005/2026',
-                'nomor_spm' => 'SPM-005/2026',
-                'nomor_sp2d' => 'SP2D-005/2026',
                 'dibuat_oleh' => $staf->id,
             ]
         );
@@ -275,6 +269,20 @@ class DummyPengajuanSeeder extends Seeder
                     $alur->proses($bendahara, $p->id, 'setuju');
                     $centangPeran($p, $ppspm);
                     $alur->proses($ppspm, $p->id, 'setuju');
+                    $p->refresh()->update([
+                        'nomor_kontrak' => 'KTR-05/PPK/2026',
+                        'tanggal_kontrak' => '2026-03-02',
+                        'nomor_bast' => 'BAST-05/PPK/2026',
+                        'tanggal_bast' => '2026-03-20',
+                        'nomor_spp' => 'SPP-005/2026',
+                        'tanggal_spp' => '2026-03-23',
+                        'nomor_spm' => 'SPM-005/2026',
+                        'tanggal_spm' => '2026-03-25',
+                        'nomor_sp2d' => 'SP2D-005/2026',
+                        'tanggal_sp2d' => '2026-03-27',
+                        'penyelesaian_diperbarui_oleh' => $bendahara->id,
+                        'penyelesaian_diperbarui_pada' => now(),
+                    ]);
                     break;
             }
         }

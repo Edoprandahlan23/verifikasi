@@ -49,11 +49,7 @@
         </div>
     </div>
     <div class="profile-sheet-actions">
-        <a href="{{ route('profil.ttd') }}" class="profile-sheet-link" role="menuitem">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 6-9s0 6 2 6 3-4 4-4 1 3 3 3"/><path d="M3 21h18"/></svg>
-            Tanda Tangan Saya
-        </a>
-        <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+        <form method="POST" action="{{ route('logout') }}" style="margin:0;" onsubmit="return confirm('Yakin ingin keluar dari IFPAS?');">
             @csrf
             <button type="submit" class="profile-sheet-link danger" role="menuitem">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -253,7 +249,7 @@
             <button type="button" class="toast-close" aria-label="Tutup">&times;</button>
         </div>
     @endif
-    @if (session('error'))
+    @if (session('error') && ! $errors->any())
         <div class="toast toast-err" role="alert">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
             <span>{{ session('error') }}</span>
@@ -343,11 +339,14 @@
                @if ($isAktif) aria-current="page" @endif>
                 <span class="mbn-ico-wrap">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $ik[$ikon] !!}</svg>
-                    @if ($bCount > 0)
-                        <span class="mbn-badge">{{ $bCount > 99 ? '99+' : $bCount }}</span>
+                @if ($bCount > 0)
+                        <span class="mbn-badge" aria-hidden="true">{{ $bCount > 99 ? '99+' : $bCount }}</span>
                     @endif
                 </span>
                 <span>{{ $labelPendek }}</span>
+                @if ($bCount > 0)
+                    <span class="sr-only">, {{ $bCount }} menunggu</span>
+                @endif
             </a>
         @endforeach
         <button type="button"
@@ -363,7 +362,7 @@
                     <span class="mbn-badge">{{ $hiddenMenuBadges > 99 ? '99+' : $hiddenMenuBadges }}</span>
                 @endif
             </span>
-            <span>Menu</span>
+            <span>Lainnya</span>
         </button>
     </div>
 </nav>
@@ -642,6 +641,15 @@
                 closeProfileSheet();
             }
         });
+
+        let psTouchY = 0;
+        profileSheet.addEventListener('touchstart', e => {
+            psTouchY = e.touches[0].clientY;
+        }, { passive: true });
+        profileSheet.addEventListener('touchend', e => {
+            if (window.innerWidth > 767) return;
+            if (e.changedTouches[0].clientY - psTouchY > 60) closeProfileSheet();
+        }, { passive: true });
     }
 
     // Escape closes drawer & profile sheet
@@ -675,6 +683,15 @@
         const nav = document.getElementById('mobileBottomNav');
         const track = document.getElementById('mbnTrack');
         if (!nav || !track) return;
+
+        document.addEventListener('focusin', (e) => {
+            if (window.innerWidth <= 767 && e.target.matches('input, select, textarea')) {
+                nav.classList.add('keyboard-open');
+            }
+        });
+        document.addEventListener('focusout', () => {
+            nav.classList.remove('keyboard-open');
+        });
 
         function updateFades() {
             const maxScroll = track.scrollWidth - track.clientWidth;

@@ -167,7 +167,7 @@
             </thead>
             <tbody>
                 @forelse ($serapanAkun ?? [] as $row)
-                    <tr>
+                    <tr class="serapan-row{{ $loop->index >= 3 ? ' serapan-extra' : '' }}">
                         <td>
                             <a href="{{ route('rkakl.show', $row['id']) }}" class="nomor">{{ $row['kode'] }}</a>
                             <span class="table-sub">{{ $row['nama'] }}</span>
@@ -184,9 +184,28 @@
             </tbody>
         </table>
     </div>
+    @if (count($serapanAkun ?? []) > 3)
+        <div class="serapan-more">
+            <button type="button" class="btn btn-outline btn-sm" id="serapanToggle" aria-expanded="false">
+                Tampilkan semua ({{ count($serapanAkun) }} Akun)
+            </button>
+        </div>
+    @endif
 </div>
 
 @push('scripts')
+<script>
+(function () {
+    const btn = document.getElementById('serapanToggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        document.querySelectorAll('.serapan-extra').forEach(tr => tr.classList.toggle('serapan-open', !open));
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        btn.textContent = open ? 'Tampilkan semua ({{ count($serapanAkun ?? []) }} Akun)' : 'Tampilkan lebih sedikit';
+    });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
 (function () {

@@ -6,6 +6,7 @@ use App\Support\Peran;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pengajuan extends Model
 {
@@ -16,6 +17,12 @@ class Pengajuan extends Model
     protected $casts = [
         'nominal' => 'decimal:2',
         'tahap' => 'integer',
+        'tanggal_kontrak' => 'date',
+        'tanggal_bast' => 'date',
+        'tanggal_spp' => 'date',
+        'tanggal_spm' => 'date',
+        'tanggal_sp2d' => 'date',
+        'penyelesaian_diperbarui_pada' => 'datetime',
     ];
 
     public function jenis(): BelongsTo
@@ -55,6 +62,11 @@ class Pengajuan extends Model
         return $this->belongsTo(User::class, 'dibuat_oleh');
     }
 
+    public function penyelesaianOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'penyelesaian_diperbarui_oleh');
+    }
+
     public function checklist(): HasMany
     {
         return $this->hasMany(PengajuanChecklist::class, 'pengajuan_id');
@@ -63,6 +75,16 @@ class Pengajuan extends Model
     public function riwayat(): HasMany
     {
         return $this->hasMany(RiwayatVerifikasi::class, 'pengajuan_id')->orderBy('id');
+    }
+
+    public function dokumenAdministrasi(): HasMany
+    {
+        return $this->hasMany(DokumenAdministrasi::class, 'pengajuan_id');
+    }
+
+    public function dokumenAdministrasiTerakhir(): HasOne
+    {
+        return $this->hasOne(DokumenAdministrasi::class, 'pengajuan_id')->latestOfMany();
     }
 
     /** Apakah sekarang giliran user ini memeriksa pengajuan */

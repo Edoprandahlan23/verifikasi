@@ -2,87 +2,219 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DokumenAdministrasi;
 use App\Models\Pengajuan;
-use App\Services\Export\Terbilang;
+use App\Services\Export\DokumenAdministrasiData;
+use App\Services\Export\DokumenAdministrasiDocx;
 use App\Support\Peran;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use ZipArchive;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
+/**
+ * Modul Administrasi: cetak BAHP, BAST, dan BAP / Kuitansi Pembayaran (.docx).
+ * Seluruh cetak dicatat pada tabel dokumen_administrasi sebagai jejak audit.
+ */
 class AdministrasiController extends Controller
 {
+    private const PERAN_CETAK = ['staf_ppk', 'ppk', 'bendahara', 'ppspm'];
+
+    private const TIPE_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
     public function index(Request $request)
     {
-        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses modul administrasi.');
+        $user = $request->user();
+        abort_unless(Peran::bolehLihatPengajuan($user->peran), 403, 'Bagian Anggaran tidak mengakses modul administrasi.');
 
-        $transaksi = Pengajuan::with(['paket.roKro', 'jenis'])
+        $base = Pengajuan::query();
+
+        $statusCounts = [
+            'semua' => (clone $base)->count(),
+            'proses' => (clone $base)->where('status', 'proses')->count(),
+            'dikembalikan' => (clone $base)->where('status', 'dikembalikan')->count(),
+            'selesai' => (clone $base)->where('status', 'selesai')->count(),
+        ];
+
+        $q = (clone $base)
+            ->with(['paket.penyedia', 'paket.roKro', 'jenis', 'dokumenAdministrasiTerakhir'])
+            ->latest();
+
+        if ($s = $request->query('q')) {
+            $q->where(function ($w) use ($s) {
+                $w->where('nomor', 'like', "%{$s}%")
+                    ->orWhere('uraian', 'like', "%{$s}%")
+                    ->orWhereHas('paket', function ($p) use ($s) {
+                        $p->where('nama', 'like', "%{$s}%")
+                            ->orWhere('kode_rup', 'like', "%{$s}%")
+                            ->orWhere('nama_penyedia', 'like', "%{$s}%");
+                    });
+            });
+        }
+
+        if ($st = $request->query('status')) {
+            $q->where('status', $st);
+        }
+
+        $transaksi = $q->paginate(15)->withQueryString();
+
+        $riwayat = DokumenAdministrasi::with(['pengajuan', 'pencetak'])
             ->latest()
+            ->limit(15)
             ->get();
 
-        return view('administrasi.index', compact('transaksi'));
+        $bolehCetak = in_array($user->peran, self::PERAN_CETAK, true);
+        $bolehBast = Peran::bolehUbahFieldPenyelesaian('nomor_bast', $user->peran);
+
+        return view('administrasi.index', compact('transaksi', 'riwayat', 'statusCounts', 'bolehCetak', 'bolehBast'));
     }
 
     public function cetak(Request $request, Pengajuan $pengajuan)
     {
-        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses cetak dokumen administrasi.');
+        $user = $request->user();
+        abort_unless(
+            in_array($user->peran, self::PERAN_CETAK, true),
+            403,
+            'Anda tidak memiliki akses untuk mencetak dokumen administrasi.'
+        );
+
+        $jenisInput = $request->input('jenis_dokumen');
+        $jenisUntukCek = is_string($jenisInput) ? $jenisInput : '';
 
         $data = $request->validate([
-            'jenis_dokumen' => ['required', 'in:BAHP,BAST,BAP'],
-            'tanggal' => ['required', 'date'],
+            'jenis_dokumen' => ['required', Rule::in(['BAHP', 'BAST', 'BAP'])],
+            'nomor_dokumen' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('dokumen_administrasi', 'nomor_dokumen')
+                    ->where(fn ($q) => $q->where('jenis_dokumen', $jenisUntukCek)
+                        ->where('pengajuan_id', '!=', $pengajuan->id)),
+            ],
+            'tanggal' => ['required', 'date', 'before_or_equal:today'],
             'nomor_sps' => ['required', 'string', 'max:100'],
+        ], [
+            'jenis_dokumen.required' => 'Jenis dokumen wajib dipilih.',
+            'jenis_dokumen.in' => 'Jenis dokumen tidak dikenali.',
+            'nomor_dokumen.required' => 'Nomor dokumen wajib diisi.',
+            'nomor_dokumen.unique' => 'Nomor dokumen jenis ini sudah dipakai transaksi lain.',
+            'tanggal.required' => 'Tanggal dokumen wajib diisi.',
+            'tanggal.date' => 'Tanggal dokumen tidak valid.',
+            'tanggal.before_or_equal' => 'Tanggal dokumen tidak boleh di masa depan.',
+            'nomor_sps.required' => 'Nomor SPS wajib diisi.',
         ]);
 
-        $judulMap = [
-            'BAHP' => 'BERITA ACARA HASIL PEKERJAAN (BAHP)',
-            'BAST' => 'BERITA ACARA SERAH TERIMA (BAST)',
-            'BAP' => 'BERITA ACARA PEMBAYARAN / KUITANSI PEMBAYARAN (BAP)',
-        ];
+        $pengajuan->loadMissing('paket');
+        $jenis = $data['jenis_dokumen'];
+        $tanggal = Carbon::parse($data['tanggal'])->startOfDay();
 
-        $judul = $judulMap[$data['jenis_dokumen']];
-        $tanggalText = \Carbon\Carbon::parse($data['tanggal'])->locale('id')->translatedFormat('d F Y');
-        $nominal = 'Rp ' . number_format((float) $pengajuan->nominal, 0, ',', '.');
-        $terbilang = ucfirst(trim(Terbilang::rupiah((float) $pengajuan->nominal)));
-        $pelaksana = $pengajuan->pelaksana ?: 'TERLAMPIR';
-        $uraian = $pengajuan->uraian ?: '-';
+        $tanggalKontrak = $pengajuan->tanggal_kontrak ?: $pengajuan->paket?->tanggal_kontrak;
+        $tanggalBast = $pengajuan->tanggal_bast ?: $pengajuan->paket?->tanggal_bast;
+        $tanggalSp2d = $pengajuan->tanggal_sp2d ?: $pengajuan->paket?->tanggal_sp2d;
 
-        $xmlEsc = fn ($s) => htmlspecialchars((string) $s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        // BAP / Kuitansi hanya untuk transaksi yang benar-benar sudah dibayar/dinyatakan selesai.
+        if ($jenis === 'BAP') {
+            if ($pengajuan->status !== 'selesai') {
+                throw ValidationException::withMessages([
+                    'jenis_dokumen' => 'BAP / Kuitansi hanya dapat dicetak setelah transaksi selesai divalidasi PPSPM.',
+                ]);
+            }
 
-        $docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-            . '<w:body>'
-            . '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' . $xmlEsc($judul) . '</w:t></w:r></w:p>'
-            . '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>Nomor: ' . $xmlEsc($data['nomor_sps']) . '</w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t></w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t>Pada hari ini, tanggal ' . $xmlEsc($tanggalText) . ', telah dilaksanakan pencatatan dokumen administrasi pengadaan:</w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t>Nama Transaksi / Pekerjaan : ' . $xmlEsc($uraian) . '</w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t>Pelaksana / Penyedia         : ' . $xmlEsc($pelaksana) . '</w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t>Nominal Pembayaran           : ' . $xmlEsc($nominal) . '</w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t>Terbilang                    : ' . $xmlEsc($terbilang) . '</w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t></w:t></w:r></w:p>'
-            . '<w:p><w:r><w:t>Demikian berita acara ini dibuat untuk dipergunakan sebagaimana mestinya.</w:t></w:r></w:p>'
-            . '</w:body></w:document>';
+            $kurang = [];
+            if (trim((string) ($pengajuan->nomor_spp ?: ($pengajuan->paket?->nomor_spp ?? ''))) === '') {
+                $kurang[] = 'Nomor SPP';
+            }
+            if (trim((string) ($pengajuan->nomor_spm ?: ($pengajuan->paket?->nomor_spm ?? ''))) === '') {
+                $kurang[] = 'Nomor SPM';
+            }
+            if (trim((string) ($pengajuan->nomor_sp2d ?: ($pengajuan->paket?->nomor_sp2d ?? ''))) === '') {
+                $kurang[] = 'Nomor SP2D';
+            }
+            if ($kurang !== []) {
+                throw ValidationException::withMessages([
+                    'jenis_dokumen' => 'BAP / Kuitansi belum dapat dicetak. Lengkapi di menu Penyelesaian: '.implode(', ', $kurang).'.',
+                ]);
+            }
+        }
 
-        $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-            . '</Types>';
+        if ($jenis === 'BAST') {
+            $bolehBast = Peran::bolehUbahFieldPenyelesaian('nomor_bast', $user->peran);
 
-        $rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
-            . '</Relationships>';
+            if ($bolehBast) {
+                if ($tanggalKontrak && $tanggal->lt(Carbon::parse($tanggalKontrak)->startOfDay())) {
+                    throw ValidationException::withMessages([
+                        'tanggal' => 'Tanggal BAST tidak boleh sebelum tanggal kontrak.',
+                    ]);
+                }
+            } else {
+                $existingNomor = trim((string) ($pengajuan->nomor_bast ?: ($pengajuan->paket?->nomor_bast ?? '')));
+                $existingTanggalMentah = $pengajuan->tanggal_bast ?: $pengajuan->paket?->tanggal_bast;
+                $existingTanggal = $existingTanggalMentah
+                    ? Carbon::parse($existingTanggalMentah)->format('Y-m-d')
+                    : '';
 
-        $tmp = tempnam(sys_get_temp_dir(), 'adm_docx_');
-        $zip = new ZipArchive();
-        $zip->open($tmp, ZipArchive::OVERWRITE);
-        $zip->addFromString('[Content_Types].xml', $contentTypes);
-        $zip->addFromString('_rels/.rels', $rels);
-        $zip->addFromString('word/document.xml', $docXml);
-        $zip->close();
+                if ($existingNomor === '' || $existingTanggal === '') {
+                    throw ValidationException::withMessages([
+                        'nomor_dokumen' => 'Nomor dan tanggal BAST belum dicatat. Minta Staf PPK/PPK mencatat BAST terlebih dahulu.',
+                    ]);
+                }
+                if ($data['nomor_dokumen'] !== $existingNomor || $data['tanggal'] !== $existingTanggal) {
+                    throw ValidationException::withMessages([
+                        'nomor_dokumen' => 'Hanya Staf PPK/PPK yang dapat mengubah nomor dan tanggal BAST.',
+                    ]);
+                }
+            }
+        }
 
-        $filename = $data['jenis_dokumen'] . '-' . preg_replace('/[^A-Za-z0-9\-]/', '_', $pengajuan->nomor) . '.docx';
+        if ($jenis === 'BAHP' && $tanggalKontrak && $tanggal->lt(Carbon::parse($tanggalKontrak)->startOfDay())) {
+            throw ValidationException::withMessages([
+                'tanggal' => 'Tanggal BAHP tidak boleh sebelum tanggal kontrak.',
+            ]);
+        }
 
-        return response()->download($tmp, $filename)->deleteFileAfterSend(true);
+        if ($jenis === 'BAP') {
+            if ($tanggalBast && $tanggal->lt(Carbon::parse($tanggalBast)->startOfDay())) {
+                throw ValidationException::withMessages([
+                    'tanggal' => 'Tanggal BAP / Kuitansi tidak boleh sebelum tanggal BAST.',
+                ]);
+            }
+            if ($tanggalSp2d && $tanggal->lt(Carbon::parse($tanggalSp2d)->startOfDay())) {
+                throw ValidationException::withMessages([
+                    'tanggal' => 'Tanggal BAP / Kuitansi tidak boleh sebelum tanggal SP2D.',
+                ]);
+            }
+        }
+
+        // BAHP/BAST boleh dicetak lebih awal, tetapi diberi penanda belum final bila transaksi belum selesai.
+        $data['draft'] = $pengajuan->status !== 'selesai';
+        $dokumen = DokumenAdministrasiData::dari($pengajuan, $data);
+        $path = DokumenAdministrasiDocx::buat($dokumen);
+
+        DB::transaction(function () use ($pengajuan, $data, $jenis, $user) {
+            if ($jenis === 'BAST' && Peran::bolehUbahFieldPenyelesaian('nomor_bast', $user->peran)) {
+                $pengajuan->update([
+                    'nomor_bast' => $data['nomor_dokumen'],
+                    'tanggal_bast' => $data['tanggal'],
+                    'penyelesaian_diperbarui_oleh' => $user->id,
+                    'penyelesaian_diperbarui_pada' => now(),
+                ]);
+            }
+
+            $pengajuan->dokumenAdministrasi()->create([
+                'jenis_dokumen' => $jenis,
+                'nomor_dokumen' => $data['nomor_dokumen'],
+                'tanggal' => $data['tanggal'],
+                'nomor_sps' => $data['nomor_sps'],
+                'dicetak_oleh' => $user->id,
+            ]);
+        });
+
+        $slug = Str::slug($pengajuan->nomor) ?: 'pengajuan-'.$pengajuan->id;
+        $filename = $jenis.'-'.$slug.'.docx';
+
+        return response()->download($path, $filename, ['Content-Type' => self::TIPE_DOCX])
+            ->deleteFileAfterSend(true);
     }
 }

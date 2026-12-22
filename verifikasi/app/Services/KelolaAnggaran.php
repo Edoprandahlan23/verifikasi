@@ -36,7 +36,7 @@ class KelolaAnggaran
             'level' => $level,
             'kode' => $kode,
             'nama' => trim($nama),
-            'pagu' => $level === 'akun' ? max(0, $pagu) : max(0, $pagu),
+            'pagu' => $level === 'akun' ? max(0, $pagu) : 0,
             'status' => 'aktif',
             'dibuat_oleh' => $user->id,
         ]);

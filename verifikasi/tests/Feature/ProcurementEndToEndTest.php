@@ -208,16 +208,6 @@ class ProcurementEndToEndTest extends TestCase
             'waktu_pelaksanaan' => 'Desember 2026',
             'jalur_pembayaran' => 'UP/GU',
             'penyedia_id' => $penyedia->id,
-            'nomor_kontrak' => 'SPK-001/2026',
-            'tanggal_kontrak' => '2026-12-01',
-            'nomor_bast' => 'BAST-001/2026',
-            'tanggal_bast' => '2026-12-10',
-            'nomor_spp' => 'SPP-001/2026',
-            'tanggal_spp' => '2026-12-11',
-            'nomor_spm' => 'SPM-001/2026',
-            'tanggal_spm' => '2026-12-12',
-            'nomor_sp2d' => 'SP2D-001/2026',
-            'tanggal_sp2d' => '2026-12-13',
         ])->assertRedirect('/paket');
 
         // Paket kedua pada Akun yang sama (sisa 40jt dari 120jt) harus diterima, sedangkan > 40jt ditolak
@@ -247,7 +237,6 @@ class ProcurementEndToEndTest extends TestCase
         $this->assertEquals(80000000, $paket->totalPagu());
         $this->assertEquals('UP/GU', $paket->jalur_pembayaran);
         $this->assertEquals('PT Solusi Teknologi Dummy', $paket->nama_penyedia);
-        $this->assertEquals('SPK-001/2026', $paket->nomor_kontrak);
 
         // Bendahara melihat jalur pembayaran di /pembayaran
         $this->actingAs($bendahara)->get('/pembayaran')
@@ -319,6 +308,33 @@ class ProcurementEndToEndTest extends TestCase
 
         $pengajuan->refresh();
         $this->assertEquals('selesai', $pengajuan->status);
+
+        // Pencatatan administrasi pada modul Penyelesaian tersimpan di transaksi (bukan paket)
+        // dan dipisah per kewenangan peran: Staf PPK (kontrak/BAST/SPP), PPSPM (SPM), Bendahara (SP2D).
+        $this->actingAs($staf)->post("/penyelesaian/{$pengajuan->id}", [
+            'nomor_kontrak' => 'SPK-001/2026',
+            'tanggal_kontrak' => '2026-12-01',
+            'nomor_bast' => 'BAST-001/2026',
+            'tanggal_bast' => '2026-12-10',
+            'nomor_spp' => 'SPP-001/2026',
+            'tanggal_spp' => '2026-12-11',
+        ])->assertRedirect();
+        $this->actingAs($ppspm)->post("/penyelesaian/{$pengajuan->id}", [
+            'nomor_spm' => 'SPM-001/2026',
+            'tanggal_spm' => '2026-12-12',
+        ])->assertRedirect();
+        $this->actingAs($bendahara)->post("/penyelesaian/{$pengajuan->id}", [
+            'nomor_sp2d' => 'SP2D-001/2026',
+            'tanggal_sp2d' => '2026-12-13',
+        ])->assertRedirect();
+
+        $pengajuan->refresh();
+        $this->assertEquals('SPK-001/2026', $pengajuan->nomor_kontrak);
+        $this->assertEquals('SPM-001/2026', $pengajuan->nomor_spm);
+        $this->assertEquals('SP2D-001/2026', $pengajuan->nomor_sp2d);
+        $this->assertEquals($bendahara->id, (int) $pengajuan->penyelesaian_diperbarui_oleh);
+        $this->assertNull($paket->fresh()->nomor_kontrak);
+        $this->actingAs($bendahara)->get('/penyelesaian')->assertOk()->assertSee('SPK-001/2026');
 
         // Revisi turun di bawah total pagu paket yang sudah dialokasikan (120jt) harus ditolak
         $this->actingAs($anggaran)->post('/revisi', [

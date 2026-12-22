@@ -15,7 +15,7 @@ Dokumen ini merupakan hasil sintesis transkrip sesi *walkthrough* dan *review* a
 | **Realisasi Pengadaan** | Sumber data dari paket RUP, layout *split* kiri–kanan (Sisa Pagu real-time), tambah field wajib `Nama Transaksi`, auto-format nominal. | Tinggi |
 | **Kelengkapan Dokumen & Lembar Verifikasi** | Upload non-mandatory & *auto-save*, sinkronisasi aktual lintas peran, panel riwayat *collapsible*, serta aturan ketat PPK/Bendahara/PPSPM. | Kritis |
 | **Administrasi (Cetak Dokumen)** | Modul independen untuk cetak Word (`.docx`) `BAHP`, `BAST`, `BAP / Kuitansi Pembayaran` dengan terbilang otomatis, *backdate*, dan generate Nomor SPS. | Sedang |
-| **Penyelesaian** | Menu terpisah di bawah `Lembar Verifikasi` untuk pencatatan nomor administratif pasca-validasi PPSPM. | Sedang |
+| **Penyelesaian** | Menu terpisah di bawah `Lembar Verifikasi` untuk pencatatan nomor administratif pasca-validasi PPSPM. | Selesai |
 | **Perbaikan Bug & Error Handling** | Tangani *500 Server Error* pada proses upload/submit dan validasi format file secara bersih. | Kritis |
 
 ---
@@ -140,13 +140,32 @@ Susun ulang sidebar/navigasi aplikasi agar mencerminkan alur kerja aktual dan me
   - Sediakan aksi **generate Nomor SPS** sebelum klik **`Cetak Word (.docx)`**.
 
 ### 5.2 Modul `Penyelesaian`
-- [ ] **Lokasi & Pemicu Data**: Ditempatkan di menu `Pengadaan` tepat di bawah `Lembar Verifikasi`; hanya menampilkan transaksi/paket yang telah lolos validasi akhir **PPSPM**.
-- [ ] **Form Pencatatan Administratif**: Melalui tombol `Penyelesaian` / `Tambah Penyelesaian`, sediakan input **opsional (non-mandatory)** untuk:
-  - `Nomor Kontrak`
-  - `BST` (jika ada)
-  - `Nomor SPP`
-  - `Nomor SPM`
-  - `Nomor SP2D`
+- [x] **Lokasi & Pemicu Data**: Ditempatkan di menu `Pengadaan` tepat di bawah `Lembar Verifikasi`; hanya menampilkan transaksi/paket yang telah lolos validasi akhir **PPSPM**. Dapat diakses juga dari tombol `Buka Penyelesaian` pada detail pengajuan selesai dan kartu dashboard.
+- [x] **Form Pencatatan Administratif**: Melalui tombol `Catat Administrasi` / `Ubah Administrasi`, tersedia input **opsional (non-mandatory)** untuk:
+  - `Nomor Kontrak` (+ tanggal)
+  - `BST` (jika ada) (+ tanggal)
+  - `Nomor SPP` (+ tanggal)
+  - `Nomor SPM` (+ tanggal)
+  - `Nomor SP2D` (+ tanggal)
+- [x] **Data per Transaksi & Audit**: Nomor/tanggal disimpan pada transaksi (`pengajuan`), bukan paket, sehingga antar transaksi dalam satu paket tidak saling menimpa. Setiap perubahan mencatat pengguna dan waktu pembaruan.
+- [x] **Validasi & Pemisahan Kewenangan**:
+  - Nomor dan tanggal harus diisi berpasangan; tanggal tidak boleh di masa depan dan harus berurutan (`kontrak <= BAST`, `kontrak <= SPP <= SPM <= SP2D`).
+  - Kontrak/SPK, BAST, dan SPP diisi oleh Staf PPK/PPK; SPM oleh PPSPM; SP2D oleh Bendahara. Field di luar kewenangan bersifat read-only di modal dan ditolak server (403) bila dikirim.
+- [x] **Sinkronisasi Cetak BAST & Penjaga BAP**:
+  - Cetak BAST oleh Staf PPK/PPK menyimpan nomor/tanggal BAST ke transaksi; peran lain hanya dapat mencetak ulang data BAST yang sudah tercatat.
+  - BAP/Kuitansi hanya dapat dicetak setelah transaksi selesai divalidasi PPSPM dan nomor SPP, SPM, SP2D lengkap.
+  - BAHP/BAST yang dicetak sebelum transaksi selesai diberi penanda `DOKUMEN BELUM FINAL`; nomor dokumen unik per jenis antar transaksi.
+  - Redaksi BAHP/BAST tidak menyebut "Kontrak/SPK" bila nomor/tanggal kontrak belum diisi.
+
+### 5.3 Ditunda ke Fase Berikutnya (Penyelesaian & Administrasi)
+- [ ] **Status Pembayaran Terpisah**: Status pembayaran (`SPP`/`SPM`/`SP2D`/`Lunas`) di luar status verifikasi, beserta dashboard realisasi berbasis SP2D.
+- [ ] **Restrukturisasi Alur Pencatatan**: Pencatatan SPP/SPM/SP2D mengikuti urutan proses kementerian (sebelum/saat verifikasi), bukan hanya setelah PPSPM menyatakan selesai.
+- [ ] **Riwayat Perubahan & Finalisasi**: Audit log per field (nilai lama/baru, pengguna, waktu) dan mekanisme finalisasi/lock data penyelesaian.
+- [ ] **Unggah Bukti Scan**: Lampiran scan dokumen administrasi (SPP/SPM/SP2D/BAST) pada transaksi.
+- [ ] **Nominal SP2D & Rekonsiliasi**: Pencatatan nominal SP2D dan rekonsiliasi pembayaran per termin.
+- [ ] **Snapshot & Cetak Ulang**: Menyimpan snapshot data dokumen saat dicetak, penomoran otomatis, dan alur cetak ulang yang terdokumentasi.
+- [ ] **Peran Auditor/Pimpinan**: Akses read-only khusus untuk auditor/pimpinan.
+- [ ] **Verifikasi Manual Data Lama Multi-Pengajuan**: Migrasi hanya menyalin data administrasi paket bila paket memiliki tepat satu pengajuan; paket dengan beberapa pengajuan perlu verifikasi manual.
 
 ---
 

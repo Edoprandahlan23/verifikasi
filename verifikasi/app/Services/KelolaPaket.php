@@ -97,16 +97,6 @@ class KelolaPaket
             'jalur_pembayaran' => $d['jalur_pembayaran'] ?? 'LS',
             'penyedia_id' => $penyedia?->id,
             'nama_penyedia' => $namaPenyedia,
-            'nomor_kontrak' => isset($d['nomor_kontrak']) ? trim($d['nomor_kontrak']) ?: null : null,
-            'tanggal_kontrak' => $d['tanggal_kontrak'] ?? null,
-            'nomor_bast' => isset($d['nomor_bast']) ? trim($d['nomor_bast']) ?: null : null,
-            'tanggal_bast' => $d['tanggal_bast'] ?? null,
-            'nomor_spp' => isset($d['nomor_spp']) ? trim($d['nomor_spp']) ?: null : null,
-            'tanggal_spp' => $d['tanggal_spp'] ?? null,
-            'nomor_spm' => isset($d['nomor_spm']) ? trim($d['nomor_spm']) ?: null : null,
-            'tanggal_spm' => $d['tanggal_spm'] ?? null,
-            'nomor_sp2d' => isset($d['nomor_sp2d']) ? trim($d['nomor_sp2d']) ?: null : null,
-            'tanggal_sp2d' => $d['tanggal_sp2d'] ?? null,
         ];
 
         if ($paket) {

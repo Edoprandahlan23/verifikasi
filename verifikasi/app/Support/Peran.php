@@ -103,6 +103,80 @@ class Peran
         return $peran !== 'anggaran';
     }
 
+    /** Pencatatan nomor/tanggal administratif pada modul Penyelesaian */
+    public static function bolehCatatPenyelesaian(?string $peran): bool
+    {
+        return in_array($peran, ['staf_ppk', 'ppk', 'bendahara', 'ppspm'], true);
+    }
+
+    /**
+     * Kelompok field administrasi Penyelesaian dan peran yang berwenang mengubahnya.
+     * Mengikuti pemisahan fungsi: Kontrak/BAST/SPP oleh PPK (dibantu Staf PPK),
+     * SPM oleh PPSPM, dan SP2D dicatat oleh Bendahara.
+     */
+    public const KELOMPOK_PENYELESAIAN = [
+        'kontrak' => ['staf_ppk', 'ppk'],
+        'bast' => ['staf_ppk', 'ppk'],
+        'spp' => ['staf_ppk', 'ppk'],
+        'spm' => ['ppspm'],
+        'sp2d' => ['bendahara'],
+    ];
+
+    public const LABEL_KELOMPOK_PENYELESAIAN = [
+        'kontrak' => 'Kontrak / SPK',
+        'bast' => 'BAST',
+        'spp' => 'SPP',
+        'spm' => 'SPM',
+        'sp2d' => 'SP2D',
+    ];
+
+    /** Kelompok ('kontrak'..'sp2d') dari nama field nomor_/tanggal_, atau null */
+    public static function kelompokFieldPenyelesaian(string $field): ?string
+    {
+        if (! preg_match('/^(?:nomor|tanggal)_(kontrak|bast|spp|spm|sp2d)$/', $field, $m)) {
+            return null;
+        }
+
+        return $m[1];
+    }
+
+    public static function bolehUbahFieldPenyelesaian(string $field, ?string $peran): bool
+    {
+        $kelompok = self::kelompokFieldPenyelesaian($field);
+        if ($kelompok === null) {
+            return false;
+        }
+
+        return in_array($peran, self::KELOMPOK_PENYELESAIAN[$kelompok], true);
+    }
+
+    /** @return list<string> field Penyelesaian yang dapat diubah peran ini */
+    public static function fieldPenyelesaianUntuk(?string $peran): array
+    {
+        $fields = [];
+        foreach (self::KELOMPOK_PENYELESAIAN as $kelompok => $peranBoleh) {
+            if (in_array($peran, $peranBoleh, true)) {
+                $fields[] = 'nomor_'.$kelompok;
+                $fields[] = 'tanggal_'.$kelompok;
+            }
+        }
+
+        return $fields;
+    }
+
+    /** Label kelompok field yang dapat diubah peran ini, untuk petunjuk di modal */
+    public static function labelAksesPenyelesaian(?string $peran): string
+    {
+        $label = [];
+        foreach (self::KELOMPOK_PENYELESAIAN as $kelompok => $peranBoleh) {
+            if (in_array($peran, $peranBoleh, true)) {
+                $label[] = self::LABEL_KELOMPOK_PENYELESAIAN[$kelompok];
+            }
+        }
+
+        return implode(', ', $label);
+    }
+
     /** Melihat struktur RKAKL: Bagian Anggaran (kelola), Staf PPK, PPK & PPSPM (referensi read-only) */
     public static function bolehLihatRkakl(?string $peran): bool
     {

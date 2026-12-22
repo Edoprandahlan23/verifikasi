@@ -94,7 +94,7 @@
             </div>
         </div>
 
-        <div class="decide">
+        <div class="decide decide-sticky">
             <button class="btn btn-navy" type="submit" id="btnSubmitPengajuan">Buat Pengajuan</button>
             <a class="btn btn-outline" href="{{ route('pengajuan.index') }}">Batal</a>
         </div>
