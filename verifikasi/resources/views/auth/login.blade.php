@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-circle.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Merriweather:ital,wght@1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
@@ -54,7 +54,12 @@
                     </div>
 
                     <div class="login-field">
-                        <label class="lbl" for="password">Password</label>
+                        <div class="login-label-row">
+                            <label class="lbl" for="password">Password</label>
+                            @if (Route::has('password.request'))
+                                <a href="{{ route('password.request') }}" class="login-forgot">Lupa password?</a>
+                            @endif
+                        </div>
                         <div class="login-input-wrap{{ $errors->has('password') ? ' is-invalid' : '' }}">
                             <span class="login-input-icon" aria-hidden="true">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -100,16 +105,16 @@
                         <div class="login-side-emblem">
                             <img src="{{ asset('images/logo-pengayoman-mark.png') }}" alt="">
                         </div>
-                        <span>Integrated Financial &amp; Procurement Administration System</span>
+                        <span>Balai Harta Peninggalan Medan</span>
                     </div>
                 </div>
                 <div>
-                    <h2 class="login-side-title">Pertanggungjawaban pengadaan yang tertib dan terlacak.</h2>
-                    <p class="login-side-desc">Satu alur kerja untuk pencatatan paket RUP, realisasi, verifikasi dokumen, hingga pencairan anggaran.</p>
+                    <h2 class="login-side-title">Integrated Financial &amp; Procurement Administration System</h2>
+                    <p class="login-side-desc">Aplikasi Monitoring dan Pencatatan Penggunaan Anggaran</p>
                     <ul class="login-side-list">
-                        <li>Monitoring pagu RKAKL &amp; realisasi secara real-time</li>
-                        <li>Verifikasi berjenjang Staff PPK, PPK, Bendahara &amp; PPSPM</li>
-                        <li>Cetak otomatis lembar verifikasi, BAST, BAHP &amp; BAP</li>
+                        <li>Pantau sisa pagu RKAKL dan realisasinya kapan saja</li>
+                        <li>Berkas diperiksa berurutan: Staf PPK, PPK, Bendahara, lalu PPSPM</li>
+                        <li>Lembar verifikasi, BAST, BAHP, dan BAP langsung bisa dicetak</li>
                     </ul>
                 </div>
                 <div class="login-side-foot">&copy; 2026 Kementerian Hukum Republik Indonesia</div>

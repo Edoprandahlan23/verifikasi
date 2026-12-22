@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdministrasiController;
+use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
@@ -52,6 +53,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/rkakl/{roKro}', [RkaklController::class, 'update'])->name('rkakl.update');
     Route::post('/rkakl/{roKro}/void', [RkaklController::class, 'void'])->name('rkakl.void');
 
+    // Kelola Akun (Admin)
+    Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
+    Route::get('/akun/baru', [AkunController::class, 'create'])->name('akun.create');
+    Route::post('/akun', [AkunController::class, 'store'])->name('akun.store');
+    Route::get('/akun/{akun}/ubah', [AkunController::class, 'edit'])->name('akun.edit');
+    Route::put('/akun/{akun}', [AkunController::class, 'update'])->name('akun.update');
+    Route::post('/akun/{akun}/aktif', [AkunController::class, 'toggleAktif'])->name('akun.aktif');
+
     // Revisi Anggaran (Bagian Anggaran)
     Route::get('/revisi', [RevisiAnggaranController::class, 'index'])->name('revisi.index');
     Route::get('/revisi/baru', [RevisiAnggaranController::class, 'create'])->name('revisi.create');
@@ -86,6 +95,8 @@ Route::middleware('auth')->group(function () {
     // Fase 5: Penyelesaian & Administrasi (Cetak Dokumen)
     Route::get('/penyelesaian', [PenyelesaianController::class, 'index'])->name('penyelesaian.index');
     Route::post('/penyelesaian/{pengajuan}', [PenyelesaianController::class, 'simpan'])->name('penyelesaian.simpan');
+    Route::post('/penyelesaian/{pengajuan}/finalisasi', [PenyelesaianController::class, 'finalisasi'])->name('penyelesaian.finalisasi');
+    Route::get('/penyelesaian/{pengajuan}/riwayat', [PenyelesaianController::class, 'riwayat'])->name('penyelesaian.riwayat');
 
     Route::get('/administrasi', [AdministrasiController::class, 'index'])->name('administrasi.index');
     Route::post('/administrasi/{pengajuan}/cetak', [AdministrasiController::class, 'cetak'])->name('administrasi.cetak');

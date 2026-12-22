@@ -375,6 +375,74 @@ class PenyelesaianTest extends TestCase
         $this->assertEquals($bendahara->id, (int) $selesai->penyelesaian_diperbarui_oleh);
     }
 
+    public function test_setiap_simpan_dicatat_per_field_di_riwayat(): void
+    {
+        ['staf' => $staf, 'selesai' => $selesai] = $this->buatData();
+
+        $this->actingAs($staf)->post("/penyelesaian/{$selesai->id}", [
+            'nomor_kontrak' => 'SPK-001/2026', 'tanggal_kontrak' => '2026-12-01',
+        ])->assertRedirect();
+        $this->actingAs($staf)->post("/penyelesaian/{$selesai->id}", [
+            'nomor_kontrak' => 'SPK-002/2026', 'tanggal_kontrak' => '2026-12-01',
+        ])->assertRedirect();
+
+        $log = \App\Models\PenyelesaianLog::where('pengajuan_id', $selesai->id)
+            ->where('field', 'nomor_kontrak')
+            ->orderBy('id')
+            ->get();
+
+        $this->assertCount(2, $log);
+        $this->assertNull($log[0]->nilai_lama);
+        $this->assertSame('SPK-001/2026', $log[0]->nilai_baru);
+        $this->assertSame('SPK-001/2026', $log[1]->nilai_lama);
+        $this->assertSame('SPK-002/2026', $log[1]->nilai_baru);
+        $this->assertEquals($staf->id, $log[1]->diubah_oleh);
+
+        // Field yang tidak berubah tidak menghasilkan log baru.
+        $this->assertSame(0, \App\Models\PenyelesaianLog::where('pengajuan_id', $selesai->id)
+            ->where('field', 'tanggal_kontrak')->count() - 1);
+
+        $this->actingAs($staf)->get("/penyelesaian/{$selesai->id}/riwayat")
+            ->assertOk()
+            ->assertSee('SPK-002/2026')
+            ->assertSee('Staf PPK');
+    }
+
+    public function test_finalisasi_hanya_oleh_ppspm_dan_mengunci_data(): void
+    {
+        [
+            'staf' => $staf, 'ppspm' => $ppspm, 'selesai' => $selesai,
+        ] = $this->buatData();
+
+        $this->actingAs($staf)->post("/penyelesaian/{$selesai->id}/finalisasi")->assertForbidden();
+
+        $this->actingAs($ppspm)->post("/penyelesaian/{$selesai->id}/finalisasi")->assertRedirect();
+        $selesai->refresh();
+        $this->assertNotNull($selesai->penyelesaian_final_pada);
+        $this->assertEquals($ppspm->id, (int) $selesai->penyelesaian_final_oleh);
+
+        $this->actingAs($staf)->post("/penyelesaian/{$selesai->id}", [
+            'nomor_kontrak' => 'SETELAH-KUNCI', 'tanggal_kontrak' => '2026-12-01',
+        ])->assertForbidden();
+        $this->assertNull($selesai->fresh()->nomor_kontrak);
+
+        $this->actingAs($ppspm)->post("/penyelesaian/{$selesai->id}/finalisasi")->assertForbidden();
+    }
+
+    public function test_form_pengajuan_membatasi_sisa_pada_nilai_kontrak(): void
+    {
+        ['staf' => $staf, 'paket' => $paket] = $this->buatData();
+
+        // Pagu 100 juta, nilai kontrak 30 juta. Realisasi fixture 80 juta, jadi sisa batas 0.
+        // Kode lama memakai pagu (sisa 20 juta), sehingga nilai itu tidak boleh muncul.
+        $paket->update(['nilai_kontrak' => 30000000]);
+
+        $this->actingAs($staf)->get('/pengajuan/create')
+            ->assertOk()
+            ->assertSee('data-sisa="0"', false)
+            ->assertDontSee('data-sisa="20000000"', false);
+    }
+
     public function test_dokumen_administrasi_mengutamakan_data_penyelesaian_pengajuan(): void
     {
         ['selesai' => $selesai] = $this->buatData();

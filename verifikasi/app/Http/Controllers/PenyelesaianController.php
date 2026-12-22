@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pengajuan;
+use App\Models\PenyelesaianLog;
 use App\Support\Peran;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -195,13 +196,74 @@ class PenyelesaianController extends Controller
                 403,
                 'Pencatatan administratif hanya untuk transaksi yang telah selesai divalidasi PPSPM.'
             );
+            abort_unless(
+                $p->penyelesaian_final_pada === null,
+                403,
+                'Data penyelesaian sudah difinalisasi dan tidak dapat diubah.'
+            );
+
+            $sekarang = now();
+            foreach ($input as $field => $nilaiBaru) {
+                $nilaiLama = self::nilaiTeks($p->{$field});
+                $nilaiBaru = self::nilaiTeks($nilaiBaru);
+                if ($nilaiLama === $nilaiBaru) {
+                    continue;
+                }
+                PenyelesaianLog::create([
+                    'pengajuan_id' => $p->id,
+                    'field' => $field,
+                    'nilai_lama' => $nilaiLama,
+                    'nilai_baru' => $nilaiBaru,
+                    'diubah_oleh' => $user->id,
+                    'diubah_pada' => $sekarang,
+                ]);
+            }
+
             $p->update($input + [
                 'penyelesaian_diperbarui_oleh' => $user->id,
-                'penyelesaian_diperbarui_pada' => now(),
+                'penyelesaian_diperbarui_pada' => $sekarang,
             ]);
         });
 
         return back()->with('ok', 'Data penyelesaian administratif untuk '.$pengajuan->nomor.' berhasil disimpan.');
+    }
+
+    public function finalisasi(Request $request, Pengajuan $pengajuan)
+    {
+        $user = $request->user();
+
+        abort_unless($user->peran === 'ppspm', 403, 'Hanya PPSPM yang dapat memfinalisasi data penyelesaian.');
+        abort_unless($pengajuan->status === 'selesai', 403, 'Hanya transaksi yang telah selesai yang dapat difinalisasi.');
+        abort_unless($pengajuan->penyelesaian_final_pada === null, 403, 'Data penyelesaian sudah difinalisasi.');
+
+        $pengajuan->update([
+            'penyelesaian_final_pada' => now(),
+            'penyelesaian_final_oleh' => $user->id,
+        ]);
+
+        return back()->with('ok', 'Data penyelesaian '.$pengajuan->nomor.' telah difinalisasi dan dikunci.');
+    }
+
+    public function riwayat(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403, 'Bagian Anggaran tidak mengakses modul penyelesaian.');
+
+        $logs = PenyelesaianLog::with('pengubah')
+            ->where('pengajuan_id', $pengajuan->id)
+            ->latest('diubah_pada')
+            ->latest('id')
+            ->get();
+
+        return view('penyelesaian.riwayat', compact('pengajuan', 'logs'));
+    }
+
+    private static function nilaiTeks(mixed $nilai): ?string
+    {
+        if ($nilai instanceof \DateTimeInterface) {
+            return $nilai->format('Y-m-d');
+        }
+
+        return $nilai === null || $nilai === '' ? null : (string) $nilai;
     }
 
     private static function labelField(string $field): string

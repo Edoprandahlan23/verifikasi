@@ -49,7 +49,7 @@
         </div>
     </div>
     <div class="profile-sheet-actions">
-        <form method="POST" action="{{ route('logout') }}" style="margin:0;" onsubmit="return confirm('Yakin ingin keluar dari IFPAS?');">
+        <form method="POST" action="{{ route('logout') }}" style="margin:0;" data-confirm="Sesi Anda akan diakhiri. Pastikan pekerjaan sudah tersimpan." data-confirm-title="Keluar dari IFPAS?" data-confirm-ok="Ya, Keluar">
             @csrf
             <button type="submit" class="profile-sheet-link danger" role="menuitem">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -145,6 +145,9 @@
         if (\App\Support\Peran::bolehKelolaMaster($peranSaya)) {
             $manajemen[] = ['master.index', 'Jenis Dokumen Verifikasi', 'list', 'master.*'];
         }
+        if ($peranSaya === 'admin') {
+            $manajemen[] = ['akun.index', 'Kelola Akun', 'box', 'akun.*'];
+        }
         $manajemen[] = ['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.*'];
         $menu[] = ['Manajemen', $manajemen];
 
@@ -199,7 +202,7 @@
             <strong>IFPAS</strong>
             <span>&copy; 2026 Kemenkum</span>
         </div>
-        <form method="POST" action="{{ route('logout') }}" class="side-foot-form">
+        <form method="POST" action="{{ route('logout') }}" class="side-foot-form" data-confirm="Sesi Anda akan diakhiri. Pastikan pekerjaan sudah tersimpan." data-confirm-title="Keluar dari IFPAS?" data-confirm-ok="Ya, Keluar">
             @csrf
             <button type="submit" title="Keluar dari aplikasi" aria-label="Keluar" class="btn-logout">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -529,6 +532,9 @@
             if (form.dataset.loggingOut === '1' || typeof window.gsap === 'undefined') {
                 return;
             }
+            if (form.dataset.confirm && form.dataset.confirmed !== '1') {
+                return;
+            }
             e.preventDefault();
             form.dataset.loggingOut = '1';
 
@@ -746,6 +752,7 @@
         n.style.opacity = 1; n.style.width = w + '%';
     }
     document.addEventListener('submit', e => {
+        if (e.defaultPrevented) return;
         const b = e.target.querySelector('button[type=submit]:not([data-no-loading])');
         if (b) setTimeout(() => b.classList.add('is-loading'), 0);
         bar(70);
@@ -860,12 +867,15 @@
             }
         }
 
-        window.ifpasConfirm = function (message, onConfirm) {
+        window.ifpasConfirm = function (message, onConfirm, opts = {}) {
             if (!modal || !msgEl) {
                 if (confirm(message)) onConfirm();
                 return;
             }
             msgEl.textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
+            const titleEl = document.getElementById('ifpasConfirmTitle');
+            if (titleEl) titleEl.textContent = opts.title || 'Konfirmasi Tindakan';
+            if (btnOk) btnOk.textContent = opts.ok || 'Ya, Lanjutkan';
             pendingCb = onConfirm;
             modal.style.display = 'flex';
             if (typeof window.gsap !== 'undefined' && dialog) {
@@ -899,7 +909,7 @@
             window.ifpasConfirm(form.dataset.confirm, () => {
                 form.dataset.confirmed = '1';
                 form.requestSubmit ? form.requestSubmit() : form.submit();
-            });
+            }, { title: form.dataset.confirmTitle, ok: form.dataset.confirmOk });
         }, true);
     })();
 

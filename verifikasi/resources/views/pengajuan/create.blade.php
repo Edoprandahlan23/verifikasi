@@ -26,7 +26,12 @@
                 <select class="in @error('paket_id') is-invalid @enderror" id="paket_id" name="paket_id" required>
                     <option value="">Pilih paket…</option>
                     @foreach ($paketList as $pk)
-                        @php $sisa = max(0, $pk->totalPagu() - (float) $pk->terpakai); @endphp
+                        @php
+                            $batas = $pk->nilai_kontrak !== null && (float) $pk->nilai_kontrak > 0
+                                ? min($pk->totalPagu(), (float) $pk->nilai_kontrak)
+                                : $pk->totalPagu();
+                            $sisa = max(0, $batas - (float) $pk->terpakai);
+                        @endphp
                         <option
                             value="{{ $pk->id }}"
                             data-nama="{{ $pk->nama }}"

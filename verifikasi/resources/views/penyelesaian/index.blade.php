@@ -45,9 +45,7 @@
                     <th>Penyedia / Pelaksana</th>
                     <th class="r">Nominal</th>
                     <th>Administrasi</th>
-                    @if ($bolehUbah)
-                        <th class="r">Aksi</th>
-                    @endif
+                    <th class="r">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -92,8 +90,11 @@
                                 </div>
                             @endif
                         </td>
-                        @if ($bolehUbah)
-                            <td class="r cell-actions" data-label="">
+                        <td class="r cell-actions" data-label="">
+                            <a class="btn btn-outline btn-sm" href="{{ route('penyelesaian.riwayat', $p) }}">Riwayat</a>
+                            @if ($p->penyelesaian_final_pada)
+                                <span class="badge">Terkunci</span>
+                            @elseif ($bolehUbah)
                                 <button
                                     type="button"
                                     class="btn btn-navy btn-sm penyelesaian-open"
@@ -118,12 +119,18 @@
                                 >
                                     {{ $p->penyelesaian_diperbarui_pada ? 'Ubah Administrasi' : 'Catat Administrasi' }}
                                 </button>
-                            </td>
-                        @endif
+                            @endif
+                            @if (! $p->penyelesaian_final_pada && auth()->user()->peran === 'ppspm' && $p->penyelesaian_diperbarui_pada)
+                                <form method="POST" action="{{ route('penyelesaian.finalisasi', $p) }}" data-confirm="Finalisasi data penyelesaian {{ $p->nomor }}? Setelah dikunci, data tidak dapat diubah.">
+                                    @csrf
+                                    <button class="btn btn-danger btn-sm" type="submit">Finalisasi</button>
+                                </form>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $bolehUbah ? 5 : 4 }}" class="empty">
+                        <td colspan="5" class="empty">
                             {{ request('q') ? 'Belum ada transaksi yang sesuai.' : 'Belum ada transaksi yang selesai divalidasi PPSPM.' }}
                         </td>
                     </tr>
