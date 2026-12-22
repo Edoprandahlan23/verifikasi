@@ -1,0 +1,1565 @@
+{
+ "jenis": [
+  {
+   "id": 1,
+   "kode": "honor_narasumber",
+   "nama": "HONOR NARASUMBER",
+   "urutan": 1
+  },
+  {
+   "id": 2,
+   "kode": "perjalanan_dinas_riil",
+   "nama": "PERJALANAN DINAS RIIL",
+   "urutan": 2
+  },
+  {
+   "id": 3,
+   "kode": "perjalanan_dinas_uang_muka",
+   "nama": "PERJALANAN DINAS UANG MUKA",
+   "urutan": 3
+  },
+  {
+   "id": 4,
+   "kode": "transport_lokal",
+   "nama": "TRANSPORT LOKAL",
+   "urutan": 4
+  },
+  {
+   "id": 5,
+   "kode": "ls_kontraktual",
+   "nama": "LS KONTRAKTUAL",
+   "urutan": 5
+  },
+  {
+   "id": 6,
+   "kode": "ls_non_kontraktual",
+   "nama": "LS NON-KONTRAKTUAL",
+   "urutan": 6
+  },
+  {
+   "id": 7,
+   "kode": "ls_bendahara",
+   "nama": "LS BENDAHARA",
+   "urutan": 7
+  },
+  {
+   "id": 8,
+   "kode": "up",
+   "nama": "UP",
+   "urutan": 8
+  },
+  {
+   "id": 9,
+   "kode": "tup",
+   "nama": "TUP",
+   "urutan": 9
+  },
+  {
+   "id": 10,
+   "kode": "gup",
+   "nama": "GUP",
+   "urutan": 10
+  },
+  {
+   "id": 11,
+   "kode": "ptup",
+   "nama": "PTUP",
+   "urutan": 11
+  }
+ ],
+ "dokumen": [
+  {
+   "id": 1,
+   "nama": "Daftar Nominatif"
+  },
+  {
+   "id": 2,
+   "nama": "SPP"
+  },
+  {
+   "id": 3,
+   "nama": "SK Honor"
+  },
+  {
+   "id": 4,
+   "nama": "Surat Undangan"
+  },
+  {
+   "id": 5,
+   "nama": "SK Tim/Narasumber/Pokja"
+  },
+  {
+   "id": 6,
+   "nama": "Daftar Hadir Narasumber/Moderator"
+  },
+  {
+   "id": 7,
+   "nama": "SSP PPh Pasal 21"
+  },
+  {
+   "id": 8,
+   "nama": "Materi Narasumber"
+  },
+  {
+   "id": 9,
+   "nama": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "id": 10,
+   "nama": "Susunan Acara Kegiatan"
+  },
+  {
+   "id": 11,
+   "nama": "SPM"
+  },
+  {
+   "id": 12,
+   "nama": "Notula Rapat (untuk giat dalam bentuk rapat)"
+  },
+  {
+   "id": 13,
+   "nama": "Dokumentasi"
+  },
+  {
+   "id": 14,
+   "nama": "Surat Perintah/Tugas"
+  },
+  {
+   "id": 15,
+   "nama": "SPD"
+  },
+  {
+   "id": 16,
+   "nama": "Rampung Tiba"
+  },
+  {
+   "id": 17,
+   "nama": "Rincian Biaya Perjalanan Dinas"
+  },
+  {
+   "id": 18,
+   "nama": "Tiket dan Boarding Pass"
+  },
+  {
+   "id": 19,
+   "nama": "Bill Hotel/Surat Pernyataan Tidak Menginap di Hotel"
+  },
+  {
+   "id": 20,
+   "nama": "Laporan Perjalanan Dinas"
+  },
+  {
+   "id": 21,
+   "nama": "Bukti Transport Lokal"
+  },
+  {
+   "id": 22,
+   "nama": "Bukti Kehadiran Pelaksanaan Perjalanan Dinas"
+  },
+  {
+   "id": 23,
+   "nama": "Ringkasan Kontrak"
+  },
+  {
+   "id": 24,
+   "nama": "Surat Perjanjian/Kontrak"
+  },
+  {
+   "id": 25,
+   "nama": "Kartu Pengawasan Kontrak"
+  },
+  {
+   "id": 26,
+   "nama": "Surat Perintah Mulai Kerja (SPMK)"
+  },
+  {
+   "id": 27,
+   "nama": "Resume Kontrak"
+  },
+  {
+   "id": 28,
+   "nama": "Berita Acara Serah Terima (BAST)/Berita Acara Penyelesaian Pekerjaan (BAPP)"
+  },
+  {
+   "id": 29,
+   "nama": "Berita Acara Pembayaran (BAP)"
+  },
+  {
+   "id": 30,
+   "nama": "Surat Perjanjian/Kontrak Asli"
+  },
+  {
+   "id": 31,
+   "nama": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "id": 32,
+   "nama": "Berita Acara Serah Terima Barang/Pekerjaan"
+  },
+  {
+   "id": 33,
+   "nama": "Faktur Pajak"
+  },
+  {
+   "id": 34,
+   "nama": "Berita Acara Pembayaran"
+  },
+  {
+   "id": 35,
+   "nama": "Faktur Penjualan"
+  },
+  {
+   "id": 36,
+   "nama": "SSP PPN dan PPh"
+  },
+  {
+   "id": 37,
+   "nama": "Jaminan yang Dikeluarkan oleh Bank"
+  },
+  {
+   "id": 38,
+   "nama": "Bukti Pertanggungjawaban Paket Kegiatan Penyidikan/Operasi"
+  },
+  {
+   "id": 39,
+   "nama": "Fotokopi Rekening Koran"
+  },
+  {
+   "id": 40,
+   "nama": "Fotokopi NPWP Penyedia"
+  },
+  {
+   "id": 41,
+   "nama": "Fotokopi NPWP"
+  },
+  {
+   "id": 42,
+   "nama": "Berita Acara Serah Terima"
+  },
+  {
+   "id": 43,
+   "nama": "Fotokopi Rekening Koran Penyedia"
+  },
+  {
+   "id": 44,
+   "nama": "Lampiran Deskripsi Pekerjaan (Pemeliharaan)"
+  },
+  {
+   "id": 45,
+   "nama": "Bukti Penyelesaian Pekerjaan"
+  },
+  {
+   "id": 46,
+   "nama": "SPP UP"
+  },
+  {
+   "id": 47,
+   "nama": "Surat Persetujuan UP dari KPPN"
+  },
+  {
+   "id": 48,
+   "nama": "Surat Pernyataan UP"
+  },
+  {
+   "id": 49,
+   "nama": "Surat Permohonan UP ke KPPN"
+  },
+  {
+   "id": 50,
+   "nama": "RAB UP"
+  },
+  {
+   "id": 51,
+   "nama": "SPP TUP"
+  },
+  {
+   "id": 52,
+   "nama": "Surat Persetujuan TUP dari KPPN"
+  },
+  {
+   "id": 53,
+   "nama": "Surat Pernyataan TUP"
+  },
+  {
+   "id": 54,
+   "nama": "Surat Permohonan TUP ke KPPN"
+  },
+  {
+   "id": 55,
+   "nama": "RAB TUP"
+  },
+  {
+   "id": 56,
+   "nama": "Kuitansi/Bukti Pembelian"
+  },
+  {
+   "id": 57,
+   "nama": "Nota/Bukti Penerimaan Barang/Jasa"
+  },
+  {
+   "id": 58,
+   "nama": "Surat Perintah Bayar"
+  },
+  {
+   "id": 59,
+   "nama": "Faktur Pajak dan Billing Pajak"
+  },
+  {
+   "id": 60,
+   "nama": "Daftar Rincian Permintaan Pembayaran"
+  },
+  {
+   "id": 61,
+   "nama": "Kuitansi SAKTI"
+  },
+  {
+   "id": 62,
+   "nama": "Kuitansi Bukti Pembelian"
+  },
+  {
+   "id": 63,
+   "nama": "Billing Pajak"
+  }
+ ],
+ "template": [
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 3,
+   "asli": "SK Honor"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 4,
+   "asli": "Surat Undangan"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 5,
+   "asli": "SK Tim/ Narasumber/Pokja"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 6,
+   "asli": "Daftar Hadir Narasumber/ Moderator"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 7,
+   "asli": "SSP PPh Pasal 21"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 8,
+   "asli": "Materi Narasumber"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 6,
+   "dokumen_id": 10,
+   "asli": "Susunan Acara Kegiatan"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 7,
+   "dokumen_id": 12,
+   "asli": "Notula Rapat (untuk giat dalam bentuk rapat)"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 8,
+   "dokumen_id": 13,
+   "asli": "Dokumentasi"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 9,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 1,
+   "set": "ppk",
+   "urutan": 10,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 14,
+   "asli": "Surat Perintah/Tugas"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 15,
+   "asli": "SPD"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 14,
+   "asli": "Surat Perintah/Tugas"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 16,
+   "asli": "Rampung Tiba"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 15,
+   "asli": "SPD"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 17,
+   "asli": "Rincian Biaya Perjalanan Dinas"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 16,
+   "asli": "Rampung Tiba"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 6,
+   "dokumen_id": 18,
+   "asli": "Tiket & Boarding Pass"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 17,
+   "asli": "Rincian Biaya Perjalan Dinas"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 7,
+   "dokumen_id": 19,
+   "asli": "Bill Hotel/ Surat Pernyataan Tidak Menginap di Hotel"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 7,
+   "dokumen_id": 18,
+   "asli": "Tiket dan Boarding Pass"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 8,
+   "dokumen_id": 20,
+   "asli": "Laporan Perjalanan Dinas"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 8,
+   "dokumen_id": 19,
+   "asli": "Bill Hotel/ Surat Pernyataan Tidak Menginap di Hotel"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 9,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 9,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppk",
+   "urutan": 10,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 2,
+   "set": "ppspm",
+   "urutan": 10,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 14,
+   "asli": "Surat Perintah/Tugas"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 14,
+   "asli": "Surat Perintah/Tugas"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 3,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 14,
+   "asli": "Surat Perintah/Tugas"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 1,
+   "asli": "Daftar Nominatif"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 21,
+   "asli": "Bukti Transport Lokal"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 14,
+   "asli": "Surat Perintah/Tugas"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 22,
+   "asli": "Bukti Kehadiran Pelaksanaan Perjalanan Dinas"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 4,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 23,
+   "asli": "Ringkasan Kontrak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 24,
+   "asli": "Surat Perjanjian/Kontrak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 25,
+   "asli": "Kartu Pengawasan Kontrak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 26,
+   "asli": "Surat Perintah Mulai Kerja (SPMK)"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 27,
+   "asli": "Resume Kontrak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 28,
+   "asli": "Berita Acara Serah Terima (BAST)/ Berita Acara Penyelesaian Pekerjaan (BAPP)"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 23,
+   "asli": "Ringkasan Kontrak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 29,
+   "asli": "Berita Acara Pembayaran (BAP)"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 30,
+   "asli": "Surat Perjanjian/Kontrak Asli"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 6,
+   "dokumen_id": 31,
+   "asli": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 32,
+   "asli": "Berita Acara Serah Terima Barang/Pekerjaan"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 7,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 7,
+   "dokumen_id": 34,
+   "asli": "Berita Acara Pembayaran"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 8,
+   "dokumen_id": 35,
+   "asli": "Faktur Penjualan"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 8,
+   "dokumen_id": 31,
+   "asli": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 9,
+   "dokumen_id": 36,
+   "asli": "SSP PPN dan PPh"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 9,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 10,
+   "dokumen_id": 37,
+   "asli": "Jaminan yang Dikeluarkan oleh Bank"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 10,
+   "dokumen_id": 35,
+   "asli": "Faktur Penjualan"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 11,
+   "dokumen_id": 38,
+   "asli": "Bukti Pertanggungjawaban Paket Kegiatan Penyidikan/Operasi"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 11,
+   "dokumen_id": 39,
+   "asli": "Fotokopi Rekening Koran"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 12,
+   "dokumen_id": 39,
+   "asli": "Fotokopi rekening Koran"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 12,
+   "dokumen_id": 40,
+   "asli": "Fotokopi NPWP Penyedia"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 13,
+   "dokumen_id": 41,
+   "asli": "Fotokopi NPWP"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 13,
+   "dokumen_id": 37,
+   "asli": "Jaminan yang dikeluarkan oleh Bank"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 14,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 14,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Sakter"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppk",
+   "urutan": 15,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 5,
+   "set": "ppspm",
+   "urutan": 15,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 31,
+   "asli": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 35,
+   "asli": "Faktur Penjualan"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 31,
+   "asli": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 42,
+   "asli": "Berita Acara Serah Terima"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 36,
+   "asli": "SSP PPN dan PPh"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 39,
+   "asli": "Fotokopi rekening Koran"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 36,
+   "asli": "SSP PPh dan PPN"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 6,
+   "dokumen_id": 41,
+   "asli": "Fotokopi NPWP"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 43,
+   "asli": "Fotokopi Rekening Koran Penyedia"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 7,
+   "dokumen_id": 44,
+   "asli": "Lampiran Deskripsi Pekerjaan (Pemeliharaan)"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 7,
+   "dokumen_id": 40,
+   "asli": "Fotokopi NPWP Penyedia"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 8,
+   "dokumen_id": 45,
+   "asli": "Bukti Penyelesaian Pekerjaan"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 8,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Sakter"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 9,
+   "dokumen_id": 38,
+   "asli": "Bukti Pertanggungjawaban Paket Kegiatan Penyidikan/Operasi"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppspm",
+   "urutan": 9,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 10,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 6,
+   "set": "ppk",
+   "urutan": 11,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 31,
+   "asli": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 35,
+   "asli": "Faktur Penjualan"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 31,
+   "asli": "Kuitansi Asli Bermaterai"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 35,
+   "asli": "Faktur Penjualan"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 36,
+   "asli": "SSP PPN dan PPh"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 39,
+   "asli": "Fotokopi rekening Koran"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 36,
+   "asli": "SSP PPN dan PPh"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 6,
+   "dokumen_id": 41,
+   "asli": "Fotokopi NPWP"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 39,
+   "asli": "Fotokopi rekening Koran"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 7,
+   "dokumen_id": 44,
+   "asli": "Lampiran Deskripsi Pekerjaan (Pemeliharaan)"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 7,
+   "dokumen_id": 41,
+   "asli": "Fotokopi NPWP"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 8,
+   "dokumen_id": 45,
+   "asli": "Bukti Penyelesaian Pekerjaan"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 8,
+   "dokumen_id": 44,
+   "asli": "Lampiran Deskripsi Pekerjaan (Pemeliharaan)"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 9,
+   "dokumen_id": 38,
+   "asli": "Bukti Pertanggungjawaban Paket Kegiatan Penyidikan/Operasi"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 9,
+   "dokumen_id": 45,
+   "asli": "Bukti Penyelesaian Pekerjaan"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 10,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 10,
+   "dokumen_id": 38,
+   "asli": "Bukti Pertanggungjawaban Paket Kegiatan Penyidikan/Operasi"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppk",
+   "urutan": 11,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 11,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Satker"
+  },
+  {
+   "jenis_id": 7,
+   "set": "ppspm",
+   "urutan": 12,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 46,
+   "asli": "SPP UP"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 47,
+   "asli": "Surat Persetujuan UP dari KPPN"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 47,
+   "asli": "Surat Persetujuan UP dari KPPN"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 48,
+   "asli": "Surat Pernyataan UP"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 48,
+   "asli": "Surat Pernyataan UP"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 49,
+   "asli": "Surat Permohonan UP ke KPPN"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 49,
+   "asli": "Surat Permohonan UP ke KPPN"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 50,
+   "asli": "RAB UP"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 50,
+   "asli": "RAB UP"
+  },
+  {
+   "jenis_id": 8,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 51,
+   "asli": "SPP TUP"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 52,
+   "asli": "Surat Persetujuan TUP dari KPPN"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 52,
+   "asli": "Surat Persetujuan TUP dari KPPN"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 53,
+   "asli": "Surat Pernyataan TUP"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 53,
+   "asli": "Surat Pernyataan TUP"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 54,
+   "asli": "Surat Permohonan TUP ke KPPN"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 54,
+   "asli": "Surat Permohonan TUP ke KPPN"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppk",
+   "urutan": 5,
+   "dokumen_id": 55,
+   "asli": "RAB TUP"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 55,
+   "asli": "RAB TUP"
+  },
+  {
+   "jenis_id": 9,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 56,
+   "asli": "Kuitansi/Bukti Pembelian"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 57,
+   "asli": "Nota/Bukti Penerimaan Barang/Jasa"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 58,
+   "asli": "Surat Perintah Bayar"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 59,
+   "asli": "Faktur Pajak dan Billing Pajak"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 60,
+   "asli": "Daftar Rincian Permintaan Pembayaran"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 41,
+   "asli": "Fotocopy NPWP"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 61,
+   "asli": "Kuitansi SAKTI"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 62,
+   "asli": "Kuitansi Bukti Pembelian"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 7,
+   "dokumen_id": 63,
+   "asli": "Billing Pajak"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 8,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Sakter"
+  },
+  {
+   "jenis_id": 10,
+   "set": "ppspm",
+   "urutan": 9,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppk",
+   "urutan": 1,
+   "dokumen_id": 56,
+   "asli": "Kuitansi/Bukti Pembelian"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 1,
+   "dokumen_id": 2,
+   "asli": "SPP"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppk",
+   "urutan": 2,
+   "dokumen_id": 57,
+   "asli": "Nota/Bukti Penerimaan Barang/Jasa"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 2,
+   "dokumen_id": 58,
+   "asli": "Surat Perintah Bayar"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppk",
+   "urutan": 3,
+   "dokumen_id": 59,
+   "asli": "Faktur Pajak dan Billing Pajak"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 3,
+   "dokumen_id": 60,
+   "asli": "Daftar Rincian Permintaan Pembayaran"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppk",
+   "urutan": 4,
+   "dokumen_id": 41,
+   "asli": "Fotocopy NPWP"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 4,
+   "dokumen_id": 61,
+   "asli": "Kuitansi SAKTI"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 5,
+   "dokumen_id": 62,
+   "asli": "Kuitansi Bukti Pembelian"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 6,
+   "dokumen_id": 33,
+   "asli": "Faktur Pajak"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 7,
+   "dokumen_id": 63,
+   "asli": "Billing Pajak"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 8,
+   "dokumen_id": 9,
+   "asli": "Rincian Kertas Kerja Sakter"
+  },
+  {
+   "jenis_id": 11,
+   "set": "ppspm",
+   "urutan": 9,
+   "dokumen_id": 11,
+   "asli": "SPM"
+  }
+ ]
+}

@@ -1,0 +1,3032 @@
+[
+    {
+        "kode": "135.BF",
+        "kode_lengkap": "135.BF",
+        "parent_kode": "",
+        "level": "program",
+        "uraian": "Program Penegakan dan Pelayanan Hukum",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110",
+        "kode_lengkap": "7110",
+        "parent_kode": "135.BF",
+        "level": "kegiatan",
+        "uraian": "Penyelenggaraan Administrasi Hukum Umum di Wilayah",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BAH",
+        "kode_lengkap": "7110.BAH",
+        "parent_kode": "7110",
+        "level": "kro",
+        "uraian": "Pelayanan Publik Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7110.BAH.002",
+        "kode_lengkap": "7110.BAH.002",
+        "parent_kode": "7110.BAH",
+        "level": "ro",
+        "uraian": "Layanan Balai Harta Peninggalan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7110.BAH.002.051",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Layanan Perwalian dan Pengampuan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.051.A",
+        "parent_kode": "7110.BAH.002.051",
+        "level": "subkomponen",
+        "uraian": "Pengurusan Perwalian",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.051.A.521211",
+        "parent_kode": "7110.BAH.002.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7110.BAH.002.051.A.521213",
+        "parent_kode": "7110.BAH.002.051.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522131",
+        "kode_lengkap": "7110.BAH.002.051.A.522131",
+        "parent_kode": "7110.BAH.002.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.051.A.522141",
+        "parent_kode": "7110.BAH.002.051.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.051.A.524111",
+        "parent_kode": "7110.BAH.002.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.051.A.524113",
+        "parent_kode": "7110.BAH.002.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.051.B",
+        "parent_kode": "7110.BAH.002.051",
+        "level": "subkomponen",
+        "uraian": "Pengurusan Pengampuan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.051.B.521211",
+        "parent_kode": "7110.BAH.002.051.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7110.BAH.002.051.B.521219",
+        "parent_kode": "7110.BAH.002.051.B",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.051.B.522141",
+        "parent_kode": "7110.BAH.002.051.B",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.051.B.524111",
+        "parent_kode": "7110.BAH.002.051.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.051.B.524113",
+        "parent_kode": "7110.BAH.002.051.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "052",
+        "kode_lengkap": "7110.BAH.002.052",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Layanan Pengurusan Ketidakhadiran dan Harta yang Tidak Ada Kuasanya/Harta Tak Terurus",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.052.A",
+        "parent_kode": "7110.BAH.002.052",
+        "level": "subkomponen",
+        "uraian": "Pengurusan Harta Kekayaan yang dinyatakan Tidak Hadir",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.052.A.521211",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7110.BAH.002.052.A.521213",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7110.BAH.002.052.A.521219",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522131",
+        "kode_lengkap": "7110.BAH.002.052.A.522131",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.052.A.522141",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7110.BAH.002.052.A.522191",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.052.A.524111",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.052.A.524113",
+        "parent_kode": "7110.BAH.002.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.052.B",
+        "parent_kode": "7110.BAH.002.052",
+        "level": "subkomponen",
+        "uraian": "Pengurusan Harta Peninggalan yang Tidak Terurus",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.052.B.521211",
+        "parent_kode": "7110.BAH.002.052.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7110.BAH.002.052.B.521219",
+        "parent_kode": "7110.BAH.002.052.B",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.052.B.522141",
+        "parent_kode": "7110.BAH.002.052.B",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.052.B.524111",
+        "parent_kode": "7110.BAH.002.052.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.052.B.524113",
+        "parent_kode": "7110.BAH.002.052.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "053",
+        "kode_lengkap": "7110.BAH.002.053",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Layanan Pendaftaran Surat Keterangan Wasiat (SKW) dan Surat Keterangan Hak Mewaris (SKHM)",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.053.A",
+        "parent_kode": "7110.BAH.002.053",
+        "level": "subkomponen",
+        "uraian": "Pembuatan Surat Keterangan Hak Waris (SKHW)",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.053.A.521211",
+        "parent_kode": "7110.BAH.002.053.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7110.BAH.002.053.A.521213",
+        "parent_kode": "7110.BAH.002.053.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522131",
+        "kode_lengkap": "7110.BAH.002.053.A.522131",
+        "parent_kode": "7110.BAH.002.053.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.053.A.522141",
+        "parent_kode": "7110.BAH.002.053.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.053.A.524111",
+        "parent_kode": "7110.BAH.002.053.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.053.A.524113",
+        "parent_kode": "7110.BAH.002.053.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.053.B",
+        "parent_kode": "7110.BAH.002.053",
+        "level": "subkomponen",
+        "uraian": "Pendaftaran dan Pembukaan Surat Wasiat",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.053.B.521211",
+        "parent_kode": "7110.BAH.002.053.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.053.B.522141",
+        "parent_kode": "7110.BAH.002.053.B",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.053.B.524111",
+        "parent_kode": "7110.BAH.002.053.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.053.B.524113",
+        "parent_kode": "7110.BAH.002.053.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "054",
+        "kode_lengkap": "7110.BAH.002.054",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Layanan Kepailitan dan PKPU Tak Terurus",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.054.A",
+        "parent_kode": "7110.BAH.002.054",
+        "level": "subkomponen",
+        "uraian": "Kurator dalam Kepailitan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.054.A.521211",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7110.BAH.002.054.A.521213",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7110.BAH.002.054.A.521219",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522131",
+        "kode_lengkap": "7110.BAH.002.054.A.522131",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.054.A.522141",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7110.BAH.002.054.A.522191",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.054.A.524111",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.054.A.524113",
+        "parent_kode": "7110.BAH.002.054.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.054.B",
+        "parent_kode": "7110.BAH.002.054",
+        "level": "subkomponen",
+        "uraian": "Penundaan Kewajiban Pembayaran Utang (PKPU)",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.054.B.521211",
+        "parent_kode": "7110.BAH.002.054.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.054.B.524113",
+        "parent_kode": "7110.BAH.002.054.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "055",
+        "kode_lengkap": "7110.BAH.002.055",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Layanan Pengelolaan Uang Pihak Ketiga",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.055.A",
+        "parent_kode": "7110.BAH.002.055",
+        "level": "subkomponen",
+        "uraian": "Penampung Dana Jaminan Kematian dan Jaminan Hari Tua",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.055.A.521211",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7110.BAH.002.055.A.521213",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7110.BAH.002.055.A.521219",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522131",
+        "kode_lengkap": "7110.BAH.002.055.A.522131",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.055.A.522141",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.055.A.524111",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.055.A.524113",
+        "parent_kode": "7110.BAH.002.055.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.055.B",
+        "parent_kode": "7110.BAH.002.055",
+        "level": "subkomponen",
+        "uraian": "Penampung Dana dalam hal Pengirim Asal maupun Penerima Tidak Diketahui",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.055.B.521211",
+        "parent_kode": "7110.BAH.002.055.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.055.B.522141",
+        "parent_kode": "7110.BAH.002.055.B",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.055.B.524111",
+        "parent_kode": "7110.BAH.002.055.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.055.B.524113",
+        "parent_kode": "7110.BAH.002.055.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "056",
+        "kode_lengkap": "7110.BAH.002.056",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Sosialisasi/Diseminasi/FGD/Rakor/Seminar/Webinar/Workshop/Pendalaman Materi Layanan Administrasi Hukum Umum di Wilayah",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.056.A",
+        "parent_kode": "7110.BAH.002.056",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.056.A.521211",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.056.A.522141",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7110.BAH.002.056.A.522151",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.056.A.524111",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.056.A.524113",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524114",
+        "kode_lengkap": "7110.BAH.002.056.A.524114",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Paket Meeting Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524119",
+        "kode_lengkap": "7110.BAH.002.056.A.524119",
+        "parent_kode": "7110.BAH.002.056.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Paket Meeting Luar Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "057",
+        "kode_lengkap": "7110.BAH.002.057",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Publikasi, Pameran dan Helpdesk",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.057.A",
+        "parent_kode": "7110.BAH.002.057",
+        "level": "subkomponen",
+        "uraian": "Publikasi dan Pameran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.057.A.521211",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7110.BAH.002.057.A.521213",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7110.BAH.002.057.A.521219",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.057.A.522141",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7110.BAH.002.057.A.522151",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7110.BAH.002.057.A.522191",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.057.A.524111",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.057.A.524113",
+        "parent_kode": "7110.BAH.002.057.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.057.B",
+        "parent_kode": "7110.BAH.002.057",
+        "level": "subkomponen",
+        "uraian": "Helpdesk Layanan AHU",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.057.B.521211",
+        "parent_kode": "7110.BAH.002.057.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7110.BAH.002.057.B.522191",
+        "parent_kode": "7110.BAH.002.057.B",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.057.B.524113",
+        "parent_kode": "7110.BAH.002.057.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "058",
+        "kode_lengkap": "7110.BAH.002.058",
+        "parent_kode": "7110.BAH.002",
+        "level": "komponen",
+        "uraian": "Koordinasi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7110.BAH.002.058.A",
+        "parent_kode": "7110.BAH.002.058",
+        "level": "subkomponen",
+        "uraian": "Koordinasi dengan Instansi Terkait",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7110.BAH.002.058.A.521211",
+        "parent_kode": "7110.BAH.002.058.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7110.BAH.002.058.A.522191",
+        "parent_kode": "7110.BAH.002.058.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7110.BAH.002.058.A.522141",
+        "parent_kode": "7110.BAH.002.058.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.058.A.524111",
+        "parent_kode": "7110.BAH.002.058.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.058.A.524113",
+        "parent_kode": "7110.BAH.002.058.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7110.BAH.002.058.B",
+        "parent_kode": "7110.BAH.002.058",
+        "level": "subkomponen",
+        "uraian": "Koordinasi dengan Unit Pusat",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7110.BAH.002.058.B.524111",
+        "parent_kode": "7110.BAH.002.058.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7110.BAH.002.058.B.524113",
+        "parent_kode": "7110.BAH.002.058.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "135.WA",
+        "kode_lengkap": "135.WA",
+        "parent_kode": "",
+        "level": "program",
+        "uraian": "Program Dukungan Manajemen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113",
+        "kode_lengkap": "7113",
+        "parent_kode": "135.WA",
+        "level": "kegiatan",
+        "uraian": "Dukungan Manajemen dan Teknis Lainnya BHP",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA",
+        "kode_lengkap": "7113.EBA",
+        "parent_kode": "7113",
+        "level": "kro",
+        "uraian": "Layanan Dukungan Manajemen Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.962",
+        "kode_lengkap": "7113.EBA.962",
+        "parent_kode": "7113.EBA",
+        "level": "ro",
+        "uraian": "Layanan Umum",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBA.962.051",
+        "parent_kode": "7113.EBA.962",
+        "level": "komponen",
+        "uraian": "Layanan Urusan Kerumahtanggaan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.962.051.A",
+        "parent_kode": "7113.EBA.962.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521115",
+        "kode_lengkap": "7113.EBA.962.051.A.521115",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Honor Operasional Satuan Kerja",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBA.962.051.A.521211",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7113.EBA.962.051.A.521219",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521252",
+        "kode_lengkap": "7113.EBA.962.051.A.521252",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Peralatan dan Mesin - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521253",
+        "kode_lengkap": "7113.EBA.962.051.A.521253",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Gedung dan Bangunan - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521254",
+        "kode_lengkap": "7113.EBA.962.051.A.521254",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Aset Tetap Lainnya - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521811",
+        "kode_lengkap": "7113.EBA.962.051.A.521811",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Persediaan Barang Konsumsi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522131",
+        "kode_lengkap": "7113.EBA.962.051.A.522131",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Konsultan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7113.EBA.962.051.A.522141",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBA.962.051.A.522151",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7113.EBA.962.051.A.522191",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBA.962.051.A.524111",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBA.962.051.A.524113",
+        "parent_kode": "7113.EBA.962.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.994",
+        "kode_lengkap": "7113.EBA.994",
+        "parent_kode": "7113.EBA",
+        "level": "ro",
+        "uraian": "Layanan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "001",
+        "kode_lengkap": "7113.EBA.994.001",
+        "parent_kode": "7113.EBA.994",
+        "level": "komponen",
+        "uraian": "Gaji dan Tunjangan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.994.001.A",
+        "parent_kode": "7113.EBA.994.001",
+        "level": "subkomponen",
+        "uraian": "Pembayaran Gaji dan Tunjangan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511111",
+        "kode_lengkap": "7113.EBA.994.001.A.511111",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Gaji Pokok PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511119",
+        "kode_lengkap": "7113.EBA.994.001.A.511119",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Pembulatan Gaji PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511121",
+        "kode_lengkap": "7113.EBA.994.001.A.511121",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. Suami/Istri PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511122",
+        "kode_lengkap": "7113.EBA.994.001.A.511122",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. Anak PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511123",
+        "kode_lengkap": "7113.EBA.994.001.A.511123",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. Struktural PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511124",
+        "kode_lengkap": "7113.EBA.994.001.A.511124",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. Fungsional PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511125",
+        "kode_lengkap": "7113.EBA.994.001.A.511125",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. PPh PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511126",
+        "kode_lengkap": "7113.EBA.994.001.A.511126",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. Beras PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511129",
+        "kode_lengkap": "7113.EBA.994.001.A.511129",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Uang Makan PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511151",
+        "kode_lengkap": "7113.EBA.994.001.A.511151",
+        "parent_kode": "7113.EBA.994.001.A",
+        "level": "akun",
+        "uraian": "Belanja Tunj. Umum PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7113.EBA.994.001.B",
+        "parent_kode": "7113.EBA.994.001",
+        "level": "subkomponen",
+        "uraian": "Gaji dan Tunjangan PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511611",
+        "kode_lengkap": "7113.EBA.994.001.B.511611",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Gaji Pokok PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511619",
+        "kode_lengkap": "7113.EBA.994.001.B.511619",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Pembulatan Gaji PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511621",
+        "kode_lengkap": "7113.EBA.994.001.B.511621",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Tunjangan Suami/Istri PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511622",
+        "kode_lengkap": "7113.EBA.994.001.B.511622",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Tunjangan Anak PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511623",
+        "kode_lengkap": "7113.EBA.994.001.B.511623",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Tunjangan Struktural PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511624",
+        "kode_lengkap": "7113.EBA.994.001.B.511624",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Tunjangan Fungsional PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511625",
+        "kode_lengkap": "7113.EBA.994.001.B.511625",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Tunjangan Beras PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511628",
+        "kode_lengkap": "7113.EBA.994.001.B.511628",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Uang Makan PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "511633",
+        "kode_lengkap": "7113.EBA.994.001.B.511633",
+        "parent_kode": "7113.EBA.994.001.B",
+        "level": "akun",
+        "uraian": "Belanja Tunjangan Umum PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "C",
+        "kode_lengkap": "7113.EBA.994.001.C",
+        "parent_kode": "7113.EBA.994.001",
+        "level": "subkomponen",
+        "uraian": "Uang Lembur PNS",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "512211",
+        "kode_lengkap": "7113.EBA.994.001.C.512211",
+        "parent_kode": "7113.EBA.994.001.C",
+        "level": "akun",
+        "uraian": "Belanja Uang Lembur",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "D",
+        "kode_lengkap": "7113.EBA.994.001.D",
+        "parent_kode": "7113.EBA.994.001",
+        "level": "subkomponen",
+        "uraian": "Uang Lembur PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "512212",
+        "kode_lengkap": "7113.EBA.994.001.D.512212",
+        "parent_kode": "7113.EBA.994.001.D",
+        "level": "akun",
+        "uraian": "Belanja Uang Lembur PPPK",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "002",
+        "kode_lengkap": "7113.EBA.994.002",
+        "parent_kode": "7113.EBA.994",
+        "level": "komponen",
+        "uraian": "Operasional dan Pemeliharaan Kantor",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.994.002.A",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Kesehatan Pegawai",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521113",
+        "kode_lengkap": "7113.EBA.994.002.A.521113",
+        "parent_kode": "7113.EBA.994.002.A",
+        "level": "akun",
+        "uraian": "Belanja Penambahan Daya Tahan Tubuh",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7113.EBA.994.002.B",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Pakaian Dinas Pegawai",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521111",
+        "kode_lengkap": "7113.EBA.994.002.B.521111",
+        "parent_kode": "7113.EBA.994.002.B",
+        "level": "akun",
+        "uraian": "Belanja Keperluan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "C",
+        "kode_lengkap": "7113.EBA.994.002.C",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Pemeliharaan Gedung",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523111",
+        "kode_lengkap": "7113.EBA.994.002.C.523111",
+        "parent_kode": "7113.EBA.994.002.C",
+        "level": "akun",
+        "uraian": "Belanja Pemeliharaan Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523119",
+        "kode_lengkap": "7113.EBA.994.002.C.523119",
+        "parent_kode": "7113.EBA.994.002.C",
+        "level": "akun",
+        "uraian": "Belanja Pemeliharaan Gedung dan Bangunan Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523112",
+        "kode_lengkap": "7113.EBA.994.002.C.523112",
+        "parent_kode": "7113.EBA.994.002.C",
+        "level": "akun",
+        "uraian": "Belanja Barang Persediaan Pemeliharaan Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "D",
+        "kode_lengkap": "7113.EBA.994.002.D",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Pemeliharaan Peralatan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523121",
+        "kode_lengkap": "7113.EBA.994.002.D.523121",
+        "parent_kode": "7113.EBA.994.002.D",
+        "level": "akun",
+        "uraian": "Belanja Pemeliharaan Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523123",
+        "kode_lengkap": "7113.EBA.994.002.D.523123",
+        "parent_kode": "7113.EBA.994.002.D",
+        "level": "akun",
+        "uraian": "Belanja Barang Persediaan Pemeliharaan Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "E",
+        "kode_lengkap": "7113.EBA.994.002.E",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Pemeliharaan Kendaraan Dinas",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521111",
+        "kode_lengkap": "7113.EBA.994.002.E.521111",
+        "parent_kode": "7113.EBA.994.002.E",
+        "level": "akun",
+        "uraian": "Belanja Keperluan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "523121",
+        "kode_lengkap": "7113.EBA.994.002.E.523121",
+        "parent_kode": "7113.EBA.994.002.E",
+        "level": "akun",
+        "uraian": "Belanja Pemeliharaan Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "F",
+        "kode_lengkap": "7113.EBA.994.002.F",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Langganan Daya dan Jasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522111",
+        "kode_lengkap": "7113.EBA.994.002.F.522111",
+        "parent_kode": "7113.EBA.994.002.F",
+        "level": "akun",
+        "uraian": "Belanja Langganan Listrik",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522112",
+        "kode_lengkap": "7113.EBA.994.002.F.522112",
+        "parent_kode": "7113.EBA.994.002.F",
+        "level": "akun",
+        "uraian": "Belanja Langganan Telepon",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522113",
+        "kode_lengkap": "7113.EBA.994.002.F.522113",
+        "parent_kode": "7113.EBA.994.002.F",
+        "level": "akun",
+        "uraian": "Belanja Langganan Air",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522119",
+        "kode_lengkap": "7113.EBA.994.002.F.522119",
+        "parent_kode": "7113.EBA.994.002.F",
+        "level": "akun",
+        "uraian": "Belanja Langganan Daya dan Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "G",
+        "kode_lengkap": "7113.EBA.994.002.G",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Jasa Pos",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521114",
+        "kode_lengkap": "7113.EBA.994.002.G.521114",
+        "parent_kode": "7113.EBA.994.002.G",
+        "level": "akun",
+        "uraian": "Belanja Pengiriman Surat Dinas Pos Pusat",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "H",
+        "kode_lengkap": "7113.EBA.994.002.H",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Keperluan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521111",
+        "kode_lengkap": "7113.EBA.994.002.H.521111",
+        "parent_kode": "7113.EBA.994.002.H",
+        "level": "akun",
+        "uraian": "Belanja Keperluan Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521811",
+        "kode_lengkap": "7113.EBA.994.002.H.521811",
+        "parent_kode": "7113.EBA.994.002.H",
+        "level": "akun",
+        "uraian": "Belanja Barang Persediaan Barang Konsumsi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522141",
+        "kode_lengkap": "7113.EBA.994.002.H.522141",
+        "parent_kode": "7113.EBA.994.002.H",
+        "level": "akun",
+        "uraian": "Belanja Sewa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "I",
+        "kode_lengkap": "7113.EBA.994.002.I",
+        "parent_kode": "7113.EBA.994.002",
+        "level": "subkomponen",
+        "uraian": "Honor Operasional Satker",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521115",
+        "kode_lengkap": "7113.EBA.994.002.I.521115",
+        "parent_kode": "7113.EBA.994.002.I",
+        "level": "akun",
+        "uraian": "Belanja Honor Operasional Satuan Kerja",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.Z03",
+        "kode_lengkap": "7113.EBA.Z03",
+        "parent_kode": "7113.EBA",
+        "level": "ro",
+        "uraian": "Layanan Hubungan Masyarakat dan Informasi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBA.Z03.051",
+        "parent_kode": "7113.EBA.Z03",
+        "level": "komponen",
+        "uraian": "Pengelolaan Kehumasan dan TI",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.Z03.051.A",
+        "parent_kode": "7113.EBA.Z03.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBA.Z03.051.A.521211",
+        "parent_kode": "7113.EBA.Z03.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBA.Z03.051.A.522151",
+        "parent_kode": "7113.EBA.Z03.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7113.EBA.Z03.051.A.522191",
+        "parent_kode": "7113.EBA.Z03.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBA.Z03.051.A.524111",
+        "parent_kode": "7113.EBA.Z03.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBA.Z03.051.A.524113",
+        "parent_kode": "7113.EBA.Z03.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBA.Z07",
+        "kode_lengkap": "7113.EBA.Z07",
+        "parent_kode": "7113.EBA",
+        "level": "ro",
+        "uraian": "Layanan BMN",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBA.Z07.051",
+        "parent_kode": "7113.EBA.Z07",
+        "level": "komponen",
+        "uraian": "Penatausahaan BMN",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.Z07.051.A",
+        "parent_kode": "7113.EBA.Z07.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBA.Z07.051.A.521211",
+        "parent_kode": "7113.EBA.Z07.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBA.Z07.051.A.522151",
+        "parent_kode": "7113.EBA.Z07.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBA.Z07.051.A.524111",
+        "parent_kode": "7113.EBA.Z07.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBA.Z07.051.A.524113",
+        "parent_kode": "7113.EBA.Z07.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "052",
+        "kode_lengkap": "7113.EBA.Z07.052",
+        "parent_kode": "7113.EBA.Z07",
+        "level": "komponen",
+        "uraian": "Penilaian, Pengalihan dan Monitoring BMN",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.Z07.052.A",
+        "parent_kode": "7113.EBA.Z07.052",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBA.Z07.052.A.521211",
+        "parent_kode": "7113.EBA.Z07.052.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBA.Z07.052.A.524111",
+        "parent_kode": "7113.EBA.Z07.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBA.Z07.052.A.524113",
+        "parent_kode": "7113.EBA.Z07.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "053",
+        "kode_lengkap": "7113.EBA.Z07.053",
+        "parent_kode": "7113.EBA.Z07",
+        "level": "komponen",
+        "uraian": "Penyusunan Laporan BMN",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBA.Z07.053.A",
+        "parent_kode": "7113.EBA.Z07.053",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBA.Z07.053.A.521211",
+        "parent_kode": "7113.EBA.Z07.053.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBB",
+        "kode_lengkap": "7113.EBB",
+        "parent_kode": "7113",
+        "level": "kro",
+        "uraian": "Layanan Sarana dan Prasarana Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBB.951",
+        "kode_lengkap": "7113.EBB.951",
+        "parent_kode": "7113.EBB",
+        "level": "ro",
+        "uraian": "Layanan Sarana Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBB.951.051",
+        "parent_kode": "7113.EBB.951",
+        "level": "komponen",
+        "uraian": "Pengadaan Kendaraan Bermotor",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBB.951.051.A",
+        "parent_kode": "7113.EBB.951.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "532111",
+        "kode_lengkap": "7113.EBB.951.051.A.532111",
+        "parent_kode": "7113.EBB.951.051.A",
+        "level": "akun",
+        "uraian": "Belanja Modal Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "052",
+        "kode_lengkap": "7113.EBB.951.052",
+        "parent_kode": "7113.EBB.951",
+        "level": "komponen",
+        "uraian": "Peralatan Fasilitas Perkantoran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBB.951.052.A",
+        "parent_kode": "7113.EBB.951.052",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "532111",
+        "kode_lengkap": "7113.EBB.951.052.A.532111",
+        "parent_kode": "7113.EBB.951.052.A",
+        "level": "akun",
+        "uraian": "Belanja Modal Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "532121",
+        "kode_lengkap": "7113.EBB.951.052.A.532121",
+        "parent_kode": "7113.EBB.951.052.A",
+        "level": "akun",
+        "uraian": "Belanja Penambahan Nilai Peralatan dan Mesin",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "536111",
+        "kode_lengkap": "7113.EBB.951.052.A.536111",
+        "parent_kode": "7113.EBB.951.052.A",
+        "level": "akun",
+        "uraian": "Belanja Modal Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521252",
+        "kode_lengkap": "7113.EBB.951.052.A.521252",
+        "parent_kode": "7113.EBB.951.052.A",
+        "level": "akun",
+        "uraian": "Belanja Peralatan dan Mesin - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBB.971",
+        "kode_lengkap": "7113.EBB.971",
+        "parent_kode": "7113.EBB",
+        "level": "ro",
+        "uraian": "Layanan Prasarana Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBB.971.051",
+        "parent_kode": "7113.EBB.971",
+        "level": "komponen",
+        "uraian": "Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBB.971.051.A",
+        "parent_kode": "7113.EBB.971.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "533111",
+        "kode_lengkap": "7113.EBB.971.051.A.533111",
+        "parent_kode": "7113.EBB.971.051.A",
+        "level": "akun",
+        "uraian": "Belanja Modal Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "533121",
+        "kode_lengkap": "7113.EBB.971.051.A.533121",
+        "parent_kode": "7113.EBB.971.051.A",
+        "level": "akun",
+        "uraian": "Belanja Penambahan Nilai Gedung dan Bangunan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "536121",
+        "kode_lengkap": "7113.EBB.971.051.A.536121",
+        "parent_kode": "7113.EBB.971.051.A",
+        "level": "akun",
+        "uraian": "Belanja Penambahan Nilai Fisik Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521253",
+        "kode_lengkap": "7113.EBB.971.051.A.521253",
+        "parent_kode": "7113.EBB.971.051.A",
+        "level": "akun",
+        "uraian": "Belanja Gedung dan Bangunan - Ekstrakomptabel",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBC",
+        "kode_lengkap": "7113.EBC",
+        "parent_kode": "7113",
+        "level": "kro",
+        "uraian": "Layanan Manajemen SDM Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBC.Z10",
+        "kode_lengkap": "7113.EBC.Z10",
+        "parent_kode": "7113.EBC",
+        "level": "ro",
+        "uraian": "Layanan Manajemen SDM",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBC.Z10.051",
+        "parent_kode": "7113.EBC.Z10",
+        "level": "komponen",
+        "uraian": "Layanan Administrasi SDM",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBC.Z10.051.A",
+        "parent_kode": "7113.EBC.Z10.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBC.Z10.051.A.521211",
+        "parent_kode": "7113.EBC.Z10.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBC.Z10.051.A.524111",
+        "parent_kode": "7113.EBC.Z10.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBC.Z10.051.A.524113",
+        "parent_kode": "7113.EBC.Z10.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "052",
+        "kode_lengkap": "7113.EBC.Z10.052",
+        "parent_kode": "7113.EBC.Z10",
+        "level": "komponen",
+        "uraian": "Layanan Pengelolaan SDM",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBC.Z10.052.A",
+        "parent_kode": "7113.EBC.Z10.052",
+        "level": "subkomponen",
+        "uraian": "Pengelolaan Kepegawaian",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBC.Z10.052.A.521211",
+        "parent_kode": "7113.EBC.Z10.052.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521219",
+        "kode_lengkap": "7113.EBC.Z10.052.A.521219",
+        "parent_kode": "7113.EBC.Z10.052.A",
+        "level": "akun",
+        "uraian": "Belanja Barang Non Operasional Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBC.Z10.052.A.522151",
+        "parent_kode": "7113.EBC.Z10.052.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBC.Z10.052.A.524111",
+        "parent_kode": "7113.EBC.Z10.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBC.Z10.052.A.524113",
+        "parent_kode": "7113.EBC.Z10.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "B",
+        "kode_lengkap": "7113.EBC.Z10.052.B",
+        "parent_kode": "7113.EBC.Z10.052",
+        "level": "subkomponen",
+        "uraian": "Pelantikan/Pengambilan Sumpah Jabatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBC.Z10.052.B.521211",
+        "parent_kode": "7113.EBC.Z10.052.B",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521213",
+        "kode_lengkap": "7113.EBC.Z10.052.B.521213",
+        "parent_kode": "7113.EBC.Z10.052.B",
+        "level": "akun",
+        "uraian": "Belanja Honor Output Kegiatan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBC.Z10.052.B.524113",
+        "parent_kode": "7113.EBC.Z10.052.B",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD",
+        "kode_lengkap": "7113.EBD",
+        "parent_kode": "7113",
+        "level": "kro",
+        "uraian": "Layanan Manajemen Kinerja Internal",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z25",
+        "kode_lengkap": "7113.EBD.Z25",
+        "parent_kode": "7113.EBD",
+        "level": "ro",
+        "uraian": "Layanan Pemantauan dan Evaluasi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBD.Z25.051",
+        "parent_kode": "7113.EBD.Z25",
+        "level": "komponen",
+        "uraian": "Evaluasi dan Pelaporan BHP",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z25.051.A",
+        "parent_kode": "7113.EBD.Z25.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z25.051.A.521211",
+        "parent_kode": "7113.EBD.Z25.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z25.051.A.522151",
+        "parent_kode": "7113.EBD.Z25.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z25.051.A.524111",
+        "parent_kode": "7113.EBD.Z25.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z25.051.A.524113",
+        "parent_kode": "7113.EBD.Z25.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z27",
+        "kode_lengkap": "7113.EBD.Z27",
+        "parent_kode": "7113.EBD",
+        "level": "ro",
+        "uraian": "Layanan Manajemen Keuangan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBD.Z27.051",
+        "parent_kode": "7113.EBD.Z27",
+        "level": "komponen",
+        "uraian": "Penyusunan Rencana Program dan Anggaran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z27.051.A",
+        "parent_kode": "7113.EBD.Z27.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z27.051.A.521211",
+        "parent_kode": "7113.EBD.Z27.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z27.051.A.522151",
+        "parent_kode": "7113.EBD.Z27.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7113.EBD.Z27.051.A.522191",
+        "parent_kode": "7113.EBD.Z27.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z27.051.A.524111",
+        "parent_kode": "7113.EBD.Z27.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z27.051.A.524113",
+        "parent_kode": "7113.EBD.Z27.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "052",
+        "kode_lengkap": "7113.EBD.Z27.052",
+        "parent_kode": "7113.EBD.Z27",
+        "level": "komponen",
+        "uraian": "Pelaksanaan Anggaran",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z27.052.A",
+        "parent_kode": "7113.EBD.Z27.052",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z27.052.A.521211",
+        "parent_kode": "7113.EBD.Z27.052.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z27.052.A.522151",
+        "parent_kode": "7113.EBD.Z27.052.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7113.EBD.Z27.052.A.522191",
+        "parent_kode": "7113.EBD.Z27.052.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z27.052.A.524111",
+        "parent_kode": "7113.EBD.Z27.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z27.052.A.524113",
+        "parent_kode": "7113.EBD.Z27.052.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "053",
+        "kode_lengkap": "7113.EBD.Z27.053",
+        "parent_kode": "7113.EBD.Z27",
+        "level": "komponen",
+        "uraian": "Layanan Perbendaharaan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z27.053.A",
+        "parent_kode": "7113.EBD.Z27.053",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z27.053.A.521211",
+        "parent_kode": "7113.EBD.Z27.053.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z27.053.A.522151",
+        "parent_kode": "7113.EBD.Z27.053.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z27.053.A.524111",
+        "parent_kode": "7113.EBD.Z27.053.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z27.053.A.524113",
+        "parent_kode": "7113.EBD.Z27.053.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "054",
+        "kode_lengkap": "7113.EBD.Z27.054",
+        "parent_kode": "7113.EBD.Z27",
+        "level": "komponen",
+        "uraian": "Akuntansi dan Pelaporan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z27.054.A",
+        "parent_kode": "7113.EBD.Z27.054",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z27.054.A.521211",
+        "parent_kode": "7113.EBD.Z27.054.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z27.054.A.522151",
+        "parent_kode": "7113.EBD.Z27.054.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7113.EBD.Z27.054.A.522191",
+        "parent_kode": "7113.EBD.Z27.054.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z27.054.A.524111",
+        "parent_kode": "7113.EBD.Z27.054.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z27.054.A.524113",
+        "parent_kode": "7113.EBD.Z27.054.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "055",
+        "kode_lengkap": "7113.EBD.Z27.055",
+        "parent_kode": "7113.EBD.Z27",
+        "level": "komponen",
+        "uraian": "Penyusunan Laporan Keuangan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z27.055.A",
+        "parent_kode": "7113.EBD.Z27.055",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z27.055.A.521211",
+        "parent_kode": "7113.EBD.Z27.055.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z27.055.A.522151",
+        "parent_kode": "7113.EBD.Z27.055.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z27.055.A.524111",
+        "parent_kode": "7113.EBD.Z27.055.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z27.055.A.524113",
+        "parent_kode": "7113.EBD.Z27.055.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "056",
+        "kode_lengkap": "7113.EBD.Z27.056",
+        "parent_kode": "7113.EBD.Z27",
+        "level": "komponen",
+        "uraian": "Pengelolaan Perbendaharaan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z27.056.A",
+        "parent_kode": "7113.EBD.Z27.056",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z27.056.A.521211",
+        "parent_kode": "7113.EBD.Z27.056.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z27.056.A.522151",
+        "parent_kode": "7113.EBD.Z27.056.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z27.056.A.524111",
+        "parent_kode": "7113.EBD.Z27.056.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z27.056.A.524113",
+        "parent_kode": "7113.EBD.Z27.056.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z32",
+        "kode_lengkap": "7113.EBD.Z32",
+        "parent_kode": "7113.EBD",
+        "level": "ro",
+        "uraian": "Layanan Reformasi Kinerja",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBD.Z32.051",
+        "parent_kode": "7113.EBD.Z32",
+        "level": "komponen",
+        "uraian": "Fasilitasi Reformasi Birokrasi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z32.051.A",
+        "parent_kode": "7113.EBD.Z32.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z32.051.A.521211",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522151",
+        "kode_lengkap": "7113.EBD.Z32.051.A.522151",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Profesi",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "522191",
+        "kode_lengkap": "7113.EBD.Z32.051.A.522191",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Jasa Lainnya",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524111",
+        "kode_lengkap": "7113.EBD.Z32.051.A.524111",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Biasa",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z32.051.A.524113",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524114",
+        "kode_lengkap": "7113.EBD.Z32.051.A.524114",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Paket Meeting Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524119",
+        "kode_lengkap": "7113.EBD.Z32.051.A.524119",
+        "parent_kode": "7113.EBD.Z32.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Paket Meeting Luar Kota",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "7113.EBD.Z34",
+        "kode_lengkap": "7113.EBD.Z34",
+        "parent_kode": "7113.EBD",
+        "level": "ro",
+        "uraian": "Layanan Penyelenggaraan Kearsipan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "051",
+        "kode_lengkap": "7113.EBD.Z34.051",
+        "parent_kode": "7113.EBD.Z34",
+        "level": "komponen",
+        "uraian": "Pengelolaan Arsip Persuratan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "A",
+        "kode_lengkap": "7113.EBD.Z34.051.A",
+        "parent_kode": "7113.EBD.Z34.051",
+        "level": "subkomponen",
+        "uraian": "Tanpa Sub Komponen",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "521211",
+        "kode_lengkap": "7113.EBD.Z34.051.A.521211",
+        "parent_kode": "7113.EBD.Z34.051.A",
+        "level": "akun",
+        "uraian": "Belanja Bahan",
+        "sumber": [
+            "BHP"
+        ]
+    },
+    {
+        "kode": "524113",
+        "kode_lengkap": "7113.EBD.Z34.051.A.524113",
+        "parent_kode": "7113.EBD.Z34.051.A",
+        "level": "akun",
+        "uraian": "Belanja Perjalanan Dinas Dalam Kota",
+        "sumber": [
+            "BHP"
+        ]
+    }
+]
