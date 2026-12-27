@@ -206,7 +206,7 @@
     });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{ asset('js/apexcharts.min.js') }}"></script>
 <script>
 (function () {
     const bars = document.querySelectorAll('.prog-fill[data-width]');

@@ -122,7 +122,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="{{ asset('js/gsap.min.js') }}"></script>
     <script>
         (function () {
             var emailEl = document.getElementById('email');

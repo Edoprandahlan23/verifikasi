@@ -6,6 +6,7 @@ use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
 use App\Models\Penyedia;
 use App\Models\RoKro;
+use App\Services\AuditLogger;
 use App\Services\KelolaPaket;
 use DomainException;
 use Illuminate\Http\Request;
@@ -46,10 +47,15 @@ class PaketController extends Controller
         $this->khusus($request, 'staf_ppk');
 
         try {
-            $this->paket->simpan($request->user(), $this->validasi($request));
+            $dibuat = $this->paket->simpan($request->user(), $this->validasi($request));
         } catch (DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+
+        AuditLogger::catat('paket.buat', 'PaketPengadaan', $dibuat->id ?? null, null, [
+            'nama' => $dibuat->nama ?? $request->input('nama'),
+            'ro_kro_id' => $request->input('ro_kro_id'),
+        ]);
 
         return redirect()->route('paket.index')->with('ok', 'Paket pengadaan dicatat dan tampil pada modul Pembayaran Bendahara.');
     }
@@ -69,11 +75,21 @@ class PaketController extends Controller
     {
         $this->khusus($request, 'staf_ppk');
 
+        $sebelum = $paket->only(['nama', 'ro_kro_id', 'penyedia_id', 'nilai_kontrak', 'jalur_pembayaran']);
+
         try {
-            $this->paket->simpan($request->user(), $this->validasi($request), $paket);
+            $diubah = $this->paket->simpan($request->user(), $this->validasi($request), $paket);
         } catch (DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+
+        AuditLogger::catat(
+            'paket.ubah',
+            'PaketPengadaan',
+            $paket->id,
+            $sebelum,
+            $diubah->only(['nama', 'ro_kro_id', 'penyedia_id', 'nilai_kontrak', 'jalur_pembayaran'])
+        );
 
         return redirect()->route('paket.index')->with('ok', 'Paket pengadaan diperbarui.');
     }
@@ -82,11 +98,16 @@ class PaketController extends Controller
     {
         $this->khusus($request, 'staf_ppk');
 
+        $sebelum = ['nama' => $paket->nama, 'ro_kro_id' => $paket->ro_kro_id];
+        $id = $paket->id;
+
         try {
             $this->paket->hapus($request->user(), $paket);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        AuditLogger::catat('paket.hapus', 'PaketPengadaan', $id, $sebelum);
 
         return redirect()->route('paket.index')->with('ok', 'Paket pengadaan dihapus.');
     }

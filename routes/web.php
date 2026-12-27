@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AdministrasiController;
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DokumenVerifikasiController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\MasterController;
 use App\Http\Controllers\PaketController;
@@ -17,12 +19,17 @@ use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/verifikasi-dokumen/{kode}', [DokumenVerifikasiController::class, 'show'])->name('dokumen.verifikasi');
+Route::post('/verifikasi-dokumen/{kode}/cek-hash', [DokumenVerifikasiController::class, 'cekHash'])
+    ->middleware('throttle:20,1')
+    ->name('dokumen.verifikasi.cek');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'form'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -40,11 +47,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengajuan/{pengajuan}/unduh/xlsx', [ExportController::class, 'xlsx'])->name('pengajuan.unduh.xlsx');
     Route::get('/pengajuan/{pengajuan}/unduh/docx/{set}', [ExportController::class, 'docx'])->name('pengajuan.unduh.docx');
 
-    // Specimen tanda tangan milik sendiri
+    // Specimen tanda tangan & ubah password milik sendiri
     Route::get('/profil/tanda-tangan', [ProfilController::class, 'ttd'])->name('profil.ttd');
     Route::post('/profil/tanda-tangan', [ProfilController::class, 'simpanTtd'])->name('profil.ttd.simpan');
     Route::delete('/profil/tanda-tangan', [ProfilController::class, 'hapusTtd'])->name('profil.ttd.hapus');
     Route::get('/profil/tanda-tangan/gambar', [ProfilController::class, 'lihatTtd'])->name('profil.ttd.gambar');
+    Route::get('/profil/password', [ProfilController::class, 'password'])->name('profil.password');
+    Route::post('/profil/password', [ProfilController::class, 'ubahPassword'])->name('profil.password.ubah');
 
     // Manajemen RKAKL (Bagian Anggaran dan Staf PPK)
     Route::get('/rkakl', [RkaklController::class, 'index'])->name('rkakl.index');
@@ -53,13 +62,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/rkakl/{roKro}', [RkaklController::class, 'update'])->name('rkakl.update');
     Route::post('/rkakl/{roKro}/void', [RkaklController::class, 'void'])->name('rkakl.void');
 
-    // Kelola Akun (Admin)
+    // Kelola Akun & Log Audit (Admin)
     Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
     Route::get('/akun/baru', [AkunController::class, 'create'])->name('akun.create');
     Route::post('/akun', [AkunController::class, 'store'])->name('akun.store');
     Route::get('/akun/{akun}/ubah', [AkunController::class, 'edit'])->name('akun.edit');
     Route::put('/akun/{akun}', [AkunController::class, 'update'])->name('akun.update');
     Route::post('/akun/{akun}/aktif', [AkunController::class, 'toggleAktif'])->name('akun.aktif');
+    Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
 
     // Revisi Anggaran (Bagian Anggaran)
     Route::get('/revisi', [RevisiAnggaranController::class, 'index'])->name('revisi.index');

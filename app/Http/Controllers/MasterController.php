@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JenisPertanggungjawaban;
 use App\Models\TemplateChecklist;
+use App\Services\AuditLogger;
 use App\Services\KelolaMaster;
 use App\Support\Peran;
 use DomainException;
@@ -67,6 +68,8 @@ class MasterController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
+        AuditLogger::catat('master.jenis.buat', 'JenisPertanggungjawaban', $jenis->id, null, ['nama' => $jenis->nama]);
+
         return redirect()->route('master.show', $jenis)
             ->with('ok', "Jenis \"{$jenis->nama}\" ditambahkan. Sekarang isi daftar dokumennya.");
     }
@@ -75,7 +78,10 @@ class MasterController extends Controller
     {
         $this->izin($request);
 
-        return redirect()->route('master.index')->with('ok', $this->master->hapusJenis($jenis));
+        $pesan = $this->master->hapusJenis($jenis);
+        AuditLogger::catat('master.jenis.hapus', 'JenisPertanggungjawaban', $jenis->id, ['nama' => $jenis->nama]);
+
+        return redirect()->route('master.index')->with('ok', $pesan);
     }
 
     public function storeDokumen(Request $request, JenisPertanggungjawaban $jenis)
@@ -88,10 +94,16 @@ class MasterController extends Controller
         ]);
 
         try {
-            $this->master->tambahDokumen($jenis, $data['set'], $data['nama'], $request->boolean('wajib', true));
+            $tpl = $this->master->tambahDokumen($jenis, $data['set'], $data['nama'], $request->boolean('wajib', true));
         } catch (DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+
+        AuditLogger::catat('master.dokumen.buat', 'TemplateChecklist', $tpl->id ?? null, null, [
+            'jenis_id' => $jenis->id,
+            'set' => $data['set'],
+            'nama' => $data['nama'],
+        ]);
 
         return back()->with('ok', 'Dokumen ditambahkan.');
     }
@@ -101,6 +113,10 @@ class MasterController extends Controller
         $this->izin($request);
 
         $pesan = $this->master->hapusDokumen($template);
+        AuditLogger::catat('master.dokumen.hapus', 'TemplateChecklist', $template->id, [
+            'jenis_id' => $template->jenis_id,
+            'set' => $template->set_checklist,
+        ]);
 
         return redirect()->route('master.show', $template->jenis_id)->with('ok', $pesan);
     }

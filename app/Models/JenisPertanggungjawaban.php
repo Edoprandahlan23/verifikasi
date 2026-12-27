@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JenisPertanggungjawaban extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'jenis_pertanggungjawaban';
 
     public $timestamps = false;

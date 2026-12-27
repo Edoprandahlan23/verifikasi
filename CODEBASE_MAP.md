@@ -9,9 +9,11 @@ Untuk melompat ke baris tepatnya, jalankan: `rg -n "function <namaFungsi>" app/`
 
 | Fitur | File | Fungsi / Method Utama |
 | :--- | :--- | :--- |
-| Login / Logout | `app/Http/Controllers/AuthController.php` | `form()`, `login()`, `logout()` |
-| Specimen TTD | `app/Http/Controllers/ProfilController.php` | `ttd()`, `simpanTtd()`, `hapusTtd()`, `lihatTtd()`, `berkasAda()`, `hapusBerkas()` |
+| Login / Logout | `app/Http/Controllers/AuthController.php` | `form()`, `login()`, `logout()`, `kunciThrottle()` |
+| Specimen TTD & Password | `app/Http/Controllers/ProfilController.php` | `ttd()`, `simpanTtd()`, `hapusTtd()`, `lihatTtd()`, `password()`, `ubahPassword()`, `bersihkanGambar()`, `berkasAda()`, `hapusBerkas()` |
 | Kelola Akun | `app/Http/Controllers/AkunController.php` | `index()`, `create()`, `store()`, `edit()`, `update()`, `toggleAktif()`, `izin()` |
+| Log Audit (Read-Only) | `app/Http/Controllers/AuditLogController.php` | `index()` |
+| Audit Logger Service | `app/Services/AuditLogger.php` | `catat()`, `bersihkan()` |
 | Role & Akses | `app/Support/Peran.php` | `tahapDari()`, `peranDari()`, `label()`, `labelTahap()`, `bolehUnggah()`, `penyetuju()`, `bolehKelolaMaster()`, `setDari()`, `bolehLihatPengajuan()`, `bolehCatatPenyelesaian()`, `kelompokFieldPenyelesaian()`, `bolehUbahFieldPenyelesaian()`, `fieldPenyelesaianUntuk()`, `labelAksesPenyelesaian()`, `bolehLihatRkakl()`, `bolehKelolaRkakl()`, `bolehRevisiAnggaran()`, `validatorVoid()` |
 
 ## 2. Dashboard & Realisasi
@@ -65,12 +67,15 @@ Untuk melompat ke baris tepatnya, jalankan: `rg -n "function <namaFungsi>" app/`
 | :--- | :--- | :--- |
 | Penyelesaian | `app/Http/Controllers/PenyelesaianController.php` | `index()`, `simpan()`, `finalisasi()`, `riwayat()`, `nilaiTeks()`, `labelField()`, `labelKelompok()` |
 | Administrasi / Cetak | `app/Http/Controllers/AdministrasiController.php` | `index()`, `cetak()` |
+| Verifikasi Dokumen Publik | `app/Http/Controllers/DokumenVerifikasiController.php` | `show()`, `cekHash()` |
+| Generator QR PNG | `app/Services/Export/MiniQrPng.php` | `buat()`, `matriks()` |
 | Data Dokumen Admin | `app/Services/Export/DokumenAdministrasiData.php` | `dari()`, `penandatangan()` |
 | Generator DOCX Admin | `app/Services/Export/DokumenAdministrasiDocx.php` | `buat()`, `kop()`, `judul()`, `draft()`, `pembuka()`, `pihak()`, `isi()`, `tabelDetail()`, `penutup()`, `tandaTangan()` |
 
 ## 8. Models (`app/Models/`)
 
 - `User.php` (`casts`)
+- `AuditLog.php` (`casts`, `booted`, `user`)
 - `Pengajuan.php` (`jenis`, `paket`, `sudahDibayar`, `posisiTeks`, `pembuat`, `penyelesaianOleh`, `checklist`, `riwayat`, `dokumenAdministrasi`, `dokumenAdministrasiTerakhir`, `giliran`)
 - `PengajuanChecklist.php` (`pengajuan`, `template`, `pemeriksa`)
 - `RiwayatVerifikasi.php` (`pengajuan`, `pelaku`)
@@ -89,6 +94,7 @@ Untuk melompat ke baris tepatnya, jalankan: `rg -n "function <namaFungsi>" app/`
 ## 9. Entrypoints Lainnya
 
 - **Routes:** `routes/web.php`, `routes/console.php`
-- **Console Command:** `app/Console/Commands/BuatUser.php` (`handle()`)
+- **Middleware:** `app/Http/Middleware/SecurityHeaders.php` (`handle()`), `app/Http/Middleware/PastikanAkunAktif.php` (`handle()`)
+- **Console Command:** `app/Console/Commands/BuatUser.php` (`handle()`), `app/Console/Commands/BackupDrp.php` (`handle()`), `app/Console/Commands/RestoreDrp.php` (`handle()`)
 - **Service Provider:** `app/Providers/AppServiceProvider.php` (`register()`, `boot()`)
 - **Views (`resources/views/`):** `layouts/app.blade.php`, `dashboard.blade.php`, `dashboard_anggaran.blade.php`, `partials/{badge,form-errors}.blade.php`, serta folder `administrasi/`, `akun/`, `auth/`, `master/`, `paket/`, `pengajuan/`, `penyedia/`, `penyelesaian/`, `profil/`, `realisasi/`, `revisi/`, `rkakl/`, `void/`.

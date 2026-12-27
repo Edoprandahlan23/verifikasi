@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Specimen tanda tangan milik akun yang sedang login.
@@ -37,9 +39,17 @@ class ProfilController extends Controller
         $this->hapusBerkas($user->ttd_path);
 
         $ext = strtolower($file->getClientOriginalExtension()) === 'png' ? 'png' : 'jpg';
-        $path = $file->storeAs('ttd', $user->id.'-'.time().'.'.$ext, 'local');
+        $path = 'ttd/'.$user->id.'-'.time().'.'.$ext;
+        $kontenBersih = $this->bersihkanGambar($file->getRealPath(), $ext);
+
+        if ($kontenBersih !== null) {
+            Storage::disk('local')->put($path, $kontenBersih);
+        } else {
+            $path = $file->storeAs('ttd', $user->id.'-'.time().'.'.$ext, 'local');
+        }
 
         User::whereKey($user->id)->update(['ttd_path' => $path]);
+        AuditLogger::catat('profil.ttd.simpan', 'User', $user->id);
 
         return redirect()->route('profil.ttd')->with('ok', 'Specimen tanda tangan tersimpan.');
     }
@@ -49,6 +59,7 @@ class ProfilController extends Controller
         $user = $request->user();
         $this->hapusBerkas($user->ttd_path);
         User::whereKey($user->id)->update(['ttd_path' => null]);
+        AuditLogger::catat('profil.ttd.hapus', 'User', $user->id);
 
         return redirect()->route('profil.ttd')->with('ok', 'Specimen tanda tangan dihapus.');
     }
@@ -58,7 +69,71 @@ class ProfilController extends Controller
         $path = auth()->user()->ttd_path;
         abort_unless($this->berkasAda($path), 404);
 
-        return response()->file(Storage::disk('local')->path($path));
+        return response()->file(Storage::disk('local')->path($path), [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function password()
+    {
+        return view('profil.password');
+    }
+
+    public function ubahPassword(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::defaults(), 'different:current_password'],
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'current_password.current_password' => 'Password saat ini tidak sesuai.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password.different' => 'Password baru harus berbeda dari password saat ini.',
+        ]);
+
+        $user = $request->user();
+        $user->password = $data['password'];
+        $user->save();
+
+        AuditLogger::catat('profil.ubah_password', 'User', $user->id);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('profil.password')->with('ok', 'Password berhasil diperbarui.');
+    }
+
+    private function bersihkanGambar(string $realPath, string $ext): ?string
+    {
+        if (! extension_loaded('gd')) {
+            return null;
+        }
+
+        $info = @getimagesize($realPath);
+        if ($info === false) {
+            return null;
+        }
+
+        $src = match ($info[2] ?? null) {
+            IMAGETYPE_PNG => @imagecreatefrompng($realPath),
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($realPath),
+            default => null,
+        };
+
+        if (! $src) {
+            return null;
+        }
+
+        ob_start();
+        if ($ext === 'png') {
+            imagesavealpha($src, true);
+            imagepng($src, null, 6);
+        } else {
+            imagejpeg($src, null, 90);
+        }
+        $data = ob_get_clean();
+        imagedestroy($src);
+
+        return is_string($data) && $data !== '' ? $data : null;
     }
 
     private function berkasAda(?string $path): bool

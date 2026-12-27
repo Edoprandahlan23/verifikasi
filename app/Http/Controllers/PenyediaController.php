@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Penyedia;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class PenyediaController extends Controller
@@ -33,7 +34,8 @@ class PenyediaController extends Controller
         $data = $this->validasi($request);
         $data['dibuat_oleh'] = $request->user()->id;
 
-        Penyedia::create($data);
+        $penyedia = Penyedia::create($data);
+        AuditLogger::catat('penyedia.buat', 'Penyedia', $penyedia->id, null, ['nama' => $penyedia->nama, 'npwp' => $penyedia->npwp]);
 
         return redirect()->route('penyedia.index')->with('ok', 'Data penyedia berhasil ditambahkan.');
     }
@@ -49,7 +51,9 @@ class PenyediaController extends Controller
     {
         abort_unless($request->user()->peran === 'staf_ppk', 403, 'Hanya Staff PPK yang dapat mengubah penyedia.');
 
+        $sebelum = $penyedia->only(['nama', 'npwp', 'is_pkp', 'nama_bank', 'nomor_rekening']);
         $penyedia->update($this->validasi($request));
+        AuditLogger::catat('penyedia.ubah', 'Penyedia', $penyedia->id, $sebelum, $penyedia->only(['nama', 'npwp', 'is_pkp', 'nama_bank', 'nomor_rekening']));
 
         return redirect()->route('penyedia.index')->with('ok', 'Data penyedia berhasil diperbarui.');
     }
@@ -62,7 +66,10 @@ class PenyediaController extends Controller
             return back()->with('error', 'Penyedia sudah dipakai pada paket pengadaan dan tidak dapat dihapus.');
         }
 
+        $sebelum = ['nama' => $penyedia->nama, 'npwp' => $penyedia->npwp];
+        $id = $penyedia->id;
         $penyedia->delete();
+        AuditLogger::catat('penyedia.hapus', 'Penyedia', $id, $sebelum);
 
         return redirect()->route('penyedia.index')->with('ok', 'Data penyedia dihapus.');
     }

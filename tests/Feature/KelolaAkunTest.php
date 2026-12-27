@@ -33,13 +33,13 @@ class KelolaAkunTest extends TestCase
             'name' => 'Staf Baru',
             'email' => 'baru@verifikasi.test',
             'peran' => 'staf_ppk',
-            'password' => 'rahasia123',
+            'password' => 'Rahasia123!',
         ])->assertRedirect('/akun');
 
         $akun = User::where('email', 'baru@verifikasi.test')->firstOrFail();
         $this->assertSame('staf_ppk', $akun->peran);
         $this->assertTrue((bool) $akun->aktif);
-        $this->assertTrue(password_verify('rahasia123', $akun->password));
+        $this->assertTrue(password_verify('Rahasia123!', $akun->password));
     }
 
     public function test_password_kosong_saat_ubah_tidak_mengganti_password(): void

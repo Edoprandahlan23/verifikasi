@@ -7,6 +7,7 @@ use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
 use App\Models\PengajuanChecklist;
 use App\Services\AlurPengajuan;
+use App\Services\AuditLogger;
 use App\Support\Peran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -207,6 +208,7 @@ class PengajuanController extends Controller
                 $berubah = true;
             }
             if ($bolehUnggah && ($file = $request->file("file.{$id}"))) {
+                $this->validasiIsiBerkasBukti($file, "file.{$id}");
                 $path = $file->store("pengajuan/{$pengajuan->id}", 'local');
                 $item->file_path = $path;
                 $item->hasil = 'ada';
@@ -247,13 +249,54 @@ class PengajuanController extends Controller
         abort_unless((int) $checklist->pengajuan_id === (int) $pengajuan->id && ! empty($checklist->file_path), 404);
 
         if (Storage::disk('local')->exists($checklist->file_path)) {
-            return response()->file(Storage::disk('local')->path($checklist->file_path));
+            AuditLogger::catat('pengajuan.unduh_bukti', 'PengajuanChecklist', $checklist->id, null, [
+                'pengajuan_id' => $pengajuan->id,
+                'file_path' => $checklist->file_path,
+            ]);
+
+            return response()->file(Storage::disk('local')->path($checklist->file_path), [
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
         }
 
         if (Storage::disk('public')->exists($checklist->file_path)) {
-            return response()->file(Storage::disk('public')->path($checklist->file_path));
+            AuditLogger::catat('pengajuan.unduh_bukti', 'PengajuanChecklist', $checklist->id, null, [
+                'pengajuan_id' => $pengajuan->id,
+                'file_path' => $checklist->file_path,
+            ]);
+
+            return response()->file(Storage::disk('public')->path($checklist->file_path), [
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
         }
 
         abort(404, 'Berkas bukti tidak ditemukan.');
+    }
+
+    private function validasiIsiBerkasBukti(\Illuminate\Http\UploadedFile $file, string $field): void
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+        $realPath = $file->getRealPath();
+
+        if ($ext === 'pdf') {
+            $fh = @fopen($realPath, 'rb');
+            $header = $fh ? fread($fh, 5) : '';
+            if ($fh) {
+                fclose($fh);
+            }
+            if ($header !== '%PDF-') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    $field => 'Berkas PDF tidak valid atau rusak (header %PDF- tidak ditemukan).',
+                ]);
+            }
+
+            return;
+        }
+
+        if (in_array($ext, ['jpg', 'jpeg', 'png'], true) && @getimagesize($realPath) === false) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                $field => 'Berkas gambar bukti tidak valid atau rusak.',
+            ]);
+        }
     }
 }

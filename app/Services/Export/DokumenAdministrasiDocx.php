@@ -21,6 +21,13 @@ final class DokumenAdministrasiDocx
     {
         self::$media = [];
 
+        $qrTemp = null;
+        $blokQr = '';
+        if (! empty($d['url_verifikasi']) && extension_loaded('gd')) {
+            $qrTemp = MiniQrPng::buat($d['url_verifikasi'], 3, 2);
+            $blokQr = self::blokVerifikasi($d, $qrTemp);
+        }
+
         $body = self::kop($d)
             .self::judul($d)
             .self::draft($d)
@@ -29,6 +36,7 @@ final class DokumenAdministrasiDocx
             .self::isi($d)
             .self::penutup($d)
             .self::tandaTangan($d)
+            .$blokQr
             .'<w:p><w:pPr><w:pStyle w:val="NoSpacing"/></w:pPr></w:p>';
 
         $doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -82,7 +90,14 @@ final class DokumenAdministrasiDocx
         $zip->addFromString('word/document.xml', $doc);
 
         if ($zip->close() !== true) {
+            if ($qrTemp && file_exists($qrTemp)) {
+                @unlink($qrTemp);
+            }
             throw new RuntimeException('Gagal menyimpan berkas Word.');
+        }
+
+        if ($qrTemp && file_exists($qrTemp)) {
+            @unlink($qrTemp);
         }
 
         return $path;
@@ -310,6 +325,29 @@ final class DokumenAdministrasiDocx
         }
 
         return $x.'</w:tr></w:tbl>';
+    }
+
+    private static function blokVerifikasi(array $d, string $qrPath): string
+    {
+        $lebarQr = 950;
+        $lebarInfo = self::LEBAR - $lebarQr;
+        $kode = (string) ($d['kode_verifikasi'] ?? '');
+        $url = (string) ($d['url_verifikasi'] ?? '');
+
+        $kiri = self::para(self::gambar($qrPath, 62, 62));
+        $kanan = self::para(self::run('Verifikasi Keaslian Dokumen (IFPAS)', ['b' => true, 'size' => 18]))
+            .self::para(self::run('Pindai QR Code atau kunjungi: '.$url, ['size' => 16]))
+            .self::para(self::run('Kode Verifikasi: '.$kode, ['size' => 16]));
+
+        return self::kosong()
+            .'<w:tbl><w:tblPr><w:tblW w:w="'.self::LEBAR.'" w:type="dxa"/>'
+            .'<w:tblBorders>'.self::garisTabel('single').'</w:tblBorders>'
+            .'<w:tblLayout w:type="fixed"/></w:tblPr>'
+            .'<w:tblGrid><w:gridCol w:w="'.$lebarQr.'"/><w:gridCol w:w="'.$lebarInfo.'"/></w:tblGrid>'
+            .'<w:tr><w:trPr><w:cantSplit/></w:trPr>'
+            .self::sel($lebarQr, $kiri)
+            .self::sel($lebarInfo, $kanan)
+            .'</w:tr></w:tbl>';
     }
 
     // ---------------------------------------------------------------- pembantu

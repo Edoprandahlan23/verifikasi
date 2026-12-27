@@ -146,3 +146,30 @@ Password untuk seluruh akun uji adalah `password`:
 - **PPSPM:** `ppspm@verifikasi.test`
 - **Bagian Anggaran:** `anggaran@verifikasi.test`
 - **Admin (Read-Only):** `admin@verifikasi.test`
+
+---
+
+## 9. Keamanan Standar Pemerintahan, Audit Trail & DRP
+
+### A. Penguatan Keamanan Aplikasi (BSSN / OWASP ASVS)
+- **Rate Limiting Login:** `AuthController::login()` membatasi maksimal **5 percobaan gagal per 60 detik** per kombinasi `email + IP` dan mencatatnya ke log serta `audit_logs`.
+- **Security Headers:** Middleware global `App\Http\Middleware\SecurityHeaders` menambahkan `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Permitted-Cross-Domain-Policies`, `Content-Security-Policy`, serta `Strict-Transport-Security` di production/HTTPS.
+- **Trusted Proxies:** Dikonfigurasi via `TRUSTED_PROXIES` di `.env` (kosong secara default).
+- **Status Akun Aktif Real-Time:** Middleware `PastikanAkunAktif` (`aktif`) memaksa logout akun nonaktif; `AkunController::toggleAktif()` langsung menghapus sesi aktif di tabel `sessions` dan mereset `remember_token`.
+- **Kebijakan Password & Ubah Password:** `Password::defaults()` mewajibkan minimal 10 karakter (huruf besar/kecil, angka, simbol). Pengguna dapat mengganti password mandiri di `/profil/password`.
+- **Self-Hosted Assets & Hardening Upload:** `apexcharts.min.js` dan `gsap.min.js` disajikan lokal dari `public/js/`. Berkas PDF divalidasi *magic bytes* `%PDF-`, gambar TTD di-*re-encode* melalui GD untuk menghapus metadata EXIF, dan seluruh penyajian berkas menyertakan header `X-Content-Type-Options: nosniff`.
+
+### B. Audit Trail & Integritas Data (SPBE / BPK)
+- **Immutable Audit Log:** Tabel `audit_logs` (*append-only*) dicatat melalui `App\Services\AuditLogger::catat()`, menolak `update`/`delete` pada model `App\Models\AuditLog`, dan menyensor otomatis field sensitif (`password`, `_token`, dll.).
+- **Halaman Log Audit Admin:** `/audit-log` (`AuditLogController@index`, *read-only*) dengan filter tanggal, pengguna, aksi, dan pencarian teks.
+- **SoftDeletes:** Diaktifkan pada `PaketPengadaan`, `Penyedia`, `JenisPertanggungjawaban`, `MasterDokumen`, dan `TemplateChecklist`.
+
+### C. Verifikasi Dokumen Cetak & DRP Backup
+- **Verifikasi QR Code + Hash SHA-256:** Setiap dokumen `.docx` dari `/administrasi/{pengajuan}/cetak` menyertakan QR Code (`MiniQrPng`) menuju `/verifikasi-dokumen/{kode}` dan menyimpan `kode_verifikasi`, `hash_sha256`, serta `status_tte` (siap integrasi TTE BSrE). Halaman publik `/verifikasi-dokumen/{kode}` juga menyediakan uji integritas berkas `.docx`.
+- **Backup & Restore DRP:**
+  - **Backup terjadwal harian (02:00):** `php artisan drp:backup` (terjadwal di `routes/console.php`) mengarsipkan database + `storage/app/private`, mengenkripsi dengan **AES-256-CBC + HMAC-SHA256** (`DRP_BACKUP_KEY` atau `APP_KEY`) ke `storage/app/backups/ifpas-backup-*.enc`, dan menerapkan retensi otomatis (`--retensi=14`).
+  - **Prosedur Restore:**
+    ```bash
+    php artisan drp:restore storage/app/backups/ifpas-backup-YYYYMMDD-His.enc
+    ```
+    Gunakan `--kunci=` jika memakai kunci kustom di luar `APP_KEY`. Untuk database MySQL/MariaDB, ekstrak `database/database.sql` atau impor dump sesuai kebutuhan operasional.

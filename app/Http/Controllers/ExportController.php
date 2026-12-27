@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pengajuan;
+use App\Services\AuditLogger;
 use App\Services\Export\LembarData;
 use App\Services\Export\LembarDocx;
 use App\Services\Export\LembarXlsx;
@@ -24,6 +25,7 @@ class ExportController extends Controller
         abort_unless(Peran::bolehLihatPengajuan($request->user()->peran), 403);
 
         $path = LembarXlsx::buat(LembarData::dari($pengajuan));
+        AuditLogger::catat('pengajuan.unduh_lembar_xlsx', 'Pengajuan', $pengajuan->id, null, ['nomor' => $pengajuan->nomor]);
 
         return response()->download($path, $this->namaFile($pengajuan, 'xlsx'), ['Content-Type' => self::TIPE_XLSX])
             ->deleteFileAfterSend(true);
@@ -39,6 +41,7 @@ class ExportController extends Controller
         abort_unless(isset($data['lembar'][$set]), 404, 'Lembar ini belum ada pada pengajuan.');
 
         $path = LembarDocx::buat($data, $set);
+        AuditLogger::catat('pengajuan.unduh_lembar_docx', 'Pengajuan', $pengajuan->id, null, ['nomor' => $pengajuan->nomor, 'set' => $set]);
 
         return response()->download($path, $this->namaFile($pengajuan, 'docx', $set), ['Content-Type' => self::TIPE_DOCX])
             ->deleteFileAfterSend(true);

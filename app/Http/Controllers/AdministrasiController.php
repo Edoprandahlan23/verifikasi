@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DokumenAdministrasi;
 use App\Models\Pengajuan;
+use App\Services\AuditLogger;
 use App\Services\Export\DokumenAdministrasiData;
 use App\Services\Export\DokumenAdministrasiDocx;
 use App\Support\Peran;
@@ -189,10 +190,17 @@ class AdministrasiController extends Controller
 
         // BAHP/BAST boleh dicetak lebih awal, tetapi diberi penanda belum final bila transaksi belum selesai.
         $data['draft'] = $pengajuan->status !== 'selesai';
-        $dokumen = DokumenAdministrasiData::dari($pengajuan, $data);
-        $path = DokumenAdministrasiDocx::buat($dokumen);
+        $kodeVerifikasi = (string) Str::uuid();
+        $data['kode_verifikasi'] = $kodeVerifikasi;
+        $data['url_verifikasi'] = route('dokumen.verifikasi', $kodeVerifikasi);
 
-        DB::transaction(function () use ($pengajuan, $data, $jenis, $user) {
+        $dokumen = DokumenAdministrasiData::dari($pengajuan, $data);
+        $dokumen['kode_verifikasi'] = $kodeVerifikasi;
+        $dokumen['url_verifikasi'] = $data['url_verifikasi'];
+        $path = DokumenAdministrasiDocx::buat($dokumen);
+        $hashSha256 = hash_file('sha256', $path) ?: null;
+
+        DB::transaction(function () use ($pengajuan, $data, $jenis, $user, $kodeVerifikasi, $hashSha256) {
             if ($jenis === 'BAST' && Peran::bolehUbahFieldPenyelesaian('nomor_bast', $user->peran)) {
                 $pengajuan->update([
                     'nomor_bast' => $data['nomor_dokumen'],
@@ -208,8 +216,20 @@ class AdministrasiController extends Controller
                 'tanggal' => $data['tanggal'],
                 'nomor_sps' => $data['nomor_sps'],
                 'dicetak_oleh' => $user->id,
+                'kode_verifikasi' => $kodeVerifikasi,
+                'hash_sha256' => $hashSha256,
+                'status_tte' => 'belum_tte',
             ]);
         });
+
+        AuditLogger::catat('administrasi.cetak', 'Pengajuan', $pengajuan->id, null, [
+            'jenis_dokumen' => $jenis,
+            'nomor_dokumen' => $data['nomor_dokumen'],
+            'tanggal' => $data['tanggal'],
+            'draft' => $data['draft'],
+            'kode_verifikasi' => $kodeVerifikasi,
+            'hash_sha256' => $hashSha256,
+        ]);
 
         $slug = Str::slug($pengajuan->nomor) ?: 'pengajuan-'.$pengajuan->id;
         $filename = $jenis.'-'.$slug.'.docx';

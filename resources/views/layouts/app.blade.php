@@ -49,6 +49,10 @@
         </div>
     </div>
     <div class="profile-sheet-actions">
+        <a href="{{ route('profil.password') }}" class="profile-sheet-link" role="menuitem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Ubah Password
+        </a>
         <form method="POST" action="{{ route('logout') }}" style="margin:0;" data-confirm="Sesi Anda akan diakhiri. Pastikan pekerjaan sudah tersimpan." data-confirm-title="Keluar dari IFPAS?" data-confirm-ok="Ya, Keluar">
             @csrf
             <button type="submit" class="profile-sheet-link danger" role="menuitem">
@@ -147,8 +151,10 @@
         }
         if ($peranSaya === 'admin') {
             $manajemen[] = ['akun.index', 'Kelola Akun', 'box', 'akun.*'];
+            $manajemen[] = ['audit.index', 'Log Audit', 'list', 'audit.*'];
         }
-        $manajemen[] = ['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.*'];
+        $manajemen[] = ['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.ttd*'];
+        $manajemen[] = ['profil.password', 'Ubah Password', 'edit', 'profil.password*'];
         $menu[] = ['Manajemen', $manajemen];
 
         // 3. Menu Administrasi (Cetak BAST, BAHP, BAP / Kuitansi Pembayaran)
@@ -370,7 +376,7 @@
     </div>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="{{ asset('js/gsap.min.js') }}"></script>
 <script>
     var sb = document.getElementById('sidebar'),
         mainEl = document.querySelector('.main'),
