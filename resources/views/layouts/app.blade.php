@@ -39,7 +39,6 @@
 <div class="profile-backdrop" id="profileBackdrop" hidden></div>
 
 <div class="profile-sheet" id="profileSheet" role="menu" hidden>
-    <div class="profile-sheet-handle" aria-hidden="true"></div>
     <div class="profile-sheet-head">
         <div class="avatar">{{ $inisial ?: 'U' }}</div>
         <div class="profile-sheet-meta">
@@ -622,10 +621,18 @@
         const isMob = window.innerWidth <= 767;
         if (profileBackdrop) profileBackdrop.hidden = true;
         if (typeof window.gsap !== 'undefined') {
-            gsap.to(profileSheet, isMob
-                ? { y: 40, opacity: 0, duration: 0.18, ease: 'power2.in', overwrite: 'auto', onComplete: () => { profileSheet.hidden = true; gsap.set(profileSheet, { clearProps: 'transform,opacity' }); } }
-                : { opacity: 0, scale: 0.94, y: -6, duration: 0.18, ease: 'power2.in', overwrite: 'auto', onComplete: () => { profileSheet.hidden = true; } }
-            );
+            gsap.to(profileSheet, {
+                opacity: 0,
+                scale: 0.94,
+                y: -6,
+                duration: 0.18,
+                ease: 'power2.in',
+                overwrite: 'auto',
+                onComplete: () => {
+                    profileSheet.hidden = true;
+                    gsap.set(profileSheet, { clearProps: 'transform,opacity' });
+                }
+            });
         } else {
             profileSheet.hidden = true;
         }
@@ -641,8 +648,8 @@
                 profileToggle.setAttribute('aria-expanded', 'true');
                 if (typeof window.gsap !== 'undefined') {
                     gsap.fromTo(profileSheet,
-                        isMob ? { y: 56, opacity: 0 } : { opacity: 0, scale: 0.92, y: -8, transformOrigin: 'top right' },
-                        isMob ? { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', overwrite: 'auto' } : { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: 'back.out(1.5)', overwrite: 'auto' }
+                        { opacity: 0, scale: 0.92, y: -8, transformOrigin: 'top right' },
+                        { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'back.out(1.4)', overwrite: 'auto' }
                     );
                 }
             } else {
@@ -657,15 +664,6 @@
                 closeProfileSheet();
             }
         });
-
-        let psTouchY = 0;
-        profileSheet.addEventListener('touchstart', e => {
-            psTouchY = e.touches[0].clientY;
-        }, { passive: true });
-        profileSheet.addEventListener('touchend', e => {
-            if (window.innerWidth > 767) return;
-            if (e.changedTouches[0].clientY - psTouchY > 60) closeProfileSheet();
-        }, { passive: true });
     }
 
     // Escape closes drawer & profile sheet
@@ -923,11 +921,16 @@
         }, true);
     })();
 
-    // Subtle page content fade-up, KPI stagger & checklist micro-pop (GSAP)
+    // Subtle page content fade-up, KPI stagger & checklist micro-pop (GSAP + CSS fallback)
     (function () {
-        if (typeof window.gsap === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         const contentEl = document.querySelector('.content');
+        if (typeof window.gsap === 'undefined') {
+            if (contentEl) contentEl.style.animation = 'fade-up 240ms var(--ease-out) backwards';
+            return;
+        }
+
         if (contentEl) {
             gsap.fromTo(contentEl,
                 { opacity: 0, y: 8 },

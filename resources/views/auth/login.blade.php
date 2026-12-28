@@ -66,8 +66,10 @@
                             </span>
                             <input id="password" type="password" autocomplete="current-password" enterkeyhint="done" name="password" required placeholder="Masukkan password" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}">
                             <button type="button" class="login-eye" id="togglePwd" aria-label="Tampilkan password" aria-pressed="false">
-                                <svg id="eyeOpen" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                <svg id="eyeClosed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                                <span class="eye-anim" aria-hidden="true">
+                                    <svg class="eye-svg eye-is-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a10.6 10.6 0 0 0 20 0"/><path d="m15 18-.72-3.25"/><path d="m9 18 .72-3.25"/><path d="m20 15-1.73-2.05"/><path d="m4 15 1.73-2.05"/></svg>
+                                    <svg class="eye-svg eye-is-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </span>
                             </button>
                         </div>
                         @error('password')
@@ -128,8 +130,6 @@
             var emailEl = document.getElementById('email');
             var pwd = document.getElementById('password');
             var btn = document.getElementById('togglePwd');
-            var openIco = document.getElementById('eyeOpen');
-            var closedIco = document.getElementById('eyeClosed');
 
             // Auto-focus email hanya pada desktop (pointer halus), agar keyboard mobile tidak langsung menutupi hero
             if (emailEl && window.innerWidth > 860 && window.matchMedia && window.matchMedia('(pointer: fine)').matches && !emailEl.value) {
@@ -147,13 +147,21 @@
             }
 
             if (btn && pwd) {
+                function setEyeState(isOpen) {
+                    pwd.type = isOpen ? 'text' : 'password';
+                    btn.classList.toggle('is-open', isOpen);
+                    btn.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
+                    btn.setAttribute('aria-label', isOpen ? 'Sembunyikan password' : 'Tampilkan password');
+                }
+                function syncEye() {
+                    var hasVal = pwd.value.length > 0;
+                    btn.classList.toggle('is-visible', hasVal);
+                    if (!hasVal && pwd.type === 'text') setEyeState(false);
+                }
+                pwd.addEventListener('input', syncEye);
+                syncEye();
                 btn.addEventListener('click', function () {
-                    var show = pwd.type === 'password';
-                    pwd.type = show ? 'text' : 'password';
-                    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-                    btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
-                    if (openIco) openIco.style.display = show ? 'none' : 'block';
-                    if (closedIco) closedIco.style.display = show ? 'block' : 'none';
+                    setEyeState(pwd.type === 'password');
                 });
             }
 

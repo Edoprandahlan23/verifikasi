@@ -161,7 +161,51 @@ body.login-body {
     color: var(--text-muted);
     cursor: pointer;
     flex: none;
-    transition: color .15s ease, background-color .15s ease;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(.85);
+    transition: opacity .15s ease, transform .15s ease, color .15s ease, background-color .15s ease;
+}
+
+.login-eye.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.login-eye:active {
+    transform: scale(.9);
+}
+
+.eye-anim {
+    position: relative;
+    width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.eye-svg {
+    position: absolute;
+    inset: 0;
+    transition: transform .18s cubic-bezier(.22, 1, .36, 1), opacity .14s ease;
+    transform-origin: center;
+}
+.eye-is-open {
+    opacity: 0;
+    transform: scaleY(.15);
+}
+.eye-is-closed {
+    opacity: 1;
+    transform: scaleY(1);
+}
+.login-eye.is-open .eye-is-open {
+    opacity: 1;
+    transform: scaleY(1);
+}
+.login-eye.is-open .eye-is-closed {
+    opacity: 0;
+    transform: scaleY(.15);
 }
 
 .login-eye:hover {

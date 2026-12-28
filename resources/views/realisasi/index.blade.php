@@ -129,17 +129,18 @@
 </div>
 
 {{-- Modal Tambah Realisasi --}}
-<div id="modal-realisasi" class="modal-backdrop rkakl-modal" style="display:{{ $errors->any() ? 'flex' : 'none' }};" onclick="if(event.target===this) this.style.display='none'">
-    <div class="card modal-dialog" style="max-width:760px;width:100%;max-height:90vh;overflow-y:auto;margin:0;">
-        <div class="modal-head" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;">
+<div id="modal-realisasi" class="modal-backdrop" style="display:{{ $errors->any() ? 'flex' : 'none' }};" onclick="if(event.target===this) this.style.display='none'">
+    <div class="card modal-dialog" style="max-width:760px;">
+        <div class="modal-handle"></div>
+        <div class="modal-head">
             <div>
-                <h3 class="card-title" style="margin:0;">Tambah Realisasi Pengadaan</h3>
+                <h3 class="card-title">Tambah Realisasi Pengadaan</h3>
                 <p class="muted" style="font-size:12.5px;margin:2px 0 0;">Pilih Jenis Pertanggungjawaban terlebih dahulu untuk membentuk Nomor Transaksi otomatis.</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-realisasi').style.display='none'">&times;</button>
+            <button type="button" class="modal-close" aria-label="Tutup" onclick="document.getElementById('modal-realisasi').style.display='none'">&times;</button>
         </div>
 
-        <form method="POST" action="{{ route('realisasi.store') }}" id="formRealisasi">
+        <form method="POST" action="{{ route('realisasi.store') }}" id="formRealisasi" class="modal-body">
             @csrf
             <div class="form-grid-2">
                 <div class="field">
@@ -250,7 +251,7 @@
                 </div>
             </div>
 
-            <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;padding:8px 0 0;">
+            <div class="modal-foot" style="padding-top:12px;border-top:1px solid var(--border);margin-top:4px;">
                 <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-realisasi').style.display='none'">Batal</button>
                 <button type="submit" class="btn btn-navy" id="btnSimpanNota" disabled>Simpan dan Buat Nota</button>
             </div>

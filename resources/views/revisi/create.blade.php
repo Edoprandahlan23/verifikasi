@@ -34,20 +34,36 @@
         @error('catatan') <div class="field-error">{{ $message }}</div> @enderror
     </div>
 
-    <div class="field" style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+    <div class="revisi-filter-bar">
+        <div class="revisi-filter-head">
             <label class="lbl" style="margin:0;">Filter RKAKL (Akun Belanja)</label>
-            <button type="button" class="btn btn-outline btn-sm" id="btnResetFilterRevisi">Reset Filter</button>
+            <div class="revisi-filter-meta">
+                <span class="hint" id="cari-info" aria-live="polite"></span>
+                <button type="button" class="btn btn-outline btn-sm" id="btnResetFilterRevisi">Reset Filter</button>
+            </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px;">
-            <select class="in" id="rf-program" aria-label="Filter Program"><option value="">Semua Program</option>@foreach ($opsiFilter['program'] ?? [] as $opt)<option value="{{ $opt->id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
-            <select class="in" id="rf-kegiatan" aria-label="Filter Kegiatan"><option value="">Semua Kegiatan</option>@foreach ($opsiFilter['kegiatan'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
-            <select class="in" id="rf-kro" aria-label="Filter KRO"><option value="">Semua KRO</option>@foreach ($opsiFilter['kro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
-            <select class="in" id="rf-ro" aria-label="Filter RO"><option value="">Semua RO</option>@foreach ($opsiFilter['ro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
-            <select class="in" id="rf-komponen" aria-label="Filter Komponen"><option value="">Semua Komponen</option>@foreach ($opsiFilter['komponen'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+        <div class="revisi-filter-grid">
+            <div class="revisi-filter-item">
+                <label for="rf-program">Program</label>
+                <select class="in" id="rf-program" aria-label="Filter Program"><option value="">Semua Program</option>@foreach ($opsiFilter['program'] ?? [] as $opt)<option value="{{ $opt->id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            </div>
+            <div class="revisi-filter-item">
+                <label for="rf-kegiatan">Kegiatan</label>
+                <select class="in" id="rf-kegiatan" aria-label="Filter Kegiatan"><option value="">Semua Kegiatan</option>@foreach ($opsiFilter['kegiatan'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            </div>
+            <div class="revisi-filter-item">
+                <label for="rf-kro">KRO</label>
+                <select class="in" id="rf-kro" aria-label="Filter KRO"><option value="">Semua KRO</option>@foreach ($opsiFilter['kro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            </div>
+            <div class="revisi-filter-item">
+                <label for="rf-ro">RO</label>
+                <select class="in" id="rf-ro" aria-label="Filter RO"><option value="">Semua RO</option>@foreach ($opsiFilter['ro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            </div>
+            <div class="revisi-filter-item">
+                <label for="rf-komponen">Komponen</label>
+                <select class="in" id="rf-komponen" aria-label="Filter Komponen"><option value="">Semua Komponen</option>@foreach ($opsiFilter['komponen'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            </div>
         </div>
-        <input class="in" id="cari" type="text" placeholder="Filter cepat kode MAK atau uraian (opsional)" autocomplete="off" aria-describedby="cari-info" aria-controls="baris">
-        <div class="hint" id="cari-info" aria-live="polite"></div>
     </div>
 
     @if ($errors->has('item'))
@@ -98,7 +114,14 @@
                 <div class="revisi-item-grid revisi-matrix-row item">
                     <div class="revisi-field-wrap revisi-ro-wrap">
                         <label class="lbl-sm mob-only-lbl">Akun Belanja</label>
-                        <select class="in ro @if ($errRo) is-invalid @endif" @if ($errRo) data-server-invalid="1" @endif name="item[{{ $i }}][ro_kro_id]" required aria-label="Akun Belanja">
+                        <div class="ro-combo">
+                            <div class="ro-combo-control">
+                                <input class="in ro-combo-input @if ($errRo) is-invalid @endif" type="text" autocomplete="off" placeholder="Ketik kode MAK / uraian atau pilih…" aria-label="Cari dan pilih Akun Belanja">
+                                <button type="button" class="ro-combo-clear" aria-label="Hapus pilihan akun">&times;</button>
+                            </div>
+                            <div class="ro-combo-list" role="listbox" aria-label="Daftar Akun Belanja"></div>
+                        </div>
+                        <select class="in ro ro-native-hidden @if ($errRo) is-invalid @endif" @if ($errRo) data-server-invalid="1" @endif name="item[{{ $i }}][ro_kro_id]" required aria-label="Akun Belanja" tabindex="-1">
                             <option value="">Pilih Akun Belanja…</option>
                             @foreach ($roList as $ro)
                                 @php
@@ -315,7 +338,14 @@
         return bersih === '' ? 0 : Number(bersih);
     };
     var masterOpts = Array.prototype.map.call(wadah.querySelector('.ro').options, function (o) {
-        return { value: o.value, text: o.text, pagu: o.dataset.pagu, minimal: o.dataset.minimal };
+        return {
+            value: o.value,
+            text: o.text,
+            pagu: o.dataset.pagu,
+            blokir: o.dataset.blokir,
+            minimal: o.dataset.minimal,
+            ancestors: o.getAttribute('data-ancestors') || '',
+        };
     });
     var state = {
         hasSelected: false,
@@ -486,44 +516,113 @@
         hitungRingkasan();
     }
 
-    function saring() {
-        var k = cari.value.trim().toLowerCase();
-        var selects = Array.from(wadah.querySelectorAll('.ro'));
-        var terpilih = {};
-        selects.forEach(function (sel) {
-            if (sel.value !== '') terpilih[sel.value] = true;
-        });
+    var rfChain = ['rf-program', 'rf-kegiatan', 'rf-kro', 'rf-ro', 'rf-komponen'].map(function (id) { return document.getElementById(id); });
 
-        selects.forEach(function (sel) {
-            var currentVal = sel.value;
-            sel.innerHTML = '';
-            masterOpts.forEach(function (item) {
-                var match = k === '' || item.text.toLowerCase().indexOf(k) !== -1;
-                var isCurrent = item.value !== '' && item.value === currentVal;
-                if (item.value !== '' && !match && !isCurrent) return;
-
-                var opt = document.createElement('option');
-                opt.value = item.value;
-                opt.textContent = item.text;
-                if (item.pagu !== undefined) opt.dataset.pagu = item.pagu;
-                if (item.minimal !== undefined) opt.dataset.minimal = item.minimal;
-                if (item.value !== '' && item.value !== currentVal && terpilih[item.value]) opt.disabled = true;
-                if (item.value === currentVal) opt.selected = true;
-                sel.appendChild(opt);
-            });
-        });
-
-        var total = masterOpts.filter(function (item) { return item.value !== ''; }).length;
-        var cocok = masterOpts.filter(function (item) {
-            return item.value !== '' && (k === '' || item.text.toLowerCase().indexOf(k) !== -1);
-        }).length;
-        if (k === '') {
-            cariInfo.textContent = total + ' Akun / MAK aktif tersedia.';
-        } else if (cocok === 0) {
-            cariInfo.textContent = 'Tidak ada Akun / MAK yang cocok dengan "' + cari.value.trim() + '". Coba kata kunci lain.';
-        } else {
-            cariInfo.textContent = cocok + ' Akun / MAK cocok dengan "' + cari.value.trim() + '".';
+    function getDeepestAncestor() {
+        for (var i = rfChain.length - 1; i >= 0; i--) {
+            if (rfChain[i] && rfChain[i].value) return rfChain[i].value;
         }
+        return '';
+    }
+
+    function matchesAncestor(item, deepest) {
+        if (!deepest) return true;
+        return item.ancestors.split(',').indexOf(deepest) !== -1;
+    }
+
+    function getSelectedMap() {
+        var map = {};
+        wadah.querySelectorAll('.ro').forEach(function (sel) {
+            if (sel.value !== '') map[sel.value] = true;
+        });
+        return map;
+    }
+
+    function renderComboList(baris) {
+        var combo = baris.querySelector('.ro-combo');
+        var input = baris.querySelector('.ro-combo-input');
+        var listEl = baris.querySelector('.ro-combo-list');
+        var sel = baris.querySelector('.ro');
+        if (!combo || !input || !listEl || !sel) return;
+
+        var deepest = getDeepestAncestor();
+        var selectedMap = getSelectedMap();
+        var currentVal = sel.value;
+        var currentText = currentVal && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+        var rawQuery = input.value.trim();
+        var q = rawQuery === currentText ? '' : rawQuery.toLowerCase();
+
+        var matches = masterOpts.filter(function (item) {
+            if (item.value === '') return false;
+            if (!matchesAncestor(item, deepest)) return false;
+            if (q !== '' && item.text.toLowerCase().indexOf(q) === -1) return false;
+            return true;
+        });
+
+        listEl.innerHTML = '';
+        if (matches.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'ro-combo-empty';
+            empty.textContent = q ? 'Tidak ada Akun / MAK cocok dengan "' + rawQuery + '".' : 'Tidak ada Akun / MAK pada filter ini.';
+            listEl.appendChild(empty);
+            return;
+        }
+
+        matches.forEach(function (item) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ro-combo-opt';
+            btn.setAttribute('role', 'option');
+            btn.textContent = item.text;
+            if (item.value === currentVal) btn.classList.add('is-selected');
+            if (item.value !== '' && item.value !== currentVal && selectedMap[item.value]) {
+                btn.disabled = true;
+                btn.title = 'Sudah dipilih di baris lain';
+            }
+            btn.addEventListener('mousedown', function (ev) {
+                ev.preventDefault();
+                if (btn.disabled) return;
+                sel.value = item.value;
+                input.value = item.text;
+                combo.classList.add('has-value');
+                combo.classList.remove('is-open');
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            listEl.appendChild(btn);
+        });
+    }
+
+    function syncComboDisplay(baris) {
+        var combo = baris.querySelector('.ro-combo');
+        var input = baris.querySelector('.ro-combo-input');
+        var sel = baris.querySelector('.ro');
+        if (!combo || !input || !sel) return;
+        var opt = sel.options[sel.selectedIndex];
+        if (sel.value !== '' && opt) {
+            input.value = opt.textContent;
+            combo.classList.add('has-value');
+        } else {
+            if (document.activeElement !== input) input.value = '';
+            combo.classList.remove('has-value');
+        }
+    }
+
+    function saring() {
+        var deepest = getDeepestAncestor();
+        var total = masterOpts.filter(function (item) {
+            return item.value !== '' && matchesAncestor(item, deepest);
+        }).length;
+        if (cariInfo) {
+            cariInfo.textContent = deepest
+                ? total + ' Akun / MAK sesuai filter.'
+                : total + ' Akun / MAK aktif tersedia.';
+        }
+
+        wadah.querySelectorAll('.item').forEach(function (baris) {
+            syncComboDisplay(baris);
+            var combo = baris.querySelector('.ro-combo');
+            if (combo && combo.classList.contains('is-open')) renderComboList(baris);
+        });
 
         hitungRingkasan();
     }
@@ -542,10 +641,50 @@
     }
 
     function pasang(baris) {
-        baris.querySelector('.ro').addEventListener('change', function () {
+        var sel = baris.querySelector('.ro');
+        var combo = baris.querySelector('.ro-combo');
+        var input = baris.querySelector('.ro-combo-input');
+        var clearBtn = baris.querySelector('.ro-combo-clear');
+
+        sel.addEventListener('change', function () {
             segarkan(baris);
             saring();
         });
+        if (combo && input) {
+            input.addEventListener('focus', function () {
+                wadah.querySelectorAll('.ro-combo.is-open').forEach(function (c) {
+                    if (c !== combo) c.classList.remove('is-open');
+                });
+                combo.classList.add('is-open');
+                renderComboList(baris);
+            });
+            input.addEventListener('input', function () {
+                combo.classList.add('is-open');
+                renderComboList(baris);
+            });
+            input.addEventListener('blur', function () {
+                setTimeout(function () {
+                    combo.classList.remove('is-open');
+                    syncComboDisplay(baris);
+                }, 120);
+            });
+            input.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape') {
+                    combo.classList.remove('is-open');
+                    syncComboDisplay(baris);
+                    input.blur();
+                }
+            });
+        }
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                sel.value = '';
+                input.value = '';
+                combo.classList.remove('has-value');
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                input.focus();
+            });
+        }
         baris.querySelector('.sesudah').addEventListener('input', hitungRingkasan);
         baris.querySelector('.hapus').addEventListener('click', function () {
             if (wadah.children.length <= 1) return;
@@ -553,13 +692,13 @@
             perbaruiTombolHapus();
             saring();
         });
+        syncComboDisplay(baris);
         segarkan(baris);
     }
 
     wadah.querySelectorAll('.item').forEach(pasang);
     perbaruiTombolHapus();
     saring();
-    cari.addEventListener('input', saring);
 
     document.getElementById('tambah').addEventListener('click', function () {
         var terakhir = wadah.lastElementChild;
@@ -571,6 +710,27 @@
         var selBaru = salin.querySelector('.ro');
         selBaru.name = 'item[' + n + '][ro_kro_id]';
         selBaru.value = '';
+        var comboBaru = salin.querySelector('.ro-combo');
+        var comboInBaru = salin.querySelector('.ro-combo-input');
+        var comboListBaru = salin.querySelector('.ro-combo-list');
+        if (comboBaru) comboBaru.classList.remove('is-open', 'has-value');
+        if (comboInBaru) comboInBaru.value = '';
+        if (comboListBaru) comboListBaru.innerHTML = '';
+        var detBaru = salin.querySelector('.detil-select');
+        if (detBaru) {
+            detBaru.name = 'item[' + n + '][ro_kro_detil_id]';
+            detBaru.innerHTML = '<option value="">Semua detail (total akun)</option>';
+            detBaru.style.display = 'none';
+        }
+        var blSebBaru = salin.querySelector('.blokir-sebelum');
+        if (blSebBaru) blSebBaru.value = '';
+        var blSesBaru = salin.querySelector('.blokir-sesudah');
+        if (blSesBaru) {
+            blSesBaru.name = 'item[' + n + '][blokir_sesudah]';
+            blSesBaru.value = '';
+        }
+        var blDiffBaru = salin.querySelector('.revisi-blokir-diff');
+        if (blDiffBaru) blDiffBaru.textContent = '0';
         var angka = salin.querySelector('.sesudah');
         angka.name = 'item[' + n + '][nominal_sesudah]';
         angka.value = '';
@@ -595,7 +755,8 @@
         saring();
         perbaruiTombolHapus();
         if (salin.scrollIntoView) salin.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        selBaru.focus();
+        if (comboInBaru) comboInBaru.focus();
+        else selBaru.focus();
     });
 
     form.addEventListener('submit', function (e) {
@@ -639,7 +800,6 @@
     }
 
     var detilMap = @json($detilMap);
-    var rfChain = ['rf-program', 'rf-kegiatan', 'rf-kro', 'rf-ro', 'rf-komponen'].map(function (id) { return document.getElementById(id); });
     function bindCascade(ids, onDone) {
         var els = ids.map(function (id) { return document.getElementById(id); });
         function step(idx) {
@@ -662,18 +822,7 @@
     }
 
     function filterAkunByAncestors() {
-        var deepest = '';
-        for (var i = rfChain.length - 1; i >= 0; i--) {
-            if (rfChain[i] && rfChain[i].value) { deepest = rfChain[i].value; break; }
-        }
-        wadah.querySelectorAll('.ro').forEach(function (sel) {
-            Array.from(sel.options).forEach(function (opt, idx) {
-                if (idx === 0) return;
-                var ancs = (opt.getAttribute('data-ancestors') || '').split(',');
-                var show = !deepest || ancs.indexOf(deepest) !== -1;
-                opt.hidden = !show;
-            });
-        });
+        saring();
     }
 
     function populateDetil(row) {
@@ -763,7 +912,6 @@
         btnResetRf.addEventListener('click', function () {
             rfChain.forEach(function (el) { if (el) el.value = ''; });
             filterAkunByAncestors();
-            if (cari) { cari.value = ''; cari.dispatchEvent(new Event('input')); }
         });
     }
 })();

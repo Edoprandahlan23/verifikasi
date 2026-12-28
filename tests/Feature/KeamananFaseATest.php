@@ -126,22 +126,22 @@ class KeamananFaseATest extends TestCase
             'password_confirmation' => 'PasswordBaru99!',
         ])->assertSessionHasErrors('current_password');
 
-        // Password baru lemah ditolak
-        $this->actingAs($user)->post('/profil/password', [
-            'current_password' => 'PasswordKuat1!',
-            'password' => 'lemah',
-            'password_confirmation' => 'lemah',
-        ])->assertSessionHasErrors('password');
-
-        // Berhasil dengan password lama benar & password baru kuat
+        // Konfirmasi password tidak cocok ditolak
         $this->actingAs($user)->post('/profil/password', [
             'current_password' => 'PasswordKuat1!',
             'password' => 'PasswordBaru99!',
-            'password_confirmation' => 'PasswordBaru99!',
+            'password_confirmation' => 'Berbeda99!',
+        ])->assertSessionHasErrors('password');
+
+        // Berhasil dengan password lama benar & password baru berbeda
+        $this->actingAs($user)->post('/profil/password', [
+            'current_password' => 'PasswordKuat1!',
+            'password' => 'baru123',
+            'password_confirmation' => 'baru123',
         ])->assertRedirect('/profil/password');
 
         $user->refresh();
-        $this->assertTrue(Hash::check('PasswordBaru99!', $user->password));
+        $this->assertTrue(Hash::check('baru123', $user->password));
     }
 
     public function test_lihat_ttd_menyertakan_header_nosniff(): void

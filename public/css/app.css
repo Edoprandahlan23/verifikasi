@@ -101,7 +101,7 @@ a:hover { text-decoration: underline; }
     overflow: hidden;
     box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.28);
     transform-origin: left top;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
 }
 
 .brand {
@@ -300,8 +300,9 @@ a:hover { text-decoration: underline; }
 
 .topbar {
     height: 64px;
-    background: rgba(255, 255, 255, .92);
-    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, .9);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     padding: 0 28px;
     display: flex;
     align-items: center;
@@ -1089,6 +1090,14 @@ table.tbl .nomor { font-weight: 700; white-space: nowrap; }
 /* ===== Motion & Interactive Upgrade (DESIGN.md) ===== */
 @keyframes fade-up {
     from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes modal-pop {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
     to { opacity: 1; transform: none; }
 }
 @keyframes fade-out {
@@ -2510,6 +2519,7 @@ button.who:focus-visible {
     align-items: center;
     justify-content: center;
     padding: 20px;
+    animation: backdrop-in 140ms var(--ease-out);
 }
 .modal-dialog {
     width: 100%;
@@ -2519,6 +2529,7 @@ button.who:focus-visible {
     padding: 0;
     box-shadow: 0 20px 50px rgba(15, 23, 42, .28);
     margin: 0;
+    animation: modal-pop 220ms var(--ease-out);
 }
 .modal-dialog-sm {
     max-width: 520px;
@@ -2555,6 +2566,20 @@ button.who:focus-visible {
     align-items: center;
     justify-content: center;
     flex: none;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.modal-close:hover {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+.modal-close:active {
+    transform: scale(.92);
+}
+.ico-btn:active,
+.rkakl-add-card > summary.rkakl-add-summary:active,
+.page-back:active {
+    transform: scale(.95);
 }
 .modal-body {
     padding: 18px 22px;

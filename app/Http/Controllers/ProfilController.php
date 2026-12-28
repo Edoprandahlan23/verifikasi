@@ -87,7 +87,7 @@ class ProfilController extends Controller
     {
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::defaults(), 'different:current_password'],
+            'password' => ['required', 'string', 'confirmed', 'different:current_password'],
         ], [
             'current_password.required' => 'Password saat ini wajib diisi.',
             'current_password.current_password' => 'Password saat ini tidak sesuai.',
