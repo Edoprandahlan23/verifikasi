@@ -7,7 +7,25 @@
 <div class="page-head">
     <div>
         <h2 class="h2">Validasi Void Pos RKAKL</h2>
-        <p class="muted">Setelah disetujui, pos anggaran tidak dapat dipakai untuk transaksi baru dan tidak tampil pada Pembayaran Bendahara.</p>
+        <p class="muted">Setelah disetujui, pos anggaran berstatus <b>Sukses Void</b> dan menjadi arsip tetap.</p>
+    </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:14px;">
+    <div class="kpi-card" data-reveal>
+        <div class="kpi-top"><span class="kpi-label">Jumlah Void Proses</span></div>
+        <div class="kpi-val">{{ $jumlahVoidProses ?? $menunggu->count() }}</div>
+        <div class="kpi-foot"><span>Menunggu validasi PPK</span></div>
+    </div>
+    <div class="kpi-card" data-reveal>
+        <div class="kpi-top"><span class="kpi-label">Nilai Void Proses</span></div>
+        <div class="kpi-val" style="font-size:22px;font-variant-numeric:tabular-nums;">{{ $rupiah($nilaiVoidProses ?? 0) }}</div>
+        <div class="kpi-foot"><span>Total pagu yang diajukan void</span></div>
+    </div>
+    <div class="kpi-card" data-reveal>
+        <div class="kpi-top"><span class="kpi-label">Selesai</span></div>
+        <div class="kpi-val">{{ $jumlahSelesai ?? 0 }}</div>
+        <div class="kpi-foot"><span>Berstatus Sukses Void</span></div>
     </div>
 </div>
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -19,6 +20,7 @@ class PaketPengadaan extends Model
         'pagu_paket' => 'decimal:2',
         'nilai_hps' => 'decimal:2',
         'nilai_kontrak' => 'decimal:2',
+        'dikecualikan' => 'boolean',
     ];
 
     public function roKro(): BelongsTo
@@ -34,6 +36,25 @@ class PaketPengadaan extends Model
     public function pengajuan(): HasMany
     {
         return $this->hasMany(Pengajuan::class, 'paket_id');
+    }
+
+    public function detils(): BelongsToMany
+    {
+        return $this->belongsToMany(RoKroDetil::class, 'paket_ro_kro_detil', 'paket_id', 'ro_kro_detil_id')
+            ->withPivot('pagu_alokasi')
+            ->withTimestamps();
+    }
+
+    public function logs(): HasMany
+    {
+        return $this->hasMany(PaketPengadaanLog::class, 'paket_id')->orderByDesc('id');
+    }
+
+    public function nilaiRealisasi(): float
+    {
+        return (float) ($this->relationLoaded('pengajuan')
+            ? $this->pengajuan->sum('nominal')
+            : $this->pengajuan()->sum('nominal'));
     }
 
     /**

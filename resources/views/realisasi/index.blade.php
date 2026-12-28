@@ -3,14 +3,46 @@
 @section('title', 'Realisasi Pengadaan')
 
 @section('content')
-@php $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.'); @endphp
+@php
+    $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    $dokMap = [];
+    foreach ($realisasiRows as $r) {
+        $dokMap[$r->id] = [
+            'id' => $r->id,
+            'nomor' => $r->nomor_transaksi,
+            'tanggal' => $r->tanggal_transaksi?->format('d/m/Y') ?? '-',
+            'jenis' => $r->jenis?->nama ?? '-',
+            'paket' => $r->paket?->nama ?? '-',
+            'mak' => $r->paket?->roKro?->kode ?? '-',
+            'nama' => $r->nama_transaksi,
+            'uraian' => $r->uraian ?: '',
+            'nominal_raw' => (float) $r->nominal,
+            'nominal' => $rupiah($r->nominal),
+            'penyedia' => $r->penyedia?->nama ?? '-',
+            'nomor_bukti' => $r->nomor_bukti ?: '',
+            'tanggal_bukti' => $r->tanggal_bukti?->format('Y-m-d') ?? '',
+            'nota_url' => route('realisasi.nota', $r),
+            'update_url' => route('realisasi.update', $r),
+            'verif_url' => $r->pengajuan_id ? route('pengajuan.show', $r->pengajuan_id) : null,
+            'status' => $r->statusLabel(),
+        ];
+    }
+@endphp
+
 <div class="page-head">
     <div>
         <h2 class="h2">Realisasi Pengadaan</h2>
-        <p class="muted">Setiap realisasi otomatis menjadi pengajuan pada Lembar Verifikasi dan mengikuti tahapannya.</p>
+        <p class="muted">Pencatatan transaksi realisasi pengadaan, penomoran otomatis per jenis, dan cetak Nota Pembayaran PDF.</p>
     </div>
-    <button type="button" class="btn btn-gold" onclick="document.getElementById('modal-realisasi').style.display='flex'">+ Tambah Realisasi Pengadaan</button>
+    <button type="button" class="btn btn-gold" onclick="document.getElementById('modal-realisasi').style.display='flex'">+ Tambah Realisasi</button>
 </div>
+
+@if (session('nota_url'))
+    <div class="note-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span>Realisasi berhasil disimpan. Nota Pembayaran siap dicetak.</span>
+        <a class="btn btn-navy btn-sm" href="{{ session('nota_url') }}" target="_blank">Buka Nota Pembayaran (PDF)</a>
+    </div>
+@endif
 
 <div class="stats">
     <div class="stat">
@@ -30,225 +62,321 @@
     </div>
 </div>
 
-<div id="modal-realisasi" class="modal-backdrop" style="display:{{ $errors->any() ? 'flex' : 'none' }};" onclick="if(event.target===this) this.style.display='none'">
-<div class="card modal-dialog modal-dialog-lg">
-    <div class="modal-handle" aria-hidden="true"></div>
-    <div class="modal-head">
-        <div>
-            <div class="card-title" style="margin:0;">Input Realisasi Pengadaan</div>
-            <p class="card-sub" style="margin:2px 0 0;">Pilih paket RUP dan lengkapi detail transaksi realisasi.</p>
-        </div>
-        <button type="button" class="modal-close" onclick="document.getElementById('modal-realisasi').style.display='none'" title="Tutup" aria-label="Tutup">&times;</button>
-    </div>
-    <div class="modal-split">
-        <form method="POST" action="{{ route('pengajuan.store') }}" class="modal-split-main">
-            @csrf
-            @include('partials.form-errors', ['modal' => true])
-            <div class="field">
-                <label class="lbl" for="paket_id">Paket RUP</label>
-                <select class="in @error('paket_id') is-invalid @enderror" id="paket_id" name="paket_id" required>
-                    <option value="">-- Pilih Paket RUP --</option>
-                    @foreach ($paketList as $pk)
-                        <option value="{{ $pk['id'] }}"
-                            data-pagu="{{ $pk['pagu'] }}"
-                            data-terpakai="{{ $pk['terpakai'] }}"
-                            data-sisa="{{ $pk['sisa'] }}"
-                            data-mak="{{ $pk['mak'] }}"
-                            @selected((string) old('paket_id') === (string) $pk['id'])>
-                            {{ $pk['kode_rup'] }} — {{ $pk['nama'] }} ({{ $pk['mak'] }})
-                        </option>
-                    @endforeach
-                </select>
-                @error('paket_id') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-grid-2">
-                <div class="field">
-                    <label class="lbl" for="jenis_id">Jenis Pertanggungjawaban</label>
-                    <select class="in @error('jenis_id') is-invalid @enderror" id="jenis_id" name="jenis_id" required>
-                        <option value="">-- Pilih Jenis --</option>
-                        @foreach ($jenisList as $j)
-                            <option value="{{ $j->id }}" @selected((string) old('jenis_id') === (string) $j->id)>{{ $j->nama }}</option>
-                        @endforeach
-                    </select>
-                    @error('jenis_id') <div class="field-error">{{ $message }}</div> @enderror
-                </div>
-                <div class="field">
-                    <label class="lbl" for="nomor">Nomor Pengajuan</label>
-                    <input class="in @error('nomor') is-invalid @enderror" id="nomor" name="nomor" value="{{ old('nomor') }}" maxlength="80" required placeholder="Contoh: LS-100">
-                    @error('nomor') <div class="field-error">{{ $message }}</div> @enderror
-                </div>
-            </div>
-
-            <div class="field">
-                <label class="lbl" for="uraian">Nama Transaksi</label>
-                <input class="in @error('uraian') is-invalid @enderror" id="uraian" name="uraian" value="{{ old('uraian') }}" maxlength="255" required placeholder="Contoh: Pembayaran WiFi bulan Januari">
-                @error('uraian') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <details class="hps-box">
-                <summary class="hps-summary">
-                    + Hitung Rincian HPS (<span id="hps-format-label">Pilih Paket RUP</span>)
-                </summary>
-                <div class="hps-body">
-                    <div id="hps-rows" class="hps-rows"></div>
-                    <div class="hps-controls">
-                        <div class="hps-controls-group">
-                            <button type="button" class="btn btn-outline btn-sm" id="btn-hps-add">+ Baris</button>
-                            <select class="in sm" id="hps-ppn">
-                                <option value="include">Sudah Include PPN</option>
-                                <option value="exclude">+ PPN 11%</option>
-                            </select>
-                        </div>
-                        <div class="hps-controls-group">
-                            <span class="hps-total">Total HPS: <b id="hps-total">Rp 0</b></span>
-                            <button type="button" class="btn btn-navy btn-sm" id="btn-hps-pakai">Pakai ke Nominal</button>
-                        </div>
-                    </div>
-                </div>
-            </details>
-
-            <div class="form-grid-2">
-                <div class="field">
-                    <label class="lbl" for="nominal">Nominal Realisasi (Rp)</label>
-                    <input class="in rupiah-input @error('nominal') is-invalid @enderror" id="nominal" type="text" inputmode="numeric" name="nominal" value="{{ old('nominal') ? number_format((float) old('nominal'), 0, ',', '.') : '' }}" required placeholder="Contoh: 1.500.000">
-                    @error('nominal') <div class="field-error">{{ $message }}</div> @enderror
-                </div>
-                <div class="field">
-                    <label class="lbl" for="pelaksana">Pelaksana / Penyedia</label>
-                    <input class="in @error('pelaksana') is-invalid @enderror" id="pelaksana" name="pelaksana" list="penyedia-datalist" value="{{ old('pelaksana') }}" maxlength="150" placeholder="Cari dari Master Penyedia…">
-                    @error('pelaksana') <div class="field-error">{{ $message }}</div> @enderror
-                    <datalist id="penyedia-datalist">
-                        @foreach ($penyediaList as $pen)
-                            <option value="{{ $pen->nama }}"></option>
-                        @endforeach
-                    </datalist>
-                </div>
-            </div>
-
-            <input type="hidden" id="mak_input" name="mak" value="{{ old('mak') }}">
-            <button class="btn btn-navy btn-block" type="submit">Simpan &amp; Buat Lembar Verifikasi</button>
-        </form>
-        <div class="modal-split-aside">
-            <div>
-                <div class="card-title">Sisa Pagu / Anggaran</div>
-                <p class="card-sub">Otomatis terhitung saat paket RUP dipilih</p>
-                <div class="pagu-summary">
-                    <div>
-                        <div class="pagu-summary-label">Total Pagu Paket</div>
-                        <div class="pagu-summary-val" id="info-pagu">Rp 0</div>
-                    </div>
-                    <div>
-                        <div class="pagu-summary-label">Sudah Direalisasikan</div>
-                        <div class="pagu-summary-val is-muted" id="info-terpakai">Rp 0</div>
-                    </div>
-                    <hr class="pagu-summary-divider">
-                    <div>
-                        <div class="pagu-summary-label">Sisa Pagu Tersedia</div>
-                        <div class="pagu-summary-val is-ok" id="info-sisa">Rp 0</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-</div>
-
 <div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
-            <thead><tr><th>Nomor</th><th>Nama Transaksi</th><th>Paket / RO-KRO</th><th class="r">Nominal</th><th>Informasi Proses</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Nomor Transaksi</th>
+                    <th>Tanggal Transaksi</th>
+                    <th>Jenis Transaksi</th>
+                    <th>Nama Transaksi</th>
+                    <th>Akun/MAK</th>
+                    <th class="r">Nominal</th>
+                    <th>Status</th>
+                    <th class="r">Aksi</th>
+                </tr>
+            </thead>
             <tbody>
-                @forelse ($transaksi as $p)
+                @forelse ($realisasiRows as $r)
                     <tr>
-                        <td class="nomor">{{ $p->nomor }}</td>
-                        <td>{{ $p->uraian }}</td>
-                        <td>{{ $p->paket->nama ?? '-' }}<br><span class="muted">{{ $p->paket->roKro->kode ?? '' }}</span></td>
-                        <td class="r">{{ $rupiah($p->nominal) }}</td>
-                        <td>{{ $p->posisiTeks() }}</td>
-                        <td class="r"><a class="btn btn-navy btn-sm" href="{{ route('pengajuan.show', $p) }}">Detail</a></td>
+                        <td class="nomor">{{ $r->nomor_transaksi }}</td>
+                        <td>{{ $r->tanggal_transaksi?->format('d/m/Y') }}</td>
+                        <td>{{ $r->jenis?->nama ?? '-' }}</td>
+                        <td>{{ $r->nama_transaksi }}</td>
+                        <td>{{ $r->paket?->roKro?->kode ?? '-' }}</td>
+                        <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($r->nominal) }}</td>
+                        <td><span class="badge {{ $r->statusLabel() === 'Selesai' ? 'selesai' : ($r->statusLabel() === 'Dikembalikan' ? 'dikembalikan' : 'proses') }}">{{ $r->statusLabel() }}</span></td>
+                        <td class="r">
+                            <div class="row-actions" style="justify-content:flex-end;">
+                                @if ($r->pengajuan_id)
+                                    <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $r->pengajuan_id) }}">Detail</a>
+                                @endif
+                                <button type="button" class="btn btn-navy btn-sm" onclick="bukaModalDok({{ $r->id }})">Dok</button>
+                                @if ($r->bolehDihapus())
+                                    <form method="POST" action="{{ route('realisasi.destroy', $r) }}" onsubmit="return confirm('Hapus realisasi {{ $r->nomor_transaksi }}? Nomor urut akan dapat dipakai lagi.');" style="display:inline;margin:0;">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="empty">Belum ada realisasi.</td></tr>
                 @endforelse
+
+                @foreach ($transaksi as $p)
+                    <tr>
+                        <td class="nomor">{{ $p->nomor }}</td>
+                        <td>{{ $p->created_at?->format('d/m/Y') }}</td>
+                        <td>{{ $p->jenis?->nama ?? '-' }}</td>
+                        <td>{{ \Illuminate\Support\Str::limit($p->uraian, 50) }}</td>
+                        <td>{{ $p->paket?->roKro?->kode ?? '-' }}</td>
+                        <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($p->nominal) }}</td>
+                        <td><span class="badge {{ $p->status === 'selesai' ? 'selesai' : ($p->status === 'dikembalikan' ? 'dikembalikan' : 'proses') }}">{{ $p->posisiTeks() }}</span></td>
+                        <td class="r">
+                            <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $p) }}">Detail</a>
+                        </td>
+                    </tr>
+                @endforeach
+
+                @if ($realisasiRows->isEmpty() && $transaksi->isEmpty())
+                    <tr><td colspan="8" class="empty">Belum ada transaksi realisasi pengadaan.</td></tr>
+                @endif
             </tbody>
         </table>
     </div>
 </div>
 
+{{-- Modal Tambah Realisasi --}}
+<div id="modal-realisasi" class="modal-backdrop rkakl-modal" style="display:{{ $errors->any() ? 'flex' : 'none' }};" onclick="if(event.target===this) this.style.display='none'">
+    <div class="card modal-dialog" style="max-width:760px;width:100%;max-height:90vh;overflow-y:auto;margin:0;">
+        <div class="modal-head" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h3 class="card-title" style="margin:0;">Tambah Realisasi Pengadaan</h3>
+                <p class="muted" style="font-size:12.5px;margin:2px 0 0;">Pilih Jenis Pertanggungjawaban terlebih dahulu untuk membentuk Nomor Transaksi otomatis.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-realisasi').style.display='none'">&times;</button>
+        </div>
+
+        <form method="POST" action="{{ route('realisasi.store') }}" id="formRealisasi">
+            @csrf
+            <div class="form-grid-2">
+                <div class="field">
+                    <label class="lbl" for="r-jenis">Jenis Pertanggungjawaban</label>
+                    <select class="in" id="r-jenis" name="jenis_id" required>
+                        <option value="">-- Pilih Jenis --</option>
+                        @foreach ($jenisList as $j)
+                            <option value="{{ $j->id }}" data-nomor="{{ $j->nomor_berikut }}" data-aturan="{{ $j->aturan_filter_auto }}">{{ $j->nama }} ({{ $j->prefix_auto }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="lbl" for="r-nomor">Nomor Transaksi (Otomatis)</label>
+                    <input class="in" id="r-nomor" type="text" readonly placeholder="Pilih jenis dahulu..." style="font-weight:700;">
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="lbl" for="r-paket-cari">Cari Paket / RUP (keyword)</label>
+                <input class="in" id="r-paket-cari" type="text" placeholder="Ketik kode RUP / nama paket..." style="margin-bottom:6px;">
+                <select class="in" id="r-paket" name="paket_id" required>
+                    <option value="">-- Pilih Paket / RUP --</option>
+                    @foreach ($paketList as $pk)
+                        <option value="{{ $pk['id'] }}" data-sisa="{{ $pk['sisa'] }}" data-dikecualikan="{{ $pk['dikecualikan'] ? '1' : '0' }}" data-kode-akun="{{ $pk['kode_akun'] }}" data-text="{{ mb_strtolower($pk['kode_rup'].' '.$pk['nama'].' '.$pk['mak']) }}">
+                            {{ $pk['kode_rup'] }} — {{ $pk['nama'] }} (Sisa: {{ $rupiah($pk['sisa']) }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label class="lbl" for="r-tanggal">Tanggal Transaksi</label>
+                    <input class="in" id="r-tanggal" type="date" name="tanggal_transaksi" value="{{ now()->toDateString() }}" required>
+                </div>
+                <div class="field">
+                    <label class="lbl" for="r-penyedia">Pelaksana / Penyedia</label>
+                    <select class="in" id="r-penyedia" name="penyedia_id">
+                        <option value="">-- Pilih Penyedia (opsional) --</option>
+                        @foreach ($penyediaList as $py)
+                            <option value="{{ $py->id }}">{{ $py->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="lbl" for="r-nama">Nama Transaksi</label>
+                <input class="in" id="r-nama" name="nama_transaksi" maxlength="255" required placeholder="Mis. Pembelian perlengkapan gedung / Pemeliharaan ruang kerja">
+            </div>
+
+            <div class="field">
+                <label class="lbl" for="r-uraian">Uraian / Deskripsi Transaksi</label>
+                <textarea class="in" id="r-uraian" name="uraian" rows="2" maxlength="2000"></textarea>
+            </div>
+
+            <div class="field" style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;cursor:pointer;">
+                        <input type="checkbox" id="r-pakai-hps" name="pakai_hps" value="1">
+                        Hitung Rincian HPS
+                    </label>
+                    <select class="in" id="r-mode-ppn" name="mode_ppn" style="width:auto;min-width:170px;">
+                        <option value="include">Sudah Include PPN</option>
+                        <option value="tambah_11">+ PPN 11%</option>
+                        <option value="none">Tanpa PPN</option>
+                    </select>
+                </div>
+                <div id="r-rincian-wrap" style="margin-bottom:8px;">
+                    <div id="r-rincian-rows">
+                        <div class="form-grid-2" style="grid-template-columns:1.6fr 70px 75px 120px;gap:6px;margin-bottom:6px;">
+                            <input class="in" name="rincian[0][keterangan]" placeholder="Keterangan / Item">
+                            <input class="in r-qty" type="number" step="0.01" min="0" name="rincian[0][jumlah]" value="1" placeholder="Jml">
+                            <input class="in" name="rincian[0][satuan]" placeholder="Satuan">
+                            <input class="in r-tot" type="number" step="0.01" min="0" name="rincian[0][total]" placeholder="Total (Rp)">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnTambahRincian">+ Baris Rincian</button>
+                </div>
+                <div class="field" style="margin:0;">
+                    <label class="lbl" for="r-nominal">Nominal Realisasi (Rp)</label>
+                    <input class="in" id="r-nominal" type="number" step="0.01" min="0" name="nominal" required placeholder="0" style="font-weight:700;">
+                    <div class="hint" id="r-ppn-info"></div>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label class="lbl" for="r-nomor-bukti">Nomor Bukti / Dokumen</label>
+                    <input class="in" id="r-nomor-bukti" name="nomor_bukti" maxlength="120" placeholder="Mis. 12/GAP/III/2027">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="r-tgl-bukti">Tanggal Bukti / Dokumen</label>
+                    <input class="in" id="r-tgl-bukti" type="date" name="tanggal_bukti">
+                </div>
+            </div>
+
+            <div class="field" style="border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff8eb;">
+                <div style="margin-bottom:8px;">
+                    <div style="font-weight:600;font-size:13px;margin-bottom:4px;">1. Apakah transaksi ini memerlukan Lembar verifikasi?</div>
+                    <label style="margin-right:16px;cursor:pointer;"><input type="radio" name="perlu_lembar_verifikasi" value="1" class="r-tanya" required> YA</label>
+                    <label style="cursor:pointer;"><input type="radio" name="perlu_lembar_verifikasi" value="0" class="r-tanya" required> TIDAK</label>
+                </div>
+                <div>
+                    <div style="font-weight:600;font-size:13px;margin-bottom:4px;">2. Apakah transaksi ini memerlukan dokumen BAHP/BAST/BAP/Kwitansi?</div>
+                    <label style="margin-right:16px;cursor:pointer;"><input type="radio" name="perlu_dokumen_bast" value="1" class="r-tanya" required> YA</label>
+                    <label style="cursor:pointer;"><input type="radio" name="perlu_dokumen_bast" value="0" class="r-tanya" required> TIDAK</label>
+                </div>
+            </div>
+
+            <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;padding:8px 0 0;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-realisasi').style.display='none'">Batal</button>
+                <button type="submit" class="btn btn-navy" id="btnSimpanNota" disabled>Simpan dan Buat Nota</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Dok (Detail + Edit + Nota PDF) --}}
+<div id="modalDokRealisasi" class="modal-backdrop rkakl-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-dialog card" style="max-width:540px;width:100%;margin:0;">
+        <div class="modal-head" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="card-title" style="margin:0;">Dokumen Realisasi</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modalDokRealisasi').style.display='none';">&times;</button>
+        </div>
+        <div id="dokInfoBox" style="font-size:13px;margin-bottom:12px;"></div>
+        <form method="POST" id="formEditDok" action="">
+            @csrf @method('PUT')
+            <div class="field">
+                <label class="lbl" for="ed-nama">Nama Transaksi</label>
+                <input class="in" id="ed-nama" name="nama_transaksi" required>
+            </div>
+            <div class="field">
+                <label class="lbl" for="ed-nominal">Nominal (Rp)</label>
+                <input class="in" id="ed-nominal" type="number" step="0.01" min="0" name="nominal" required>
+            </div>
+            <div class="form-grid-2">
+                <div class="field">
+                    <label class="lbl" for="ed-bukti">Nomor Bukti</label>
+                    <input class="in" id="ed-bukti" name="nomor_bukti">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="ed-tgl-bukti">Tanggal Bukti</label>
+                    <input class="in" id="ed-tgl-bukti" type="date" name="tanggal_bukti">
+                </div>
+            </div>
+            <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:0;">
+                <a id="dokNotaBtn" class="btn btn-gold" href="#" target="_blank">Nota (PDF)</a>
+                <button type="submit" class="btn btn-navy">Edit / Simpan</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modalDokRealisasi').style.display='none';">Tutup</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+var dokMap = @json($dokMap);
+function bukaModalDok(id) {
+    var d = dokMap[id];
+    if (!d) return;
+    document.getElementById('dokInfoBox').innerHTML =
+        '<b>' + d.nomor + '</b> &middot; ' + d.jenis + ' (' + d.status + ')<br>'
+        + '<span class="muted">Paket: ' + d.paket + ' | MAK: ' + d.mak + ' | Penyedia: ' + d.penyedia + '</span>';
+    document.getElementById('formEditDok').action = d.update_url;
+    document.getElementById('ed-nama').value = d.nama;
+    document.getElementById('ed-nominal').value = d.nominal_raw;
+    document.getElementById('ed-bukti').value = d.nomor_bukti;
+    document.getElementById('ed-tgl-bukti').value = d.tanggal_bukti;
+    document.getElementById('dokNotaBtn').href = d.nota_url;
+    document.getElementById('modalDokRealisasi').style.display = 'flex';
+}
 (function () {
-    const sel = document.getElementById('paket_id');
-    const fmt = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-    function updatePagu() {
-        const opt = sel.options[sel.selectedIndex];
-        if (!opt || !opt.value) {
-            document.getElementById('info-pagu').textContent = 'Rp 0';
-            document.getElementById('info-terpakai').textContent = 'Rp 0';
-            document.getElementById('info-sisa').textContent = 'Rp 0';
-            document.getElementById('mak_input').value = '';
-            return;
-        }
-        document.getElementById('info-pagu').textContent = fmt(opt.dataset.pagu);
-        document.getElementById('info-terpakai').textContent = fmt(opt.dataset.terpakai);
-        document.getElementById('info-sisa').textContent = fmt(opt.dataset.sisa);
-        document.getElementById('mak_input').value = opt.dataset.mak || '';
-        updateHpsFormat(opt.dataset.mak || '');
-    }
+    const jSel = document.getElementById('r-jenis');
+    const nIn = document.getElementById('r-nomor');
+    const pCari = document.getElementById('r-paket-cari');
+    const pSel = document.getElementById('r-paket');
+    const btnSimpan = document.getElementById('btnSimpanNota');
+    const hpsChk = document.getElementById('r-pakai-hps');
+    const ppnSel = document.getElementById('r-mode-ppn');
+    const nomIn = document.getElementById('r-nominal');
+    const ppnInfo = document.getElementById('r-ppn-info');
+    const rowsWrap = document.getElementById('r-rincian-rows');
+    let rowIdx = 1;
 
-    const hpsLabel = document.getElementById('hps-format-label');
-    const hpsRows = document.getElementById('hps-rows');
-    const hpsPpn = document.getElementById('hps-ppn');
-    const hpsTotalEl = document.getElementById('hps-total');
-    let hpsTotalVal = 0;
-
-    function updateHpsFormat(mak) {
-        if (!mak) { hpsLabel.textContent = 'Pilih Paket RUP'; return; }
-        if (mak.startsWith('521213') || mak.startsWith('524')) {
-            hpsLabel.textContent = 'Format Honor / Perjadin (Org × Kgt × Tarif SBM)';
-            hpsPpn.value = 'include';
-        } else if (mak.startsWith('53')) {
-            hpsLabel.textContent = 'Format Belanja Modal (Vol × Harga Satuan + PPN)';
-        } else {
-            hpsLabel.textContent = 'Format Belanja Barang (Vol × Satuan × Harga + PPN)';
-        }
-    }
-
-    function calcHps() {
-        let sub = 0;
-        hpsRows.querySelectorAll('.hps-row').forEach(r => {
-            const v = parseFloat(r.querySelector('.hps-vol').value || 0);
-            const h = parseFloat((r.querySelector('.hps-hrg').value || '').replace(/\D/g, '') || 0);
-            sub += v * h;
+    function filterPaket() {
+        const kw = (pCari.value || '').toLowerCase().trim();
+        const optJ = jSel.options[jSel.selectedIndex];
+        const aturan = optJ ? (optJ.dataset.aturan || 'semua') : 'semua';
+        Array.from(pSel.options).forEach(function (o, idx) {
+            if (idx === 0) return;
+            let ok = !kw || (o.dataset.text || '').indexOf(kw) !== -1;
+            const kode = String(o.dataset.kodeAkun || '');
+            if (ok && aturan === 'dikecualikan') ok = o.dataset.dikecualikan === '1';
+            else if (ok && aturan === 'perjadin') ok = kode.indexOf('524111') === 0 || kode.indexOf('52411') === 0;
+            else if (ok && aturan === 'transport_lokal') ok = kode.indexOf('524113') === 0;
+            o.hidden = !ok;
         });
-        hpsTotalVal = Math.round(hpsPpn.value === 'exclude' ? sub * 1.11 : sub);
-        hpsTotalEl.textContent = fmt(hpsTotalVal);
     }
-
-    function addHpsRow() {
-        const div = document.createElement('div');
-        div.className = 'hps-row';
-        div.innerHTML = '<input class="in sm hps-uraian" placeholder="Uraian item">'
-            + '<input class="in sm hps-vol" type="number" min="1" value="1" placeholder="Vol">'
-            + '<input class="in sm hps-sat" placeholder="Satuan" value="Pkt">'
-            + '<input class="in sm rupiah-input hps-hrg" type="text" inputmode="numeric" placeholder="Harga (Rp)">'
-            + '<button type="button" class="btn btn-outline btn-sm hps-del" onclick="this.parentElement.remove();" aria-label="Hapus baris">&times;</button>';
-        div.querySelectorAll('input').forEach(i => i.addEventListener('input', calcHps));
-        div.querySelector('button').addEventListener('click', () => setTimeout(calcHps, 10));
-        hpsRows.appendChild(div);
-    }
-
-    document.getElementById('btn-hps-add').addEventListener('click', addHpsRow);
-    hpsPpn.addEventListener('change', calcHps);
-    document.getElementById('btn-hps-pakai').addEventListener('click', function () {
-        if (hpsTotalVal > 0) {
-            const nom = document.getElementById('nominal');
-            nom.value = String(hpsTotalVal).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-        }
+    jSel.addEventListener('change', function () {
+        const opt = jSel.options[jSel.selectedIndex];
+        nIn.value = opt ? (opt.dataset.nomor || '') : '';
+        filterPaket();
     });
-    addHpsRow();
-    sel.addEventListener('change', updatePagu);
-    updatePagu();
+    pCari.addEventListener('input', filterPaket);
+
+    function hitungTotal() {
+        let sub = 0;
+        rowsWrap.querySelectorAll('.r-tot').forEach(function (el) { sub += Number(el.value || 0); });
+        if (sub > 0) {
+            const tambahPpn = hpsChk.checked && ppnSel.value === 'tambah_11';
+            const ppn = tambahPpn ? Math.round(sub * 0.11) : 0;
+            nomIn.value = sub + ppn;
+            ppnInfo.textContent = tambahPpn ? ('Subtotal: Rp ' + sub.toLocaleString('id-ID') + ' + PPN 11%: Rp ' + ppn.toLocaleString('id-ID')) : '';
+        }
+    }
+    rowsWrap.addEventListener('input', hitungTotal);
+    hpsChk.addEventListener('change', hitungTotal);
+    ppnSel.addEventListener('change', hitungTotal);
+
+    document.getElementById('btnTambahRincian').addEventListener('click', function () {
+        const div = document.createElement('div');
+        div.className = 'form-grid-2';
+        div.style.cssText = 'grid-template-columns:1.6fr 70px 75px 120px;gap:6px;margin-bottom:6px;';
+        div.innerHTML = '<input class="in" name="rincian[' + rowIdx + '][keterangan]" placeholder="Keterangan / Item">'
+            + '<input class="in r-qty" type="number" step="0.01" min="0" name="rincian[' + rowIdx + '][jumlah]" value="1" placeholder="Jml">'
+            + '<input class="in" name="rincian[' + rowIdx + '][satuan]" placeholder="Satuan">'
+            + '<input class="in r-tot" type="number" step="0.01" min="0" name="rincian[' + rowIdx + '][total]" placeholder="Total (Rp)">';
+        rowsWrap.appendChild(div);
+        rowIdx++;
+    });
+
+    function cekPertanyaan() {
+        const q1 = document.querySelector('input[name="perlu_lembar_verifikasi"]:checked');
+        const q2 = document.querySelector('input[name="perlu_dokumen_bast"]:checked');
+        btnSimpan.disabled = !(q1 && q2);
+    }
+    document.querySelectorAll('.r-tanya').forEach(function (r) { r.addEventListener('change', cekPertanyaan); });
 })();
 </script>
 @endsection

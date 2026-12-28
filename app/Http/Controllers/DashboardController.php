@@ -108,6 +108,24 @@ class DashboardController extends Controller
             $nilaiSelesai = (float) (clone $selesaiQuery)->sum('nominal');
         }
 
+        $strukturAnggaran = null;
+        if ($user->peran === 'staf_ppk') {
+            $akunAktif = RoKro::where('status', 'aktif')->where('level', 'akun')->daun()->get(['kode', 'pagu']);
+            $mak52 = (float) $akunAktif->filter(fn ($r) => str_starts_with($r->kode, '52'))->sum('pagu');
+            $mak53 = (float) $akunAktif->filter(fn ($r) => str_starts_with($r->kode, '53'))->sum('pagu');
+            $mak56 = (float) $akunAktif->filter(fn ($r) => str_starts_with($r->kode, '56'))->sum('pagu');
+            $mak57 = (float) $akunAktif->filter(fn ($r) => str_starts_with($r->kode, '57'))->sum('pagu');
+            $makLain = (float) $akunAktif->filter(fn ($r) => str_starts_with($r->kode, '54') || str_starts_with($r->kode, '55') || str_starts_with($r->kode, '58'))->sum('pagu');
+            $strukturAnggaran = [
+                'total' => $mak52 + $mak53 + $mak56 + $mak57 + $makLain,
+                'mak52' => $mak52,
+                'mak53' => $mak53,
+                'mak57' => $mak57,
+                'mak56' => $mak56,
+                'lainnya' => $makLain,
+            ];
+        }
+
         return view('dashboard', compact(
             'antrean',
             'proses',
@@ -116,7 +134,8 @@ class DashboardController extends Controller
             'nilaiSelesai',
             'totalPaguDipa',
             'tahapSaya',
-            'voidMenunggu'
+            'voidMenunggu',
+            'strukturAnggaran'
         ));
     }
 }

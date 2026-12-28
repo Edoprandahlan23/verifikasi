@@ -1,468 +1,256 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen RKAKL')
+@section('title', 'Kelola Program · Manajemen RKAKL')
 
 @section('content')
 @php
-    $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    $rupiah = fn ($n) => number_format((float) $n, 0, ',', '.');
     $bolehKelola = \App\Support\Peran::bolehKelolaRkakl(auth()->user()->peran);
     $adaErrorTambah = $errors->any() || session('error') !== null;
+    $satkerLabel = $satker ?? strtoupper((string) config('verifikasi.divisi', 'Balai Harta Peninggalan Medan'));
 @endphp
 
 <div class="page-head">
     <div>
-        <h2 class="h2">Manajemen RKAKL</h2>
-        <p class="muted">Struktur hierarki DIPA/RKAKL standar SAKTI (Program &rarr; Kegiatan &rarr; KRO &rarr; RO &rarr; Komponen &rarr; Subkomponen &rarr; Akun/MAK). Total Pagu DIPA aktif: <b>{{ $rupiah($totalPaguDipa ?? 0) }}</b>.</p>
+        <h2 class="h2">{{ $modeFilter ? 'Hasil Filter RKA-K/L' : 'Kelola Program' }}</h2>
+        <p class="muted">
+            @if ($modeFilter)
+                Menampilkan struktur anggaran sesuai filter berjenjang. Total Pagu DIPA aktif: <b>Rp {{ $rupiah($totalPaguDipa ?? 0) }}</b>.
+            @else
+                Manajemen RKAKL berjenjang (Program &rarr; Kegiatan &rarr; KRO &rarr; RO &rarr; Komponen &rarr; Sub Komponen &rarr; Akun Belanja). Total Pagu DIPA aktif: <b>Rp {{ $rupiah($totalPaguDipa ?? 0) }}</b>.
+            @endif
+        </p>
+    </div>
+    @if ($modeFilter)
+        <a class="btn btn-outline" href="{{ route('rkakl.index') }}">&larr; Kembali ke Kelola Program</a>
+    @endif
+</div>
+
+@php
+    $jumlahFilterBerjenjang = collect([
+        $filterAncestors['program_id'] ?? null,
+        $filterAncestors['kegiatan_id'] ?? null,
+        $filterAncestors['kro_id'] ?? null,
+        $filterAncestors['ro_id'] ?? null,
+        $filterAncestors['komponen_id'] ?? null,
+    ])->filter()->count();
+@endphp
+
+<form class="card rkakl-filter-card" method="GET" action="{{ route('rkakl.index') }}" id="formFilterRkakl" style="margin-bottom:14px;">
+    <div class="rkakl-search-bar">
+        <input class="in rkakl-search-input" id="f-q" type="search" enterkeyhint="search" name="q" value="{{ request('q') }}" placeholder="Cari kode akun / MAK (mis. 521211) atau uraian...">
+        <button class="btn btn-navy" type="submit">Cari</button>
+        <button type="button" class="btn btn-outline rkakl-filter-toggle" id="btnToggleFilterRkakl" aria-expanded="{{ $jumlahFilterBerjenjang > 0 ? 'true' : 'false' }}" aria-controls="rkaklFilterPanel" onclick="var p=document.getElementById('rkaklFilterPanel');var open=p.style.display==='none';p.style.display=open?'block':'none';this.setAttribute('aria-expanded',open?'true':'false');">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Filter Berjenjang</span>
+            @if ($jumlahFilterBerjenjang > 0)
+                <span class="mobile-filter-badge">{{ $jumlahFilterBerjenjang }}</span>
+            @endif
+        </button>
+    </div>
+
+    <div id="rkaklFilterPanel" class="rkakl-filter-panel" style="display:{{ $jumlahFilterBerjenjang > 0 ? 'block' : 'none' }};">
+        <div class="rkakl-filter-head">
+            <span class="muted" style="font-size:12.5px;"><b>Filter RKA-K/L</b> — Pilih berjenjang untuk melihat struktur &amp; rincian akun belanja</span>
+        </div>
+        <div class="rkakl-filter-grid">
+            <div>
+                <label class="lbl" for="f-program">Program</label>
+                <select class="in" id="f-program" name="program_id">
+                    <option value="">Semua Program</option>
+                    @foreach ($opsiFilter['program'] ?? [] as $opt)
+                        <option value="{{ $opt->id }}" @selected(($filterAncestors['program_id'] ?? null) === $opt->id)>{{ $opt->kode }} - {{ $opt->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="lbl" for="f-kegiatan">Kegiatan</label>
+                <select class="in" id="f-kegiatan" name="kegiatan_id">
+                    <option value="">Semua Kegiatan</option>
+                    @foreach ($opsiFilter['kegiatan'] ?? [] as $opt)
+                        <option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}" @selected(($filterAncestors['kegiatan_id'] ?? null) === $opt->id)>{{ $opt->kode }} - {{ $opt->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="lbl" for="f-kro">Klasifikasi Rincian Output</label>
+                <select class="in" id="f-kro" name="kro_id">
+                    <option value="">Semua KRO</option>
+                    @foreach ($opsiFilter['kro'] ?? [] as $opt)
+                        <option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}" @selected(($filterAncestors['kro_id'] ?? null) === $opt->id)>{{ $opt->kode }} - {{ $opt->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="lbl" for="f-ro">Rincian Output</label>
+                <select class="in" id="f-ro" name="ro_id">
+                    <option value="">Semua RO</option>
+                    @foreach ($opsiFilter['ro'] ?? [] as $opt)
+                        <option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}" @selected(($filterAncestors['ro_id'] ?? null) === $opt->id)>{{ $opt->kode }} - {{ $opt->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="lbl" for="f-komponen">Komponen</label>
+                <select class="in" id="f-komponen" name="komponen_id">
+                    <option value="">Semua Komponen</option>
+                    @foreach ($opsiFilter['komponen'] ?? [] as $opt)
+                        <option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}" @selected(($filterAncestors['komponen_id'] ?? null) === $opt->id)>{{ $opt->kode }} - {{ $opt->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="rkakl-filter-actions">
+            <a class="btn btn-outline" href="{{ route('rkakl.index') }}">Reset Filter</a>
+            <button class="btn btn-navy" type="submit">Terapkan Filter</button>
+        </div>
+    </div>
+</form>
+
+@if ($bolehKelola && ! $modeFilter)
+<div class="card" style="padding:14px 18px;margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-navy" id="btnToggleTambahProgram" onclick="var p=document.getElementById('panelTambahProgram');p.style.display=p.style.display==='none'?'block':'none';">
+            Tambah Program +
+        </button>
+        <span class="muted" style="font-size:12.5px;">Klik ikon <b>Daftar Kegiatan</b> atau nama program untuk mengelola turunan anggaran.</span>
+    </div>
+
+    <div id="panelTambahProgram" style="display:{{ $adaErrorTambah ? 'block' : 'none' }};margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <form method="POST" action="{{ route('rkakl.store') }}" id="formTambahProgram">
+            @csrf
+            <input type="hidden" name="level" value="program">
+            <div class="form-grid-2">
+                <div class="field">
+                    <label class="lbl" for="prog-tahun">Tahun Anggaran</label>
+                    <input class="in" id="prog-tahun" type="number" name="tahun_anggaran" value="{{ old('tahun_anggaran', date('Y')) }}" min="2020" max="2040">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="prog-kode">Kode Program</label>
+                    <input class="in @error('kode') is-invalid @enderror" id="prog-kode" name="kode" value="{{ old('kode') }}" placeholder="Mis. BF atau 135.04.BF" maxlength="60" required>
+                    @error('kode') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                    <label class="lbl" for="prog-nama">Nama Program</label>
+                    <input class="in @error('nama') is-invalid @enderror" id="prog-nama" name="nama" value="{{ old('nama') }}" placeholder="Mis. Program Penegakan dan Pelayanan Hukum" maxlength="255" required>
+                    @error('nama') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+                <div class="field">
+                    <label class="lbl" for="prog-pagu">Pagu Program (Rp)</label>
+                    <input class="in rupiah-input @error('pagu_target') is-invalid @enderror" id="prog-pagu" type="text" inputmode="numeric" name="pagu_target" value="{{ old('pagu_target') ? number_format((float) old('pagu_target'), 0, ',', '.') : '' }}" placeholder="0">
+                    @error('pagu_target') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+                <div class="field">
+                    <label class="lbl" for="prog-ppk">Delegasikan ke PPK (opsional)</label>
+                    <select class="in" id="prog-ppk" name="ppk_id">
+                        <option value="">Pilih PPK</option>
+                        @foreach ($ppkList ?? [] as $u)
+                            <option value="{{ $u->id }}" @selected((string) old('ppk_id') === (string) $u->id)>{{ $u->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('panelTambahProgram').style.display='none';">Batal</button>
+                <button type="button" class="btn btn-navy" onclick="document.getElementById('modalKonfirmasiProgram').style.display='flex';">Simpan</button>
+            </div>
+        </form>
     </div>
 </div>
 
-@if ($bolehKelola)
-<details class="card rkakl-add-card" data-reveal id="form-tambah-rkakl" {{ $adaErrorTambah ? 'open' : '' }}>
-    <summary class="rkakl-add-summary">
-        <div>
-            <h3 class="card-title" style="margin:0;">
-                Tambah Pos Anggaran RKAKL
-                <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </h3>
-            <p class="card-sub" style="margin:2px 0 0;">Pilih induk, lalu pilih kode dari daftar postur SAKTI atau ketik manual.</p>
+<div id="modalKonfirmasiProgram" class="modal-backdrop rkakl-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-dialog card" style="max-width:420px;width:100%;margin:0;">
+        <div class="modal-head" style="padding:0 0 8px;">
+            <h3 class="card-title" style="margin:0;">Yakin Simpan Program?</h3>
         </div>
-    </summary>
-    <form class="rkakl-add-grid" id="formRkaklTambah" method="POST" action="{{ route('rkakl.store') }}">
-        @csrf
-        <div>
-            <label class="lbl" for="rkakl-parent">Induk (opsional)</label>
-            <select class="in @error('parent_id') is-invalid @enderror" id="rkakl-parent" name="parent_id" title="Induk pos anggaran" aria-describedby="rkakl-parent-hint">
-                <option value="">-- Tanpa Induk (Root) --</option>
-                @foreach ($parentList ?? [] as $par)
-                    @php $indent = str_repeat('— ', (int) ($par->kedalaman ?? 0)); @endphp
-                    <option value="{{ $par->id }}" data-kode-lengkap="{{ $par->kodeLengkap() }}" data-level="{{ $par->level }}" @selected((string) old('parent_id') === (string) $par->id)>{{ $indent }}[{{ $par->levelLabel() }}] {{ $par->kode }} — {{ \Illuminate\Support\Str::limit($par->nama, 30) }}</option>
-                @endforeach
-            </select>
-            <div class="hint" id="rkakl-parent-hint">Pilih induk agar level &amp; pilihan kode otomatis dipandu.</div>
-            @error('parent_id') <div class="field-error">{{ $message }}</div> @enderror
+        <div class="modal-body" style="padding:0 0 16px;">
+            <p class="muted" style="font-size:13.5px;margin:0;">Setelah klik “Ya, Simpan”, data Program akan langsung tersimpan. Pastikan kode, nama, dan pagu sudah diisi dengan tepat.</p>
         </div>
-        <div>
-            <label class="lbl" for="rkakl-level">Level</label>
-            <select class="in @error('level') is-invalid @enderror" id="rkakl-level" name="level" aria-describedby="rkakl-level-hint">
-                @foreach ($levelList ?? [] as $lk => $lv)
-                    <option value="{{ $lk }}" @selected(old('level', 'akun') === $lk)>{{ $lv }}</option>
-                @endforeach
-            </select>
-            <div class="hint" id="rkakl-level-hint">Otomatis mengikuti induk yang dipilih.</div>
-            @error('level') <div class="field-error">{{ $message }}</div> @enderror
+        <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;padding:0;">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('modalKonfirmasiProgram').style.display='none';">Batal</button>
+            <button type="button" class="btn btn-navy" onclick="document.getElementById('formTambahProgram').submit();">Ya, Simpan</button>
         </div>
-        <div class="rkakl-kode-wrap">
-            <label class="lbl" for="rkakl-kode">Kode (SAKTI / BAS)</label>
-            <div class="rkakl-combo-field">
-                <input class="in @error('kode') is-invalid @enderror" id="rkakl-kode" name="kode" value="{{ old('kode') }}" placeholder="Mis. 7110.BAH.002 / 521211" maxlength="60" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rkakl-dropdown" aria-describedby="rkakl-kode-hint">
-                <button type="button" class="rkakl-combo-toggle" id="rkakl-kode-toggle" aria-label="Tampilkan pilihan kode postur">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div id="rkakl-dropdown" class="rkakl-dropdown" role="listbox" aria-label="Pilihan kode postur SAKTI" style="display:none;">
-                    @foreach ($posturList ?? [] as $pk)
-                        <div class="rkakl-opt" role="option" aria-selected="false" data-kode="{{ $pk['kode'] }}" data-uraian="{{ $pk['uraian'] }}" data-parent-kode="{{ $pk['parent_kode'] ?? '' }}" data-level="{{ $pk['level'] ?? '' }}">
-                            <span class="rkakl-opt-kode">{{ $pk['kode'] }}</span>
-                            <span class="rkakl-opt-uraian">{{ $pk['uraian'] }}</span>
-                        </div>
-                    @endforeach
-                    <div class="rkakl-opt-empty" id="rkakl-dropdown-empty" style="display:none;"></div>
-                </div>
-            </div>
-            <div class="hint" id="rkakl-kode-hint">Pilih dari daftar atau ketik manual. Level terdeteksi otomatis dari pola kode.</div>
-            @error('kode') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-        <div>
-            <label class="lbl" for="rkakl-nama">Uraian / Nama Pos</label>
-            <input class="in @error('nama') is-invalid @enderror" id="rkakl-nama" name="nama" value="{{ old('nama') }}" placeholder="Mis. Belanja Bahan" maxlength="255" required>
-            @error('nama') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-        <div>
-            <label class="lbl" for="rkakl-pagu">Pagu Akun (Rp)</label>
-            <input class="in rupiah-input @error('pagu') is-invalid @enderror" id="rkakl-pagu" type="text" inputmode="numeric" name="pagu" value="{{ old('pagu') ? number_format((float) old('pagu'), 0, ',', '.') : '' }}" placeholder="Diisi pada level Akun">
-            <div class="hint" id="rkakl-pagu-hint">Hanya untuk level Akun / MAK. Level induk dihitung otomatis dari akun di bawahnya.</div>
-            @error('pagu') <div class="field-error">{{ $message }}</div> @enderror
-        </div>
-        <div class="rkakl-submit-wrap">
-            <button class="btn btn-navy btn-block" id="rkakl-submit" type="submit">Tambah</button>
-        </div>
-    </form>
-    <div class="rkakl-preview" aria-live="polite">
-        <span>Kode lengkap / MAK:</span>
-        <code id="rkakl-preview-kode">—</code>
     </div>
-    <p class="hint hint-top">Pagu hanya perlu diisi pada level <b>Akun / MAK</b> (6 digit, mis. <code>521211</code>, <code>532111</code>). Nominal level induk di atasnya otomatis dijumlahkan dari Akun di bawahnya.</p>
-    <script>
-    (function () {
-        const form = document.getElementById('formRkaklTambah');
-        const kodeIn = document.getElementById('rkakl-kode');
-        const namaIn = document.getElementById('rkakl-nama');
-        const levelSel = document.getElementById('rkakl-level');
-        const paguIn = document.getElementById('rkakl-pagu');
-        const parentSel = document.getElementById('rkakl-parent');
-        const dd = document.getElementById('rkakl-dropdown');
-        const emptyMsg = document.getElementById('rkakl-dropdown-empty');
-        const comboToggle = document.getElementById('rkakl-kode-toggle');
-        const previewKode = document.getElementById('rkakl-preview-kode');
-        const levelHint = document.getElementById('rkakl-level-hint');
-        const submitBtn = document.getElementById('rkakl-submit');
-        const opts = Array.from(dd.querySelectorAll('.rkakl-opt'));
-
-        const LEVEL_ORDER = { program: 1, kegiatan: 2, kro: 3, ro: 4, komponen: 5, subkomponen: 6, akun: 7 };
-        const NEXT_LEVEL = { program: 'kegiatan', kegiatan: 'kro', kro: 'ro', ro: 'komponen', komponen: 'subkomponen', subkomponen: 'akun' };
-        const levelLabels = {};
-        Array.from(levelSel.options).forEach(function (o) { levelLabels[o.value] = o.textContent.trim(); });
-
-        opts.forEach(function (o, i) {
-            o.id = 'rkakl-opt-' + i;
-        });
-
-        let ddAnim = null;
-        let ddOpen = false;
-        let visibleOpts = [];
-        let activeIndex = -1;
-
-        function getParentOption() {
-            return parentSel.options[parentSel.selectedIndex] || null;
-        }
-
-        function getParentKode() {
-            const opt = getParentOption();
-            return opt && opt.dataset ? (opt.dataset.kodeLengkap || '') : '';
-        }
-
-        function getParentLevel() {
-            const opt = getParentOption();
-            return opt && opt.dataset ? (opt.dataset.level || '') : '';
-        }
-
-        function terapkanLevel(level) {
-            if (!level || !LEVEL_ORDER[level]) return;
-            const parentLevel = getParentLevel();
-            if (parentLevel && LEVEL_ORDER[level] <= LEVEL_ORDER[parentLevel]) return;
-            const target = Array.from(levelSel.options).find(function (o) { return o.value === level && !o.disabled; });
-            if (!target) return;
-            if (levelSel.value !== level) {
-                levelSel.value = level;
-                syncPaguState();
-                perbaruiHintLevel();
-            }
-        }
-
-        function deteksiLevel(k) {
-            const s = k.trim().toUpperCase();
-            if (/^\d{6}$/.test(s)) return 'akun';
-            if (/^[A-Z]{1,2}$/.test(s)) return 'subkomponen';
-            if (/^\d{3}$/.test(s)) return 'komponen';
-            if (/^\d{4}\.[A-Z]{3}\.[A-Z0-9]{3}$/.test(s)) return 'ro';
-            if (/^\d{4}\.[A-Z]{3}$/.test(s)) return 'kro';
-            if (/^\d{4}$/.test(s)) return 'kegiatan';
-            if (/^\d{3}(?:\.\d{2})?\.[A-Z0-9]{2}$/.test(s)) return 'program';
-            return null;
-        }
-
-        function syncPaguState() {
-            const isAkun = levelSel.value === 'akun';
-            paguIn.disabled = !isAkun;
-            paguIn.placeholder = isAkun ? 'Nominal Pagu (Rp)' : 'Hanya untuk level Akun / MAK';
-            paguIn.title = isAkun ? '' : 'Pagu hanya diisi pada level Akun / MAK';
-            if (!isAkun) paguIn.value = '';
-        }
-
-        function syncLevelOptions(options) {
-            const autoSelect = options && options.autoSelect;
-            const parentLevel = getParentLevel();
-            const minOrder = parentLevel ? (LEVEL_ORDER[parentLevel] || 0) : 0;
-
-            Array.from(levelSel.options).forEach(function (opt) {
-                const order = LEVEL_ORDER[opt.value] || 99;
-                opt.disabled = Boolean(parentLevel) && order <= minOrder;
-            });
-
-            const selected = levelSel.options[levelSel.selectedIndex];
-            if (parentLevel && (autoSelect || !selected || selected.disabled)) {
-                const next = NEXT_LEVEL[parentLevel];
-                if (next) {
-                    levelSel.value = next;
-                }
-            }
-        }
-
-        function perbaruiHintLevel() {
-            const parentLevel = getParentLevel();
-            if (!parentLevel) {
-                levelHint.textContent = 'Tanpa induk: pilih level manual (umumnya Program).';
-                return;
-            }
-            const next = NEXT_LEVEL[parentLevel];
-            levelHint.textContent = 'Induk level ' + (levelLabels[parentLevel] || parentLevel)
-                + (next ? '. Level di bawahnya otomatis diarahkan ke ' + (levelLabels[next] || next) + '.' : '.');
-        }
-
-        function perbaruiPreview() {
-            const kode = kodeIn.value.trim();
-            const parentOpt = getParentOption();
-            const parentLevel = getParentLevel();
-            let base = parentOpt && parentOpt.value ? (parentOpt.dataset.kodeLengkap || '') : '';
-            if (parentLevel === 'program') base = '';
-
-            let full = '';
-            if (kode !== '') {
-                if (!base) full = kode;
-                else if (kode === base || kode.indexOf(base + '.') === 0) full = kode;
-                else full = base + '.' + kode;
-            }
-            previewKode.textContent = full !== '' ? full : '—';
-        }
-
-        function showDd() {
-            if (ddOpen) return;
-            ddOpen = true;
-            kodeIn.setAttribute('aria-expanded', 'true');
-            if (ddAnim) ddAnim.cancel();
-            dd.style.display = 'block';
-            ddAnim = dd.animate([
-                { opacity: 0, transform: 'translateY(-6px) scale(.98)' },
-                { opacity: 1, transform: 'translateY(0) scale(1)' }
-            ], { duration: 180, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
-            ddAnim.onfinish = () => { ddAnim = null; };
-        }
-
-        function hideDd() {
-            if (!ddOpen) return;
-            ddOpen = false;
-            kodeIn.setAttribute('aria-expanded', 'false');
-            setActive(-1);
-            if (ddAnim) ddAnim.cancel();
-            ddAnim = dd.animate([
-                { opacity: 1, transform: 'translateY(0) scale(1)' },
-                { opacity: 0, transform: 'translateY(-4px) scale(.98)' }
-            ], { duration: 140, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
-            ddAnim.onfinish = () => {
-                ddAnim = null;
-                if (!ddOpen) dd.style.display = 'none';
-            };
-        }
-
-        function setActive(index) {
-            activeIndex = index;
-            opts.forEach(function (o) {
-                o.classList.remove('is-active');
-                o.setAttribute('aria-selected', 'false');
-            });
-            if (index >= 0 && visibleOpts[index]) {
-                const active = visibleOpts[index];
-                active.classList.add('is-active');
-                active.setAttribute('aria-selected', 'true');
-                kodeIn.setAttribute('aria-activedescendant', active.id);
-                active.scrollIntoView({ block: 'nearest' });
-            } else {
-                kodeIn.removeAttribute('aria-activedescendant');
-            }
-        }
-
-        function pilihOpsi(o) {
-            kodeIn.value = o.dataset.kode;
-            namaIn.value = o.dataset.uraian;
-            terapkanLevel(o.dataset.level || deteksiLevel(o.dataset.kode));
-            perbaruiPreview();
-            hideDd();
-        }
-
-        function filterOpts() {
-            const q = kodeIn.value.trim().toLowerCase();
-            const parentKode = getParentKode();
-            const rootMode = parentKode === '';
-            const detected = deteksiLevel(kodeIn.value);
-            if (detected) terapkanLevel(detected);
-
-            const hasContextual = !rootMode && opts.some(function (o) { return (o.dataset.parentKode || '') === parentKode; });
-            visibleOpts = [];
-            opts.forEach(function (o) {
-                let pMatch;
-                if (!rootMode) {
-                    pMatch = (o.dataset.parentKode || '') === parentKode;
-                } else {
-                    pMatch = q !== '' ? true : (o.dataset.parentKode || '') === '';
-                }
-                const qMatch = !q || o.dataset.kode.toLowerCase().includes(q) || o.dataset.uraian.toLowerCase().includes(q);
-                const match = pMatch && qMatch;
-                o.style.display = match ? 'flex' : 'none';
-                if (match) visibleOpts.push(o);
-            });
-
-            emptyMsg.style.display = visibleOpts.length === 0 ? 'block' : 'none';
-            if (visibleOpts.length === 0) {
-                if (!rootMode && !hasContextual) {
-                    emptyMsg.textContent = 'Belum ada postur standar di bawah induk ini. Ketik kode manual.';
-                } else if (q !== '') {
-                    emptyMsg.textContent = 'Kode tidak ditemukan di daftar postur. Anda tetap bisa mengetik manual.';
-                } else {
-                    emptyMsg.textContent = 'Belum ada pilihan postur standar. Ketik kode manual.';
-                }
-            }
-
-            setActive(-1);
-            if (visibleOpts.length > 0 || document.activeElement === kodeIn) showDd();
-            else hideDd();
-        }
-
-        levelSel.addEventListener('change', function () {
-            syncPaguState();
-            perbaruiHintLevel();
-        });
-
-        parentSel.addEventListener('change', function () {
-            syncLevelOptions({ autoSelect: true });
-            syncPaguState();
-            perbaruiHintLevel();
-            perbaruiPreview();
-            if (ddOpen || document.activeElement === kodeIn) filterOpts();
-        });
-
-        kodeIn.addEventListener('focus', filterOpts);
-        kodeIn.addEventListener('input', function () {
-            perbaruiPreview();
-            filterOpts();
-        });
-
-        kodeIn.addEventListener('keydown', function (e) {
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                if (!ddOpen) filterOpts();
-                if (visibleOpts.length > 0) {
-                    setActive(activeIndex < visibleOpts.length - 1 ? activeIndex + 1 : 0);
-                }
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (ddOpen && visibleOpts.length > 0) {
-                    setActive(activeIndex <= 0 ? visibleOpts.length - 1 : activeIndex - 1);
-                }
-            } else if (e.key === 'Enter') {
-                if (ddOpen && activeIndex >= 0 && visibleOpts[activeIndex]) {
-                    e.preventDefault();
-                    pilihOpsi(visibleOpts[activeIndex]);
-                }
-            } else if (e.key === 'Escape') {
-                if (ddOpen) {
-                    e.preventDefault();
-                    hideDd();
-                }
-            } else if (e.key === 'Tab') {
-                hideDd();
-            }
-        });
-
-        comboToggle.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (ddOpen) hideDd();
-            else {
-                kodeIn.focus();
-                if (!ddOpen) filterOpts();
-            }
-        });
-
-        opts.forEach(function (o) {
-            o.addEventListener('mouseenter', function () {
-                const idx = visibleOpts.indexOf(o);
-                if (idx >= 0) setActive(idx);
-            });
-            o.addEventListener('mousedown', function (e) {
-                e.preventDefault();
-                pilihOpsi(o);
-            });
-        });
-
-        document.addEventListener('click', function (e) {
-            if (!kodeIn.contains(e.target) && !dd.contains(e.target) && !comboToggle.contains(e.target)) {
-                hideDd();
-            }
-        });
-
-        form.addEventListener('submit', function () {
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Menyimpan...';
-            }
-        });
-
-        window.pilihIndukRkakl = function (parentId) {
-            const card = document.getElementById('form-tambah-rkakl');
-            if (card && card.tagName === 'DETAILS') card.open = true;
-            parentSel.value = String(parentId);
-            syncLevelOptions({ autoSelect: true });
-            syncPaguState();
-            perbaruiHintLevel();
-            perbaruiPreview();
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            kodeIn.focus();
-            filterOpts();
-        };
-
-        syncLevelOptions();
-        syncPaguState();
-        perbaruiHintLevel();
-        perbaruiPreview();
-
-        const firstInvalid = form.querySelector('.is-invalid');
-        if (firstInvalid) {
-            const card = document.getElementById('form-tambah-rkakl');
-            if (card && card.tagName === 'DETAILS') card.open = true;
-            requestAnimationFrame(function () {
-                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                firstInvalid.focus({ preventScroll: true });
-            });
-        }
-    })();
-    </script>
-</details>
+</div>
 @endif
 
-@php
-    $rkaklFilterCount = (request('level') ? 1 : 0) + (request('status') ? 1 : 0);
-@endphp
-<form class="card filters filters-collapsible{{ $rkaklFilterCount > 0 ? ' is-expanded' : '' }}" method="GET" action="{{ route('rkakl.index') }}">
-    <input class="in filter-search" type="search" enterkeyhint="search" name="q" value="{{ request('q') }}" placeholder="Cari kode / MAK lengkap / uraian">
-
-    <button type="button" class="mobile-filter-toggle" aria-expanded="{{ $rkaklFilterCount > 0 ? 'true' : 'false' }}" aria-controls="rkaklFilterExtras" onclick="var f=this.closest('.filters-collapsible');var open=f.classList.toggle('is-expanded');this.setAttribute('aria-expanded',open?'true':'false');">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-        <span>Filter</span>
-        @if ($rkaklFilterCount > 0)
-            <span class="mobile-filter-badge">{{ $rkaklFilterCount }}</span>
-        @endif
-    </button>
-
-    <div class="filter-extras" id="rkaklFilterExtras">
-        <select class="in" name="level">
-            <option value="">Semua level</option>
-            @foreach ($levelList ?? [] as $lk => $lv)
-                <option value="{{ $lk }}" @selected(request('level') === $lk)>{{ $lv }}</option>
-            @endforeach
-        </select>
-        <select class="in" name="status">
-            <option value="">Semua status</option>
-            @foreach (\App\Models\RoKro::STATUS_LABEL as $k => $v)
-                <option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>
-            @endforeach
-        </select>
+@if (! $modeFilter)
+<div class="card" data-reveal style="margin-bottom:14px;">
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th style="width:52px;">No</th>
+                    <th>Nama</th>
+                    <th style="width:110px;">Kode</th>
+                    <th>Satker</th>
+                    <th class="r" style="width:160px;">Pagu</th>
+                    <th class="r" style="width:140px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($programs as $idx => $prog)
+                    <tr>
+                        <td>{{ $idx + 1 }}</td>
+                        <td>
+                            <a href="{{ route('rkakl.show', $prog) }}" style="font-weight:600;color:var(--primary);text-decoration:none;">{{ $prog->nama }}</a>
+                            <span class="badge" style="margin-left:6px;font-size:11px;">Manual</span>
+                        </td>
+                        <td class="nomor">{{ $prog->kode }}</td>
+                        <td>{{ $satkerLabel }}</td>
+                        <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($prog->paguAcuan()) }}</td>
+                        <td class="r">
+                            <div class="rkakl-icon-actions">
+                                @if ($bolehKelola && $prog->aktif())
+                                    <button type="button" class="rkakl-icon-btn" title="Ubah Program" aria-label="Ubah Program"
+                                        onclick="bukaModalEditPos({{ $prog->id }}, '{{ e($prog->kode) }}', '{{ e($prog->nama) }}', '{{ $prog->pagu_target !== null ? (float) $prog->pagu_target : '' }}', '{{ $prog->tahun_anggaran ?: date('Y') }}', '{{ $prog->ppk_id ?? '' }}', '{{ $prog->level }}')">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                    </button>
+                                @endif
+                                <a class="rkakl-icon-btn is-primary" href="{{ route('rkakl.show', $prog) }}" title="Daftar Kegiatan" aria-label="Daftar Kegiatan">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                                </a>
+                                @if ($bolehKelola && $prog->aktif())
+                                    <form method="POST" action="{{ route('rkakl.destroy', $prog) }}" onsubmit="return confirm('Hapus program ini?');" style="display:inline;margin:0;">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="rkakl-icon-btn is-danger" title="Hapus Program" aria-label="Hapus Program">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="empty">Belum ada data Program. Klik <b>Tambah Program +</b> untuk mulai mengisi RKAKL.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+</div>
+@endif
 
-    <button class="btn btn-navy filter-submit" type="submit">Terapkan</button>
-</form>
-
+@if ($modeFilter)
 <div class="card" data-reveal>
     <div class="table-wrap">
         <table class="tbl">
-            <thead><tr><th>Kode &amp; Struktur RKAKL</th><th>Level</th><th class="r">Pagu</th><th>Paket Pengadaan</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Kode &amp; Struktur RKAKL</th><th>Level</th><th class="r">Pagu</th><th>Status</th><th class="r">Aksi</th></tr></thead>
             <tbody>
                 @forelse ($items as $ro)
                     @php
                         $depth = (int) ($ro->kedalaman ?? 0);
                         $isAkun = $ro->adalahAkun();
+                        $hasDetil = $isAkun && $ro->detils->isNotEmpty();
                     @endphp
                     <tr class="{{ $isAkun ? '' : 'rkakl-row-parent' }}">
                         <td class="rkakl-indent" style="--depth: {{ $depth }};">
                             @if ($depth > 0)
                                 <span class="rkakl-branch" aria-hidden="true">&#x2514;</span>
+                            @endif
+                            @if ($hasDetil)
+                                <button type="button" class="btn btn-outline btn-sm" style="padding:1px 7px;min-width:26px;height:24px;margin-right:4px;" onclick="toggleDetilRkakl({{ $ro->id }}, this)" aria-expanded="false">+</button>
+                            @elseif (! $isAkun)
+                                <a class="btn btn-outline btn-sm" style="padding:1px 7px;min-width:26px;height:24px;margin-right:4px;" href="{{ route('rkakl.show', $ro) }}">+</a>
                             @endif
                             <span class="nomor rkakl-kode">{{ $ro->kode }}</span>
                             <span class="rkakl-nama{{ $isAkun ? '' : ' is-parent' }}">{{ $ro->nama }}</span>
@@ -470,40 +258,136 @@
                                 <span class="table-sub">MAK: {{ $ro->kodeLengkap() }}</span>
                             @endif
                         </td>
-                        <td>
-                            <span class="badge">{{ $ro->levelLabel() }}</span>
-                            @if ($ro->sumber_dana)
-                                <span class="badge {{ $ro->sumber_dana === 'RM' ? 'selesai' : 'proses' }}" title="Sumber Dana {{ $ro->sumber_dana }}">{{ $ro->sumber_dana }}</span>
-                            @endif
-                        </td>
-                        <td class="r{{ $isAkun ? '' : ' fw-700' }}">{{ $rupiah($ro->paguEfektif()) }}</td>
-                        <td>
-                            @if ($ro->pakets->isNotEmpty())
-                                {{ $ro->pakets->count() }} paket
-                                <span class="table-sub">{{ $ro->pakets->pluck('nama')->take(2)->implode(', ') }}{{ $ro->pakets->count() > 2 ? '…' : '' }}</span>
-                            @elseif ($ro->adalahAkunPengadaan())
-                                <span class="muted">Belum ada paket</span>
-                            @else
-                                <span class="muted">-</span>
-                            @endif
-                        </td>
-                        <td>
-                            <span class="badge {{ $ro->status === 'aktif' ? 'selesai' : ($ro->status === 'void' ? 'tolak' : 'dikembalikan') }}">{{ $ro->statusLabel() }}</span>
-                        </td>
-                        <td class="r">
-                            <div class="row-actions">
-                                @if ($bolehKelola && $ro->aktif() && ! $isAkun)
-                                    <button type="button" class="btn btn-outline btn-sm" onclick="pilihIndukRkakl({{ $ro->id }})">+ Sub</button>
-                                @endif
-                                <a class="btn btn-outline btn-sm" href="{{ route('rkakl.show', $ro) }}">Detail</a>
-                            </div>
-                        </td>
+                        <td><span class="badge">{{ $ro->levelLabel() }}</span></td>
+                        <td class="r{{ $isAkun ? '' : ' fw-700' }}" style="font-variant-numeric:tabular-nums;">Rp {{ $rupiah($ro->paguAcuan()) }}</td>
+                        <td><span class="badge {{ $ro->status === 'aktif' ? 'selesai' : ($ro->status === 'void' ? 'tolak' : 'dikembalikan') }}">{{ $ro->statusLabel() }}</span></td>
+                        <td class="r"><a class="btn btn-outline btn-sm" href="{{ route('rkakl.show', $ro) }}">Kelola</a></td>
                     </tr>
+                    @if ($hasDetil)
+                        <tr id="detil-row-{{ $ro->id }}" style="display:none;background:var(--bg-subtle);">
+                            <td colspan="5" style="padding:10px 12px;">
+                                <div class="table-wrap" style="margin:0;">
+                                    <table class="tbl" style="margin:0;background:var(--bg-surface);">
+                                        <thead><tr><th>Uraian Detail Akun Belanja</th><th class="r">Volume</th><th class="r">Harga Satuan</th><th class="r">Jumlah</th><th>SD/CP</th></tr></thead>
+                                        <tbody>
+                                            @foreach ($ro->detils as $dt)
+                                                @if ($dt->tipe !== 'item')
+                                                    <tr style="background:var(--bg-subtle);"><td colspan="5" style="font-weight:600;">{{ $dt->tipe === 'subgrup' ? '>> ' : '> ' }}{{ $dt->uraian }}</td></tr>
+                                                @else
+                                                    <tr>
+                                                        <td>- {{ $dt->uraian }}</td>
+                                                        <td class="r">{{ rtrim(rtrim(number_format((float) $dt->volume, 2, ',', '.'), '0'), ',') }} {{ $dt->satuan }}</td>
+                                                        <td class="r">Rp {{ $rupiah($dt->harga_satuan) }}</td>
+                                                        <td class="r" style="font-weight:600;">Rp {{ $rupiah($dt->jumlah) }}</td>
+                                                        <td>{{ $dt->keterangan ?: '-' }}</td>
+                                                    </tr>
+                                                @endif
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                 @empty
-                    <tr><td colspan="6" class="empty">Belum ada pos anggaran RKAKL.</td></tr>
+                    <tr><td colspan="5" class="empty">Tidak ada data RKAKL yang cocok dengan filter.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
+@endif
+
+@if ($bolehKelola)
+<div id="modalEditPos" class="modal-backdrop rkakl-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-dialog card" style="max-width:520px;width:100%;margin:0;">
+        <div class="modal-head" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="card-title" style="margin:0;">Ubah Program</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="tutupModalEditPos()">&times;</button>
+        </div>
+        <form method="POST" id="formEditPos" action="">
+            @csrf @method('PUT')
+            <input type="hidden" name="level" id="edit-level" value="program">
+            <div class="modal-body" style="padding:0 0 14px;">
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label class="lbl" for="edit-tahun">Tahun Anggaran</label>
+                        <input class="in" id="edit-tahun" type="number" name="tahun_anggaran" min="2020" max="2040">
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="edit-kode">Kode Program</label>
+                        <input class="in" id="edit-kode" name="kode" maxlength="60" required>
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                        <label class="lbl" for="edit-nama">Nama Program</label>
+                        <input class="in" id="edit-nama" name="nama" maxlength="255" required>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="edit-pagu">Pagu Program (Rp)</label>
+                        <input class="in" id="edit-pagu" type="number" step="0.01" min="0" name="pagu_target">
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="edit-ppk">Delegasikan ke PPK</label>
+                        <select class="in" id="edit-ppk" name="ppk_id">
+                            <option value="">Pilih PPK</option>
+                            @foreach ($ppkList ?? [] as $u)
+                                <option value="{{ $u->id }}">{{ $u->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;padding:0;">
+                <button type="button" class="btn btn-outline" onclick="tutupModalEditPos()">Batal</button>
+                <button type="submit" class="btn btn-navy">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
+<script>
+function toggleDetilRkakl(id, btn) {
+    var row = document.getElementById('detil-row-' + id);
+    if (!row) return;
+    var open = row.style.display === 'none';
+    row.style.display = open ? 'table-row' : 'none';
+    btn.textContent = open ? '−' : '+';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function bukaModalEditPos(id, kode, nama, pagu, tahun, ppkId, level) {
+    document.getElementById('formEditPos').action = '{{ url("/rkakl") }}/' + id;
+    document.getElementById('edit-kode').value = kode;
+    document.getElementById('edit-nama').value = nama;
+    document.getElementById('edit-pagu').value = pagu;
+    document.getElementById('edit-tahun').value = tahun;
+    document.getElementById('edit-ppk').value = ppkId;
+    document.getElementById('edit-level').value = level || 'program';
+    document.getElementById('modalEditPos').style.display = 'flex';
+}
+function tutupModalEditPos() {
+    document.getElementById('modalEditPos').style.display = 'none';
+}
+(function () {
+    var chain = ['f-program', 'f-kegiatan', 'f-kro', 'f-ro', 'f-komponen'].map(function (id) { return document.getElementById(id); });
+    function filterNext(idx) {
+        var parentVal = chain[idx] ? chain[idx].value : '';
+        var next = chain[idx + 1];
+        if (!next) return;
+        Array.from(next.options).forEach(function (opt, i) {
+            if (i === 0) return;
+            var p = opt.getAttribute('data-parent') || '';
+            var show = !parentVal || p === parentVal;
+            opt.hidden = !show;
+            if (!show && opt.selected) next.value = '';
+        });
+        filterNext(idx + 1);
+    }
+    chain.forEach(function (el, idx) {
+        if (!el) return;
+        el.addEventListener('change', function () { filterNext(idx); });
+    });
+    filterNext(0);
+})();
+</script>
 @endsection

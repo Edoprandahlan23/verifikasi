@@ -20,10 +20,38 @@
         @csrf
         <h3 class="card-title">Data Pengajuan Pertanggungjawaban</h3>
 
+        @if (($transaksiTersedia ?? collect())->isNotEmpty())
+            <div class="field" style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg-subtle);margin-bottom:14px;">
+                <label class="lbl" style="margin-bottom:6px;">Pilih Transaksi (Multi-Select untuk digabung, mis. GUP)</label>
+                <div class="hint" style="margin-bottom:8px;">Menampilkan transaksi dari Realisasi Pengadaan yang sebelumnya dijawab <b>TIDAK</b> memerlukan Lembar Verifikasi.</div>
+                <div class="table-wrap" style="max-height:220px;overflow-y:auto;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;">
+                    <table class="tbl" style="margin:0;">
+                        <thead><tr><th style="width:40px;"></th><th>Nomor</th><th>Nama Transaksi</th><th>MAK</th><th class="r">Nominal</th></tr></thead>
+                        <tbody>
+                            @foreach ($transaksiTersedia as $tx)
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="chk-trx" name="realisasi_ids[]" value="{{ $tx->id }}"
+                                            data-nominal="{{ (float) $tx->nominal }}"
+                                            data-mak="{{ $tx->paket?->roKro?->kode ?? '' }}"
+                                            data-penyedia="{{ $tx->penyedia?->nama ?? '' }}">
+                                    </td>
+                                    <td class="nomor">{{ $tx->nomor_transaksi }}</td>
+                                    <td>{{ $tx->nama_transaksi }}</td>
+                                    <td>{{ $tx->paket?->roKro?->kode ?? '-' }}</td>
+                                    <td class="r" style="font-variant-numeric:tabular-nums;">Rp {{ number_format((float) $tx->nominal, 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
         <div class="form-grid-2">
             <div class="field">
-                <label class="lbl" for="paket_id">Paket Pengadaan</label>
-                <select class="in @error('paket_id') is-invalid @enderror" id="paket_id" name="paket_id" required>
+                <label class="lbl" for="paket_id">Paket Pengadaan (atau otomatis dari transaksi terpilih)</label>
+                <select class="in @error('paket_id') is-invalid @enderror" id="paket_id" name="paket_id">
                     <option value="">Pilih paket…</option>
                     @foreach ($paketList as $pk)
                         @php
@@ -104,6 +132,39 @@
             <a class="btn btn-outline" href="{{ route('pengajuan.index') }}">Batal</a>
         </div>
     </form>
+    <script>
+    (function () {
+        const chks = document.querySelectorAll('.chk-trx');
+        if (!chks.length) return;
+        const nomIn = document.getElementById('nominal');
+        const makIn = document.getElementById('mak');
+        const pelIn = document.getElementById('pelaksana');
+        const pakSel = document.getElementById('paket_id');
+        function syncTrx() {
+            let sum = 0, count = 0;
+            const maks = new Set(), pels = new Set();
+            chks.forEach(function (c) {
+                if (c.checked) {
+                    count++;
+                    sum += Number(c.dataset.nominal || 0);
+                    if (c.dataset.mak) maks.add(c.dataset.mak);
+                    if (c.dataset.penyedia) pels.add(c.dataset.penyedia);
+                }
+            });
+            if (count > 0) {
+                nomIn.value = Math.round(sum).toLocaleString('id-ID');
+                nomIn.readOnly = true;
+                makIn.value = Array.from(maks).join(', ');
+                pelIn.value = Array.from(pels).join(', ');
+                if (pakSel) pakSel.required = false;
+            } else {
+                nomIn.readOnly = false;
+                if (pakSel) pakSel.required = true;
+            }
+        }
+        chks.forEach(function (c) { c.addEventListener('change', syncTrx); });
+    })();
+    </script>
 
     <aside class="card" id="paketSummaryCard" data-reveal>
         <h3 class="card-title">Ringkasan Paket Terpilih</h3>

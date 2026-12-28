@@ -102,7 +102,7 @@ class AuditTrailFaseBTest extends TestCase
         $this->actingAs($admin)->get('/audit-log?aksi=penyedia.buat')
             ->assertOk()
             ->assertSee('PT Maju')
-            ->assertDontSee('akun.buat');
+            ->assertDontSee('Budi');
     }
 
     public function test_soft_deletes_aktif_pada_model_data_penting(): void
@@ -111,7 +111,7 @@ class AuditTrailFaseBTest extends TestCase
         $penyedia->delete();
         $this->assertSoftDeleted('penyedia', ['id' => $penyedia->id]);
 
-        $jenis = JenisPertanggungjawaban::create(['nama' => 'LS Barang', 'urutan' => 99, 'aktif' => true]);
+        $jenis = JenisPertanggungjawaban::create(['kode' => 'LS-BRG', 'nama' => 'LS Barang', 'urutan' => 99, 'aktif' => true]);
         $dok = MasterDokumen::create(['nama' => 'Kwitansi']);
         $tpl = TemplateChecklist::create([
             'jenis_id' => $jenis->id,

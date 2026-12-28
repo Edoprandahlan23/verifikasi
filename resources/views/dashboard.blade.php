@@ -56,6 +56,74 @@
     </div>
 @endif
 
+@if ($user->peran === 'staf_ppk' && ! empty($strukturAnggaran))
+<div class="card" data-reveal style="margin-bottom:14px;">
+    <div class="card-head" style="margin-bottom:10px;">
+        <div>
+            <div class="card-title">Struktur Anggaran — {{ strtoupper((string) config('verifikasi.divisi', 'Balai Harta Peninggalan Medan')) }}</div>
+            <p class="card-sub">Pagu DIPA tahun berjalan per kelompok belanja (MAK)</p>
+        </div>
+    </div>
+    <div class="struktur-tree">
+        <div class="struktur-root">
+            <div class="struktur-node is-root">
+                <b>{{ $rupiah($strukturAnggaran['total']) }}</b>
+                <span>Total Belanja Pengadaan</span>
+            </div>
+        </div>
+        <div class="struktur-stem" aria-hidden="true"></div>
+        <div class="struktur-children">
+            <div class="struktur-node">
+                <b>{{ $rupiah($strukturAnggaran['mak52']) }}</b>
+                <span>Barang/Jasa (MAK:52)</span>
+            </div>
+            <div class="struktur-node">
+                <b>{{ $rupiah($strukturAnggaran['mak53']) }}</b>
+                <span>Modal (MAK:53)</span>
+            </div>
+            <div class="struktur-node">
+                <b>{{ $rupiah($strukturAnggaran['mak57']) }}</b>
+                <span>Bantuan Sosial (MAK:57)</span>
+            </div>
+            <div class="struktur-node">
+                <b>{{ $rupiah($strukturAnggaran['mak56']) }}</b>
+                <span>Hibah (MAK:56)</span>
+            </div>
+            <div class="struktur-node">
+                <b>{{ $rupiah($strukturAnggaran['lainnya']) }}</b>
+                <span>Lainnya (MAK:54,55,58)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card kpi-hero" data-reveal>
+        <div class="kpi-top"><span class="kpi-label">To Do List</span></div>
+        <div class="kpi-val" data-count="{{ $proses }}">{{ $proses }}</div>
+        <div class="kpi-foot">
+            <span>Transaksi sedang diproses (target: 0)</span>
+            <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.index', ['status' => 'proses']) }}">Detail</a>
+        </div>
+    </div>
+    <div class="kpi-card" data-reveal>
+        <div class="kpi-top"><span class="kpi-label">Pencatatan Transaksi</span></div>
+        <div class="kpi-val" data-count="{{ $selesai }}">{{ $selesai }}</div>
+        <div class="kpi-foot">
+            <span>Transaksi sudah diproses</span>
+            <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.index', ['status' => 'selesai']) }}">Detail</a>
+        </div>
+    </div>
+    <div class="kpi-card" data-reveal>
+        <div class="kpi-top"><span class="kpi-label">Nilai Realisasi</span></div>
+        <div class="kpi-val" title="{{ $rupiah($nilaiSelesai ?? 0) }}"><span class="rp-full">{{ $rupiah($nilaiSelesai ?? 0) }}</span><span class="rp-compact">{{ $rupiahKompak($nilaiSelesai ?? 0) }}</span></div>
+        <div class="kpi-foot">
+            <span>Akumulasi realisasi tahun berjalan</span>
+            <a href="{{ route('realisasi.index') }}">Realisasi &rarr;</a>
+        </div>
+    </div>
+</div>
+@else
 <div class="kpi-grid">
     <div class="kpi-card kpi-hero" data-reveal>
         <div class="kpi-top">
@@ -92,6 +160,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <div class="card" data-reveal>
     <div class="card-head">
@@ -117,6 +186,7 @@
     </div>
 </div>
 
+@if ($user->peran !== 'staf_ppk')
 <div class="card" data-reveal>
     <div class="card-head">
         <div>
@@ -164,4 +234,5 @@
         </div>
     @endif
 </div>
+@endif
 @endsection

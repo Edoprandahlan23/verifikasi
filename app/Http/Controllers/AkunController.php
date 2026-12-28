@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -135,6 +136,56 @@ class AkunController extends Controller
         );
 
         return back()->with('ok', $akun->aktif ? 'Akun diaktifkan kembali.' : 'Akun dinonaktifkan.');
+    }
+
+    public function simpanTtd(Request $request, User $akun)
+    {
+        $this->izin($request);
+
+        $request->validate([
+            'ttd' => ['required', 'file', 'mimes:png,jpg,jpeg', 'max:2048'],
+        ]);
+
+        $file = $request->file('ttd');
+        if (@getimagesize($file->getRealPath()) === false) {
+            return back()->with('error', 'Berkas bukan gambar yang valid.');
+        }
+
+        if ($akun->ttd_path && Storage::disk('local')->exists($akun->ttd_path)) {
+            Storage::disk('local')->delete($akun->ttd_path);
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension()) === 'png' ? 'png' : 'jpg';
+        $path = $file->storeAs('ttd', $akun->id.'-'.time().'.'.$ext, 'local');
+        $akun->forceFill(['ttd_path' => $path])->save();
+
+        AuditLogger::catat('akun.ttd.simpan', 'User', $akun->id);
+
+        return back()->with('ok', 'Specimen tanda tangan akun berhasil diperbarui.');
+    }
+
+    public function hapusTtd(Request $request, User $akun)
+    {
+        $this->izin($request);
+
+        if ($akun->ttd_path && Storage::disk('local')->exists($akun->ttd_path)) {
+            Storage::disk('local')->delete($akun->ttd_path);
+        }
+        $akun->forceFill(['ttd_path' => null])->save();
+
+        AuditLogger::catat('akun.ttd.hapus', 'User', $akun->id);
+
+        return back()->with('ok', 'Specimen tanda tangan akun dihapus.');
+    }
+
+    public function lihatTtd(Request $request, User $akun)
+    {
+        $this->izin($request);
+        abort_unless($akun->ttd_path && Storage::disk('local')->exists($akun->ttd_path), 404);
+
+        return response()->file(Storage::disk('local')->path($akun->ttd_path), [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function izin(Request $request): void

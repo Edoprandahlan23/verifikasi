@@ -6,6 +6,7 @@ use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
 use App\Models\Penyedia;
 use App\Models\RoKro;
+use App\Models\RoKroDetil;
 use App\Services\AuditLogger;
 use App\Services\KelolaPaket;
 use DomainException;
@@ -22,7 +23,12 @@ class PaketController extends Controller
     {
         abort_unless(in_array($request->user()->peran, ['staf_ppk', 'ppk'], true), 403, 'Halaman ini khusus untuk Staf PPK dan PPK.');
 
-        $items = PaketPengadaan::with('roKro.parent.parent.parent.parent.parent.parent')->latest()->get();
+        $items = PaketPengadaan::with([
+            'roKro.parent.parent.parent.parent.parent.parent',
+            'detils.roKro',
+            'logs.user',
+            'pengajuan',
+        ])->latest()->get();
 
         return view('paket.index', [
             'items' => $items,
@@ -35,9 +41,17 @@ class PaketController extends Controller
     {
         $this->khusus($request, 'staf_ppk');
 
+        $detilList = RoKroDetil::with('roKro')
+            ->where('tipe', 'item')
+            ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif')->where('level', 'akun'))
+            ->orderBy('ro_kro_id')
+            ->orderBy('urutan')
+            ->get();
+
         return view('paket.form', [
             'paket' => null,
             'roList' => $this->roTersedia(null),
+            'detilList' => $detilList,
             'penyediaList' => Penyedia::orderBy('nama')->get(),
         ]);
     }
@@ -64,9 +78,17 @@ class PaketController extends Controller
     {
         $this->khusus($request, 'staf_ppk');
 
+        $detilList = RoKroDetil::with('roKro')
+            ->where('tipe', 'item')
+            ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif')->where('level', 'akun'))
+            ->orderBy('ro_kro_id')
+            ->orderBy('urutan')
+            ->get();
+
         return view('paket.form', [
-            'paket' => $paket->load('roKro'),
+            'paket' => $paket->load(['roKro', 'detils']),
             'roList' => $this->roTersedia($paket),
+            'detilList' => $detilList,
             'penyediaList' => Penyedia::orderBy('nama')->get(),
         ]);
     }
@@ -135,20 +157,45 @@ class PaketController extends Controller
         return view('paket.pembayaran', compact('items', 'realisasi'));
     }
 
+    /** Cetak Detail RUP ke PDF (Lampiran B.3) */
+    public function pdf(Request $request, PaketPengadaan $paket)
+    {
+        abort_unless(in_array($request->user()->peran, ['staf_ppk', 'ppk', 'bendahara', 'ppspm', 'admin'], true), 403);
+        $paket->load(['roKro.parent.parent.parent.parent.parent.parent', 'detils.roKro', 'logs.user', 'pengajuan']);
+
+        $html = view('paket.pdf', [
+            'paket' => $paket,
+            'satker' => strtoupper((string) config('verifikasi.divisi', 'Balai Harta Peninggalan Medan')),
+        ])->render();
+
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('a4', 'portrait');
+
+            return $pdf->stream('RUP-'.$paket->kode_rup.'.pdf');
+        }
+
+        return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+    }
+
     private function validasi(Request $request): array
     {
         return $request->validate([
-            'ro_kro_id' => ['required', 'integer', 'exists:ro_kro,id'],
+            'ro_kro_id' => ['nullable', 'integer', 'exists:ro_kro,id'],
+            'detil_ids' => ['nullable', 'array'],
+            'detil_ids.*' => ['integer', 'exists:ro_kro_detil,id'],
             'pagu_paket' => ['nullable', 'numeric', 'min:0'],
             'kode_rup' => ['required', 'string', 'max:50'],
             'nama' => ['required', 'string', 'max:255'],
-            'metode_pemilihan' => ['required', 'string', 'max:100'],
+            'dikecualikan' => ['nullable', 'boolean'],
+            'metode_pemilihan' => ['nullable', 'string', 'max:100'],
             'jenis_pengadaan' => ['required', 'string', 'max:100'],
             'jenis_kontrak' => ['nullable', 'string', 'max:50'],
             'nilai_hps' => ['nullable', 'numeric', 'min:0'],
             'nilai_kontrak' => ['nullable', 'numeric', 'min:0'],
             'waktu_pelaksanaan' => ['required', 'string', 'max:100'],
-            'jalur_pembayaran' => ['required', 'in:LS,UP/GU'],
+            'bulan_mulai' => ['nullable', 'string', 'max:20'],
+            'bulan_selesai' => ['nullable', 'string', 'max:20'],
+            'jalur_pembayaran' => ['nullable', 'in:LS,UP/GU'],
             'penyedia_id' => ['nullable', 'integer', 'exists:penyedia,id'],
             'nama_penyedia' => ['nullable', 'string', 'max:255'],
         ]);

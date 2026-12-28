@@ -60,7 +60,11 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/rkakl', [RkaklController::class, 'store'])->name('rkakl.store');
     Route::get('/rkakl/{roKro}', [RkaklController::class, 'show'])->name('rkakl.show');
     Route::put('/rkakl/{roKro}', [RkaklController::class, 'update'])->name('rkakl.update');
+    Route::delete('/rkakl/{roKro}', [RkaklController::class, 'destroy'])->name('rkakl.destroy');
     Route::post('/rkakl/{roKro}/void', [RkaklController::class, 'void'])->name('rkakl.void');
+    Route::post('/rkakl/{roKro}/detil', [RkaklController::class, 'storeDetil'])->name('rkakl.detil.store');
+    Route::put('/rkakl/{roKro}/detil/{detil}', [RkaklController::class, 'updateDetil'])->name('rkakl.detil.update');
+    Route::delete('/rkakl/{roKro}/detil/{detil}', [RkaklController::class, 'destroyDetil'])->name('rkakl.detil.destroy');
 
     // Kelola Akun & Log Audit (Admin)
     Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
@@ -69,15 +73,22 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/akun/{akun}/ubah', [AkunController::class, 'edit'])->name('akun.edit');
     Route::put('/akun/{akun}', [AkunController::class, 'update'])->name('akun.update');
     Route::post('/akun/{akun}/aktif', [AkunController::class, 'toggleAktif'])->name('akun.aktif');
+    Route::post('/akun/{akun}/ttd', [AkunController::class, 'simpanTtd'])->name('akun.ttd.simpan');
+    Route::delete('/akun/{akun}/ttd', [AkunController::class, 'hapusTtd'])->name('akun.ttd.hapus');
+    Route::get('/akun/{akun}/ttd', [AkunController::class, 'lihatTtd'])->name('akun.ttd.gambar');
     Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
 
     // Revisi Anggaran (Bagian Anggaran)
     Route::get('/revisi', [RevisiAnggaranController::class, 'index'])->name('revisi.index');
     Route::get('/revisi/baru', [RevisiAnggaranController::class, 'create'])->name('revisi.create');
     Route::post('/revisi', [RevisiAnggaranController::class, 'store'])->name('revisi.store');
+    Route::post('/revisi/akun-baru', [RevisiAnggaranController::class, 'storeAkunBaru'])->name('revisi.akun-baru');
+    Route::post('/revisi/hapus-akun', [RevisiAnggaranController::class, 'hapusAkun'])->name('revisi.hapus-akun');
     Route::get('/revisi/{revisi}', [RevisiAnggaranController::class, 'show'])->name('revisi.show');
 
-    // Validasi void RO/KRO (PPK)
+    // Menu Void Akun/MAK (Bagian Anggaran) & Validasi Void (PPK)
+    Route::get('/void-akun', [ValidasiVoidController::class, 'indexAnggaran'])->name('void-akun.index');
+    Route::post('/void-akun/{roKro}/proses', [ValidasiVoidController::class, 'prosesAnggaran'])->name('void-akun.proses');
     Route::get('/validasi-void', [ValidasiVoidController::class, 'index'])->name('void.index');
     Route::post('/validasi-void/{roKro}', [ValidasiVoidController::class, 'proses'])->name('void.proses');
 
@@ -86,9 +97,15 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/paket/baru', [PaketController::class, 'create'])->name('paket.create');
     Route::post('/paket', [PaketController::class, 'store'])->name('paket.store');
     Route::get('/paket/{paket}/ubah', [PaketController::class, 'edit'])->name('paket.edit');
+    Route::get('/paket/{paket}/pdf', [PaketController::class, 'pdf'])->name('paket.pdf');
     Route::put('/paket/{paket}', [PaketController::class, 'update'])->name('paket.update');
     Route::delete('/paket/{paket}', [PaketController::class, 'destroy'])->name('paket.destroy');
     Route::get('/realisasi', [RealisasiController::class, 'index'])->name('realisasi.index');
+    Route::get('/realisasi/nomor-otomatis', [RealisasiController::class, 'nomorOtomatis'])->name('realisasi.nomor');
+    Route::post('/realisasi', [RealisasiController::class, 'store'])->name('realisasi.store');
+    Route::put('/realisasi/{realisasi}', [RealisasiController::class, 'update'])->name('realisasi.update');
+    Route::delete('/realisasi/{realisasi}', [RealisasiController::class, 'destroy'])->name('realisasi.destroy');
+    Route::get('/realisasi/{realisasi}/nota', [RealisasiController::class, 'notaPdf'])->name('realisasi.nota');
     Route::get('/pembayaran', [PaketController::class, 'pembayaran'])->name('pembayaran.index');
 
     // Master Penyedia (CRUD Staff PPK; lihat untuk PPK, Bendahara, PPSPM, Admin)
@@ -109,5 +126,6 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/penyelesaian/{pengajuan}/riwayat', [PenyelesaianController::class, 'riwayat'])->name('penyelesaian.riwayat');
 
     Route::get('/administrasi', [AdministrasiController::class, 'index'])->name('administrasi.index');
+    Route::post('/administrasi/tambah-bast', [AdministrasiController::class, 'tambahBast'])->name('administrasi.tambah-bast');
     Route::post('/administrasi/{pengajuan}/cetak', [AdministrasiController::class, 'cetak'])->name('administrasi.cetak');
 });

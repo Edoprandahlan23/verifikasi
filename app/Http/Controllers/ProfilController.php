@@ -21,6 +21,8 @@ class ProfilController extends Controller
 
     public function simpanTtd(Request $request)
     {
+        abort_unless($request->user()->peran === 'admin', 403, 'Pengelolaan specimen tanda tangan dipusatkan pada Admin.');
+
         $request->validate([
             'ttd' => ['required', 'file', 'mimes:png,jpg,jpeg', 'max:2048'],
         ], [
@@ -48,7 +50,7 @@ class ProfilController extends Controller
             $path = $file->storeAs('ttd', $user->id.'-'.time().'.'.$ext, 'local');
         }
 
-        User::whereKey($user->id)->update(['ttd_path' => $path]);
+        $user->forceFill(['ttd_path' => $path])->save();
         AuditLogger::catat('profil.ttd.simpan', 'User', $user->id);
 
         return redirect()->route('profil.ttd')->with('ok', 'Specimen tanda tangan tersimpan.');
@@ -56,9 +58,11 @@ class ProfilController extends Controller
 
     public function hapusTtd(Request $request)
     {
+        abort_unless($request->user()->peran === 'admin', 403, 'Pengelolaan specimen tanda tangan dipusatkan pada Admin.');
+
         $user = $request->user();
         $this->hapusBerkas($user->ttd_path);
-        User::whereKey($user->id)->update(['ttd_path' => null]);
+        $user->forceFill(['ttd_path' => null])->save();
         AuditLogger::catat('profil.ttd.hapus', 'User', $user->id);
 
         return redirect()->route('profil.ttd')->with('ok', 'Specimen tanda tangan dihapus.');

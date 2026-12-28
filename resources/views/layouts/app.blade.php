@@ -139,6 +139,7 @@
         }
         if ($peranSaya === 'anggaran') {
             $manajemen[] = ['revisi.index', 'Revisi Anggaran', 'edit', 'revisi.*'];
+            $manajemen[] = ['void-akun.index', 'Void Akun/MAK', 'void', 'void-akun.*'];
         }
         if ($peranSaya === 'ppk') {
             $manajemen[] = ['void.index', 'Validasi Void RKAKL', 'void', 'void.*'];
@@ -153,13 +154,15 @@
             $manajemen[] = ['akun.index', 'Kelola Akun', 'box', 'akun.*'];
             $manajemen[] = ['audit.index', 'Log Audit', 'list', 'audit.*'];
         }
-        $manajemen[] = ['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.ttd*'];
+        if ($peranSaya === 'admin') {
+            $manajemen[] = ['profil.ttd', 'Tanda Tangan Saya', 'sign', 'profil.ttd*'];
+        }
         $manajemen[] = ['profil.password', 'Ubah Password', 'edit', 'profil.password*'];
         $menu[] = ['Manajemen', $manajemen];
 
-        // 3. Menu Administrasi (Cetak BAST, BAHP, BAP / Kuitansi Pembayaran)
+        // 3. Menu Cetak BAST, BAHP, BAP (Kuitansi Pembayaran)
         if (\App\Support\Peran::bolehLihatPengajuan($peranSaya)) {
-            $menu[] = ['Administrasi', [['administrasi.index', 'Cetak BAST, BAHP, BAP', 'doc', 'administrasi.*']]];
+            $menu[] = ['Cetak BAST, BAHP, BAP', [['administrasi.index', 'Cetak BAST, BAHP, BAP', 'doc', 'administrasi.*']]];
         }
     @endphp
 
@@ -294,6 +297,7 @@
         'penyelesaian.index' => 'Selesai',
         'rkakl.index' => 'RKKL',
         'revisi.index' => 'Revisi',
+        'void-akun.index' => 'Void',
         'void.index' => 'Void',
         'penyedia.index' => 'Penyedia',
         'master.index' => 'Dokumen',
@@ -312,7 +316,7 @@
         'ppk' => ['dashboard', 'pengajuan.index', 'paket.index', 'void.index'],
         'bendahara' => ['dashboard', 'pengajuan.index', 'pembayaran.index', 'administrasi.index'],
         'ppspm' => ['dashboard', 'pengajuan.index', 'penyelesaian.index', 'administrasi.index'],
-        'anggaran' => ['dashboard', 'rkakl.index', 'revisi.index', 'profil.ttd'],
+        'anggaran' => ['dashboard', 'rkakl.index', 'revisi.index', 'void-akun.index'],
         default => ['dashboard', 'pengajuan.index', 'rkakl.index', 'penyelesaian.index'],
     };
     $primaryBottomNav = [];

@@ -52,26 +52,32 @@ class KeamananFaseCTest extends TestCase
             'kode' => '524111',
             'nama' => 'Belanja Perjalanan Dinas',
             'level' => 'akun',
-            'pagu_awal' => 10000000,
+            'pagu' => 10000000,
             'status' => 'aktif',
+            'dibuat_oleh' => $staf->id,
         ]);
         $paket = PaketPengadaan::create([
             'ro_kro_id' => $ro->id,
+            'kode_rup' => 'RUP-UJI-001',
             'nama' => 'Paket Uji Verifikasi',
+            'metode_pemilihan' => 'Pengadaan Langsung',
+            'jenis_pengadaan' => 'Barang',
+            'waktu_pelaksanaan' => 'Desember 2026',
             'pagu_paket' => 5000000,
             'nilai_kontrak' => 4500000,
             'tanggal_kontrak' => '2026-12-01',
             'jalur_pembayaran' => 'LS',
+            'dibuat_oleh' => $staf->id,
         ]);
-        $jenis = JenisPertanggungjawaban::create(['nama' => 'LS Uji', 'urutan' => 1, 'aktif' => true]);
+        $jenis = JenisPertanggungjawaban::create(['kode' => 'LS-UJI', 'nama' => 'LS Uji', 'urutan' => 1, 'aktif' => true]);
         $pengajuan = Pengajuan::create([
             'nomor' => 'PJ-2026-001',
             'jenis_id' => $jenis->id,
             'paket_id' => $paket->id,
             'uraian' => 'Uji cetak dokumen',
             'nominal' => 4500000,
-            'status' => 'proses',
-            'tahap_sekarang' => 'ppk',
+            'status' => 'berjalan',
+            'tahap' => 1,
             'dibuat_oleh' => $staf->id,
         ]);
 

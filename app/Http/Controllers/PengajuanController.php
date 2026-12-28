@@ -6,6 +6,7 @@ use App\Models\JenisPertanggungjawaban;
 use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
 use App\Models\PengajuanChecklist;
+use App\Models\RealisasiTransaksi;
 use App\Services\AlurPengajuan;
 use App\Services\AuditLogger;
 use App\Support\Peran;
@@ -35,7 +36,7 @@ class PengajuanController extends Controller
             'selesai' => (clone $base)->where('status', 'selesai')->count(),
         ];
 
-        $q = (clone $base)->with('jenis')->latest();
+        $q = (clone $base)->with(['jenis', 'paket.roKro', 'realisasiTransaksi'])->latest();
 
         if ($s = $request->query('q')) {
             $q->where(fn ($w) => $w->where('nomor', 'like', "%{$s}%")->orWhere('uraian', 'like', "%{$s}%"));
@@ -66,12 +67,63 @@ class PengajuanController extends Controller
             ->latest()
             ->get();
 
-        return view('pengajuan.create', compact('jenisList', 'paketList'));
+        // Transaksi realisasi yang dijawab "TIDAK" perlu lembar verifikasi & belum digabung
+        $transaksiTersedia = RealisasiTransaksi::with(['jenis', 'paket.roKro', 'penyedia'])
+            ->where('perlu_lembar_verifikasi', false)
+            ->whereNull('pengajuan_id')
+            ->orderByDesc('tanggal_transaksi')
+            ->get();
+
+        return view('pengajuan.create', compact('jenisList', 'paketList', 'transaksiTersedia'));
     }
 
     public function store(Request $request)
     {
         abort_unless($request->user()->peran === 'staf_ppk', 403, 'Hanya Staf PPK yang dapat membuat pengajuan.');
+
+        $realisasiIds = array_values(array_unique(array_filter(array_map('intval', $request->input('realisasi_ids', [])))));
+
+        if ($realisasiIds !== []) {
+            $data = $request->validate([
+                'jenis_id' => ['required', 'exists:jenis_pertanggungjawaban,id'],
+                'nomor' => ['required', 'string', 'max:100', 'unique:pengajuan,nomor'],
+                'uraian' => ['required', 'string', 'max:2000'],
+                'realisasi_ids' => ['required', 'array', 'min:1'],
+                'realisasi_ids.*' => ['integer', 'exists:realisasi_transaksi,id'],
+            ]);
+
+            $trxList = RealisasiTransaksi::with(['paket.roKro', 'penyedia'])
+                ->whereIn('id', $realisasiIds)
+                ->whereNull('pengajuan_id')
+                ->get();
+
+            if ($trxList->isEmpty()) {
+                return back()->withInput()->with('error', 'Transaksi yang dipilih sudah digunakan atau tidak valid.');
+            }
+
+            $totalNominal = (float) $trxList->sum('nominal');
+            $makGabungan = $trxList->map(fn ($t) => $t->paket?->roKro?->kode)->filter()->unique()->implode(', ');
+            $pelaksanaGabungan = $trxList->map(fn ($t) => $t->penyedia?->nama)->filter()->unique()->implode(', ');
+            $firstPaketId = (int) $trxList->first()->paket_id;
+
+            try {
+                $p = $this->alur->buat(
+                    $request->user(),
+                    (int) $data['jenis_id'],
+                    $data['nomor'],
+                    $data['uraian'],
+                    $totalNominal,
+                    $makGabungan ?: null,
+                    $pelaksanaGabungan ?: null,
+                    $firstPaketId,
+                );
+                RealisasiTransaksi::whereIn('id', $trxList->pluck('id'))->update(['pengajuan_id' => $p->id]);
+            } catch (\DomainException $e) {
+                return back()->withInput()->with('error', $e->getMessage());
+            }
+
+            return redirect()->route('pengajuan.show', $p)->with('ok', 'Lembar Verifikasi dibuat dari '.$trxList->count().' transaksi.');
+        }
 
         $data = $request->validate([
             'paket_id' => ['required', 'exists:paket_pengadaan,id'],

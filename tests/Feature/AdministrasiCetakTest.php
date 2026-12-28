@@ -6,6 +6,7 @@ use App\Models\JenisPertanggungjawaban;
 use App\Models\PaketPengadaan;
 use App\Models\Pengajuan;
 use App\Models\Penyedia;
+use App\Models\RealisasiTransaksi;
 use App\Models\RiwayatVerifikasi;
 use App\Models\RoKro;
 use App\Models\User;
@@ -431,6 +432,84 @@ class AdministrasiCetakTest extends TestCase
         $data['draft'] = false;
         $xml = $this->xmlDokumen($data);
         $this->assertStringNotContainsString('DOKUMEN BELUM FINAL', $xml);
+    }
+
+    public function test_default_filter_hanya_menampilkan_perlu_bast_dan_tambah_manual_lsk_lsnk(): void
+    {
+        ['staf' => $staf, 'pengajuan' => $pengajuan] = $this->buatData();
+
+        $jenisLsk = JenisPertanggungjawaban::create([
+            'kode' => 'LSK',
+            'nama' => 'LS Kontraktual',
+            'prefix_kode' => 'LSK',
+            'urutan' => 2,
+            'aktif' => true,
+        ]);
+
+        $jenisGup = JenisPertanggungjawaban::create([
+            'kode' => 'GUP',
+            'nama' => 'GUP',
+            'prefix_kode' => 'GUP',
+            'urutan' => 3,
+            'aktif' => true,
+        ]);
+
+        $pengajuan->update(['jenis_id' => $jenisLsk->id]);
+
+        $rtLsk = RealisasiTransaksi::create([
+            'nomor_transaksi' => 'LSK - 001',
+            'tanggal_transaksi' => '2026-12-10',
+            'jenis_id' => $jenisLsk->id,
+            'paket_id' => $pengajuan->paket_id,
+            'nama_transaksi' => 'Realisasi LSK Tanpa BAST Awal',
+            'nominal' => 50000000,
+            'perlu_lembar_verifikasi' => true,
+            'perlu_dokumen_bast' => false,
+            'pengajuan_id' => $pengajuan->id,
+            'dibuat_oleh' => $staf->id,
+        ]);
+
+        $rtGup = RealisasiTransaksi::create([
+            'nomor_transaksi' => 'GUP - 001',
+            'tanggal_transaksi' => '2026-12-10',
+            'jenis_id' => $jenisGup->id,
+            'paket_id' => $pengajuan->paket_id,
+            'nama_transaksi' => 'Realisasi GUP Tanpa BAST',
+            'nominal' => 1000000,
+            'perlu_lembar_verifikasi' => false,
+            'perlu_dokumen_bast' => false,
+            'dibuat_oleh' => $staf->id,
+        ]);
+
+        // Default disembunyikan karena perlu_dokumen_bast = false
+        $this->actingAs($staf)->get('/administrasi')
+            ->assertOk()
+            ->assertSee('Cetak BAST, BAHP, BAP')
+            ->assertSee('Tambah BAST/BAHP/BAP')
+            ->assertSee('LSK - 001') // tampil di opsi modal tambah manual
+            ->assertDontSee('VER-2026-001');
+
+        // Saat scope=semua, transaksi tampil kembali
+        $this->actingAs($staf)->get('/administrasi?scope=semua')
+            ->assertOk()
+            ->assertSee('VER-2026-001');
+
+        // Non-LSK/LSNK ditolak
+        $this->actingAs($staf)->post('/administrasi/tambah-bast', [
+            'realisasi_id' => $rtGup->id,
+        ])->assertSessionHasErrors('realisasi_id');
+        $this->assertFalse($rtGup->fresh()->perlu_dokumen_bast);
+
+        // LSK diaktifkan secara manual -> langsung tampil di daftar default
+        $this->actingAs($staf)->post('/administrasi/tambah-bast', [
+            'realisasi_id' => $rtLsk->id,
+        ])->assertRedirect(route('administrasi.index'));
+
+        $this->assertTrue($rtLsk->fresh()->perlu_dokumen_bast);
+
+        $this->actingAs($staf)->get('/administrasi')
+            ->assertOk()
+            ->assertSee('VER-2026-001');
     }
 
     private function xmlDokumen(array $data): string

@@ -48,4 +48,27 @@
         <button class="btn btn-navy" type="submit">Simpan</button>
     </div>
 </form>
+
+@if ($akun)
+<div class="card" style="margin-top:14px;">
+    <h3 class="card-title">Specimen Tanda Tangan</h3>
+    <p class="muted" style="font-size:13px;margin-bottom:12px;">Dikelola terpusat oleh Admin. Format PNG/JPG (maks. 2 MB).</p>
+    @if ($akun->ttd_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($akun->ttd_path))
+        <div style="margin-bottom:12px;padding:10px;border:1px solid var(--border);border-radius:8px;display:inline-block;background:#fff;">
+            <img src="{{ route('akun.ttd.gambar', $akun) }}" alt="TTD {{ $akun->name }}" style="max-height:90px;max-width:240px;">
+        </div>
+    @endif
+    <form method="POST" action="{{ route('akun.ttd.simpan', $akun) }}" enctype="multipart/form-data" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        @csrf
+        <input class="in" type="file" name="ttd" accept=".png,.jpg,.jpeg" required style="max-width:300px;">
+        <button class="btn btn-navy btn-sm" type="submit">Unggah TTD</button>
+    </form>
+    @if ($akun->ttd_path)
+        <form method="POST" action="{{ route('akun.ttd.hapus', $akun) }}" onsubmit="return confirm('Hapus specimen tanda tangan akun ini?');" style="margin-top:8px;">
+            @csrf @method('DELETE')
+            <button class="btn btn-outline btn-sm" type="submit" style="color:var(--err);">Hapus TTD</button>
+        </form>
+    @endif
+</div>
+@endif
 @endsection

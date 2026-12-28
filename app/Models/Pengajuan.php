@@ -87,6 +87,11 @@ class Pengajuan extends Model
         return $this->hasOne(DokumenAdministrasi::class, 'pengajuan_id')->latestOfMany();
     }
 
+    public function realisasiTransaksi(): HasMany
+    {
+        return $this->hasMany(RealisasiTransaksi::class, 'pengajuan_id');
+    }
+
     /** Apakah sekarang giliran user ini memeriksa pengajuan */
     public function giliran(User $user): bool
     {

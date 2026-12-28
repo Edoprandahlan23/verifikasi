@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\DokumenAdministrasi;
+use App\Models\JenisPertanggungjawaban;
 use App\Models\Pengajuan;
+use App\Models\RealisasiTransaksi;
 use App\Services\AuditLogger;
 use App\Services\Export\DokumenAdministrasiData;
 use App\Services\Export\DokumenAdministrasiDocx;
@@ -30,7 +32,15 @@ class AdministrasiController extends Controller
         $user = $request->user();
         abort_unless(Peran::bolehLihatPengajuan($user->peran), 403, 'Bagian Anggaran tidak mengakses modul administrasi.');
 
+        $scope = $request->query('scope', 'perlu_bast') === 'semua' ? 'semua' : 'perlu_bast';
+
         $base = Pengajuan::query();
+        if ($scope === 'perlu_bast') {
+            $base->where(function ($w) {
+                $w->whereHas('realisasiTransaksi', fn ($r) => $r->where('perlu_dokumen_bast', true))
+                    ->orDoesntHave('realisasiTransaksi');
+            });
+        }
 
         $statusCounts = [
             'semua' => (clone $base)->count(),
@@ -40,7 +50,7 @@ class AdministrasiController extends Controller
         ];
 
         $q = (clone $base)
-            ->with(['paket.penyedia', 'paket.roKro', 'jenis', 'dokumenAdministrasiTerakhir'])
+            ->with(['paket.penyedia', 'paket.roKro', 'jenis', 'dokumenAdministrasiTerakhir', 'realisasiTransaksi.jenis'])
             ->latest();
 
         if ($s = $request->query('q')) {
@@ -51,6 +61,10 @@ class AdministrasiController extends Controller
                         $p->where('nama', 'like', "%{$s}%")
                             ->orWhere('kode_rup', 'like', "%{$s}%")
                             ->orWhere('nama_penyedia', 'like', "%{$s}%");
+                    })
+                    ->orWhereHas('realisasiTransaksi', function ($r) use ($s) {
+                        $r->where('nomor_transaksi', 'like', "%{$s}%")
+                            ->orWhere('nama_transaksi', 'like', "%{$s}%");
                     });
             });
         }
@@ -69,7 +83,69 @@ class AdministrasiController extends Controller
         $bolehCetak = in_array($user->peran, self::PERAN_CETAK, true);
         $bolehBast = Peran::bolehUbahFieldPenyelesaian('nomor_bast', $user->peran);
 
-        return view('administrasi.index', compact('transaksi', 'riwayat', 'statusCounts', 'bolehCetak', 'bolehBast'));
+        $lsJenisIds = JenisPertanggungjawaban::all()
+            ->filter(fn (JenisPertanggungjawaban $j) => in_array($j->prefixOtomatis(), ['LSK', 'LSNK'], true))
+            ->pluck('id');
+
+        $kandidatLsBast = $bolehCetak && $lsJenisIds->isNotEmpty()
+            ? RealisasiTransaksi::with(['jenis', 'paket', 'penyedia', 'pengajuan'])
+                ->whereIn('jenis_id', $lsJenisIds)
+                ->where('perlu_dokumen_bast', false)
+                ->latest('tanggal_transaksi')
+                ->latest('id')
+                ->get()
+            : collect();
+
+        return view('administrasi.index', compact(
+            'transaksi',
+            'riwayat',
+            'statusCounts',
+            'bolehCetak',
+            'bolehBast',
+            'scope',
+            'kandidatLsBast'
+        ));
+    }
+
+    /**
+     * Aktifkan kebutuhan dokumen BAST/BAHP/BAP secara manual khusus untuk
+     * transaksi LS Kontraktual (LSK) dan LS Non Kontraktual (LSNK) yang sebelumnya dijawab TIDAK.
+     */
+    public function tambahBast(Request $request)
+    {
+        $user = $request->user();
+        abort_unless(
+            in_array($user->peran, self::PERAN_CETAK, true),
+            403,
+            'Anda tidak memiliki akses untuk menambah transaksi BAST/BAHP/BAP.'
+        );
+
+        $data = $request->validate([
+            'realisasi_id' => ['required', 'integer', 'exists:realisasi_transaksi,id'],
+        ], [
+            'realisasi_id.required' => 'Pilih transaksi LS Kontraktual / LS Non Kontraktual terlebih dahulu.',
+            'realisasi_id.exists' => 'Transaksi realisasi tidak ditemukan.',
+        ]);
+
+        $realisasi = RealisasiTransaksi::with('jenis')->findOrFail($data['realisasi_id']);
+        $prefix = $realisasi->jenis?->prefixOtomatis();
+
+        if (! in_array($prefix, ['LSK', 'LSNK'], true)) {
+            throw ValidationException::withMessages([
+                'realisasi_id' => 'Penambahan manual BAST/BAHP/BAP hanya berlaku untuk transaksi LS Kontraktual dan LS Non Kontraktual.',
+            ]);
+        }
+
+        $realisasi->update(['perlu_dokumen_bast' => true]);
+
+        AuditLogger::catat('administrasi.aktifkan_bast', 'RealisasiTransaksi', $realisasi->id, ['perlu_dokumen_bast' => false], [
+            'perlu_dokumen_bast' => true,
+            'nomor_transaksi' => $realisasi->nomor_transaksi,
+            'jenis' => $realisasi->jenis?->nama,
+        ]);
+
+        return redirect()->route('administrasi.index')
+            ->with('ok', 'Transaksi '.$realisasi->nomor_transaksi.' berhasil ditambahkan ke daftar Cetak BAST, BAHP, BAP.');
     }
 
     public function cetak(Request $request, Pengajuan $pengajuan)

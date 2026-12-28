@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Administrasi (Cetak BAST, BAHP, BAP)')
+@section('title', 'Cetak BAST, BAHP, BAP')
 
 @section('content')
 @php
@@ -16,9 +16,17 @@
 
 <div class="page-head">
     <div>
-        <h2 class="h2">Administrasi — Cetak Dokumen</h2>
-        <p class="muted">Unduh BAHP, BAST, dan BAP / Kuitansi (.docx) dari data transaksi. Nomor, tanggal (termasuk backdate), dan SPS dapat disesuaikan.</p>
+        <h2 class="h2">Cetak BAST, BAHP, BAP</h2>
+        <p class="muted">Unduh BAHP, BAST, dan BAP / Kuitansi (.docx). Default menampilkan transaksi yang memerlukan dokumen BAST/BAHP/BAP.</p>
     </div>
+    @if ($bolehCetak)
+        <div class="page-actions">
+            <button type="button" class="btn btn-navy" id="btnTambahLsBast">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Tambah BAST/BAHP/BAP</span>
+            </button>
+        </div>
+    @endif
 </div>
 
 <div class="filter-tabs" role="tablist" aria-label="Filter status transaksi">
@@ -27,6 +35,7 @@
             $params = array_filter([
                 'q' => request('q'),
                 'status' => $val !== '' ? $val : null,
+                'scope' => ($scope ?? 'perlu_bast') === 'semua' ? 'semua' : null,
             ], fn ($v) => $v !== null && $v !== '');
             $isActive = $activeStatus === $val;
         @endphp
@@ -44,11 +53,19 @@
     @if (request('status'))
         <input type="hidden" name="status" value="{{ request('status') }}">
     @endif
+    @if (($scope ?? 'perlu_bast') === 'semua')
+        <input type="hidden" name="scope" value="semua">
+    @endif
     <input class="in filter-search" type="search" enterkeyhint="search" name="q" value="{{ request('q') }}"
            placeholder="Cari nomor, uraian, paket, atau penyedia" aria-label="Cari transaksi">
     <button class="btn btn-navy" type="submit">Cari</button>
+    @if (($scope ?? 'perlu_bast') === 'semua')
+        <a class="btn btn-outline" href="{{ route('administrasi.index', array_filter(['status' => request('status'), 'q' => request('q')])) }}">Hanya Perlu BAST</a>
+    @else
+        <a class="btn btn-outline" href="{{ route('administrasi.index', array_filter(['status' => request('status'), 'q' => request('q'), 'scope' => 'semua'])) }}">Lihat Semua</a>
+    @endif
     @if (request('q'))
-        <a class="btn btn-outline" href="{{ route('administrasi.index', array_filter(['status' => request('status')])) }}">Reset</a>
+        <a class="btn btn-outline" href="{{ route('administrasi.index', array_filter(['status' => request('status'), 'scope' => ($scope ?? 'perlu_bast') === 'semua' ? 'semua' : null])) }}">Reset</a>
     @endif
 </form>
 
@@ -90,6 +107,9 @@
                                 <span class="admin-tr-uraian">{{ $p->uraian }}</span>
                                 @if ($p->paket)
                                     <span class="table-sub">{{ $p->paket->kode_rup }} — {{ $p->paket->nama }}</span>
+                                @endif
+                                @if ($p->realisasiTransaksi->isNotEmpty())
+                                    <span class="table-sub">Transaksi: {{ $p->realisasiTransaksi->pluck('nomor_transaksi')->implode(', ') }}</span>
                                 @endif
                             </div>
                         </td>
@@ -489,6 +509,70 @@
                 });
             }
         })();
+    @endif
+})();
+</script>
+
+<div id="tambahLsBastModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="tambahLsBastTitle">
+    <div class="card modal-dialog admin-modal" tabindex="-1">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+            <div class="admin-modal-heading">
+                <div class="card-title" id="tambahLsBastTitle" style="margin:0;">Tambah BAST/BAHP/BAP (LSK / LSNK)</div>
+                <div class="muted">Khusus transaksi LS Kontraktual &amp; LS Non Kontraktual yang sebelumnya dijawab TIDAK.</div>
+            </div>
+            <button type="button" class="modal-close" id="tambahLsBastClose" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+            @if (($kandidatLsBast ?? collect())->isEmpty())
+                <div class="empty" style="padding:20px 12px;">
+                    Tidak ada transaksi LS Kontraktual atau LS Non Kontraktual yang berstatus TIDAK memerlukan BAST/BAHP/BAP.
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-outline" id="tambahLsBastCancel">Tutup</button>
+                </div>
+            @else
+                <form method="POST" action="{{ route('administrasi.tambah-bast') }}">
+                    @csrf
+                    <div class="field">
+                        <label class="lbl" for="pilihLsBast">Pilih Transaksi LS Kontraktual / LS Non Kontraktual</label>
+                        <select class="in @error('realisasi_id') is-invalid @enderror" id="pilihLsBast" name="realisasi_id" required>
+                            <option value="">— Pilih Transaksi —</option>
+                            @foreach ($kandidatLsBast as $rt)
+                                <option value="{{ $rt->id }}" @selected((string) old('realisasi_id') === (string) $rt->id)>
+                                    {{ $rt->nomor_transaksi }} — {{ $rt->nama_transaksi }} ({{ $rt->jenis?->nama }} · {{ $rupiah($rt->nominal) }})@if (!$rt->pengajuan_id) [Belum ada Lembar Verifikasi]@endif
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('realisasi_id')
+                            <div class="admin-field-error">{{ $message }}</div>
+                        @enderror
+                        <span class="admin-field-hint">Setelah ditambahkan, transaksi akan aktif di menu Cetak BAST, BAHP, BAP.</span>
+                    </div>
+                    <div class="modal-foot">
+                        <button type="button" class="btn btn-outline" id="tambahLsBastCancel">Batal</button>
+                        <button type="submit" class="btn btn-navy">Tambahkan ke Daftar Cetak</button>
+                    </div>
+                </form>
+            @endif
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const btn = document.getElementById('btnTambahLsBast');
+    const modal = document.getElementById('tambahLsBastModal');
+    if (!btn || !modal) return;
+    const close = () => { modal.style.display = 'none'; document.body.classList.remove('modal-open'); };
+    const open = () => { modal.style.display = 'flex'; document.body.classList.add('modal-open'); };
+    btn.addEventListener('click', open);
+    const x = document.getElementById('tambahLsBastClose');
+    const c = document.getElementById('tambahLsBastCancel');
+    if (x) x.addEventListener('click', close);
+    if (c) c.addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    @if ($errors->has('realisasi_id'))
+        open();
     @endif
 })();
 </script>

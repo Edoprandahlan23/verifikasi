@@ -85,28 +85,34 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>Nomor</th>
-                    <th>Jenis</th>
+                    <th>Nomor Transaksi</th>
+                    <th>Tanggal Transaksi</th>
+                    <th>Jenis Transaksi</th>
                     <th>Nama Transaksi</th>
+                    <th>Akun/MAK</th>
                     <th class="r">Nominal</th>
-                    <th>Posisi</th>
                     <th>Status</th>
-                    <th></th>
+                    <th class="r">Detail</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($items as $p)
+                    @php
+                        $tglTrx = $p->realisasiTransaksi->first()?->tanggal_transaksi ?? $p->created_at;
+                        $makCol = $p->mak ?: ($p->paket?->roKro?->kode ?? '-');
+                    @endphp
                     <tr>
                         <td class="nomor">{{ $p->nomor }}</td>
+                        <td>{{ $tglTrx?->format('d/m/Y') ?? '-' }}</td>
                         <td>{{ $p->jenis->nama ?? '-' }}</td>
-                        <td>{{ \Illuminate\Support\Str::limit($p->uraian, 70) }}</td>
-                        <td class="r">{{ $rupiah($p->nominal) }}</td>
-                        <td>{{ $p->status === 'selesai' ? 'Selesai' : \App\Support\Peran::labelTahap((int) $p->tahap) }}</td>
+                        <td>{{ \Illuminate\Support\Str::limit($p->uraian, 60) }}</td>
+                        <td>{{ \Illuminate\Support\Str::limit($makCol, 28) }}</td>
+                        <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($p->nominal) }}</td>
                         <td>@include('pengajuan._status', ['s' => $p->status])</td>
-                        <td class="r"><a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $p) }}">Lihat</a></td>
+                        <td class="r"><a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $p) }}">Detail</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="empty">Belum ada pengajuan yang sesuai.</td></tr>
+                    <tr><td colspan="8" class="empty">Belum ada pengajuan yang sesuai.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -1101,3 +1101,350 @@
         color: #ffffff;
     }
 }
+
+/* RKAKL Tahap 1: responsive detail form & modal bottom-sheet */
+.rkakl-detil-form-grid {
+    display: grid;
+    grid-template-columns: 130px 1fr 84px 84px 128px 84px auto;
+    gap: 8px;
+    align-items: end;
+}
+@media (max-width: 960px) {
+    .rkakl-detil-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rkakl-detil-form-grid .rkakl-detil-uraian,
+    .rkakl-detil-form-grid .rkakl-detil-submit {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 767px) {
+    .rkakl-filter-actions {
+        justify-content: stretch !important;
+    }
+    .rkakl-filter-actions .in,
+    .rkakl-filter-actions .btn {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 0 !important;
+        justify-content: center;
+    }
+    #modalKonfirmasiAnak {
+        align-items: flex-end !important;
+        padding: 0 !important;
+    }
+    #modalKonfirmasiAnak .modal-dialog {
+        max-width: 100% !important;
+        border-radius: 20px 20px 0 0 !important;
+        padding: 18px 18px calc(var(--safe-bottom, 0px) + 18px) !important;
+    }
+    #modalKonfirmasiAnak .modal-foot {
+        flex-direction: column-reverse;
+    }
+    #modalKonfirmasiAnak .modal-foot .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+}
+
+/* RKAKL Lampiran A.1 CRUD layout (desktop + mobile) */
+.rkakl-icon-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.rkakl-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.rkakl-icon-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-primary); }
+.rkakl-icon-btn.is-primary { color: var(--primary); }
+.rkakl-icon-btn.is-danger { color: var(--err); }
+.rkakl-context-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.rkakl-context-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px 20px;
+    flex: 1 1 420px;
+}
+.rkakl-balance-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 190px;
+    font-variant-numeric: tabular-nums;
+}
+.rkakl-balance-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    font-size: 13px;
+}
+.rkakl-balance-box.is-main {
+    background: var(--bg-surface);
+    border-width: 2px;
+    font-size: 15px;
+}
+.rkakl-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 25, 65, 0.45);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+@media (max-width: 767px) {
+    .rkakl-balance-panel { width: 100%; min-width: 0; }
+    .rkakl-modal { align-items: flex-end; padding: 0; }
+    .rkakl-modal .modal-dialog {
+        max-width: 100% !important;
+        border-radius: 20px 20px 0 0 !important;
+        padding: 18px 18px calc(var(--safe-bottom, 0px) + 18px) !important;
+    }
+    .rkakl-modal .modal-foot { flex-direction: column-reverse; }
+    .rkakl-modal .modal-foot .btn { width: 100%; justify-content: center; min-height: 44px; }
+}
+
+/* RKAKL hybrid search & collapsible cascading filter */
+.rkakl-filter-card {
+    padding: 14px 16px;
+}
+.rkakl-search-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.rkakl-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.rkakl-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.rkakl-filter-panel {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.rkakl-filter-head {
+    margin-bottom: 10px;
+}
+.rkakl-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+.rkakl-filter-grid .in {
+    width: 100%;
+    min-width: 0;
+}
+.rkakl-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+@media (max-width: 1024px) {
+    .rkakl-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 720px) {
+    .rkakl-search-bar {
+        flex-wrap: wrap;
+    }
+    .rkakl-search-input {
+        flex: 1 1 100%;
+    }
+    .rkakl-search-bar .btn {
+        flex: 1 1 calc(50% - 4px);
+        justify-content: center;
+        min-height: 42px;
+    }
+    .rkakl-filter-grid {
+        grid-template-columns: 1fr;
+    }
+    .rkakl-filter-actions .btn {
+        flex: 1 1 calc(50% - 4px);
+        justify-content: center;
+        min-height: 42px;
+    }
+}
+
+/* Revisi Anggaran matrix table (Semula | Menjadi | Selisih -> Jumlah | Blokir) */
+.revisi-matrix-wrap {
+    margin-bottom: 8px;
+}
+.revisi-matrix-head,
+.revisi-matrix-row {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1.5fr) 120px 110px 125px 110px 115px 100px 68px !important;
+    gap: 8px !important;
+    align-items: start;
+    min-width: 980px;
+}
+.revisi-matrix-head {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px 8px 0 0;
+    padding: 8px 10px !important;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    align-items: center;
+}
+.revisi-matrix-head .rm-group {
+    grid-column: span 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-left: 1px solid var(--border);
+    padding-left: 6px;
+}
+.revisi-matrix-head .rm-group small {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+}
+.revisi-matrix-head .rm-group > span {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.revisi-matrix-head .rm-group em { font-style: normal; }
+.revisi-matrix-row {
+    border: 1px solid var(--border);
+    border-top: 0;
+    padding: 10px !important;
+    background: var(--bg-surface);
+}
+.revisi-matrix-row .rm-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    padding-left: 6px;
+    padding-right: 8px;
+    font-size: 13px;
+}
+.revisi-matrix-row .rm-diff-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 38px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.revisi-matrix-row .rm-diff-val {
+    margin: 0;
+    font-size: 12.5px;
+}
+@media (max-width: 767px) {
+    .revisi-matrix-head { display: none !important; }
+    .revisi-matrix-row {
+        grid-template-columns: 1fr 1fr !important;
+        min-width: 0 !important;
+        border-top: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+    .revisi-matrix-row .revisi-ro-wrap,
+    .revisi-matrix-row .hapus {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Struktur Anggaran tree card (Dashboard Staf PPK) */
+.struktur-tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0 4px;
+}
+.struktur-root {
+    display: flex;
+    justify-content: center;
+}
+.struktur-stem {
+    width: 2px;
+    height: 18px;
+    background: var(--border-strong);
+}
+.struktur-children {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    padding-top: 14px;
+}
+.struktur-children::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--border-strong);
+}
+.struktur-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    font-variant-numeric: tabular-nums;
+}
+.struktur-node.is-root {
+    min-width: 230px;
+    background: var(--bg-surface);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+.struktur-node b {
+    font-size: 14px;
+    color: var(--text-primary);
+}
+.struktur-node span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+@media (max-width: 960px) {
+    .struktur-children { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .struktur-children::before { display: none; }
+}
+@media (max-width: 520px) {
+    .struktur-children { grid-template-columns: 1fr; }
+    .struktur-node.is-root { width: 100%; min-width: 0; }
+}

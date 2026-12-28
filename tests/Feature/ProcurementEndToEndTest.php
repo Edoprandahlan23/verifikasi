@@ -350,7 +350,7 @@ class ProcurementEndToEndTest extends TestCase
             ->assertOk()
             ->assertSee('50.000.000');
 
-        $this->actingAs($anggaran)->get('/rkakl')
+        $this->actingAs($anggaran)->get('/rkakl?level=akun')
             ->assertOk()
             ->assertSee('7113.EBB.951')
             ->assertSee('7113.EBB.951.051.532111');
@@ -385,13 +385,13 @@ class ProcurementEndToEndTest extends TestCase
 
         // PPK: read-only di RUP (/paket), Manajemen RKAKL (/rkakl), dan akses Validasi Void
         $this->actingAs($ppk)->get('/paket')->assertOk()->assertSee('Pengadaan Laptop Operasional');
-        $this->actingAs($ppk)->get('/rkakl')->assertOk()->assertSee('7113.EBB.951.051.532111');
+        $this->actingAs($ppk)->get('/rkakl?level=akun')->assertOk()->assertSee('7113.EBB.951.051.532111');
         $this->actingAs($ppk)->get('/validasi-void')->assertOk();
         $this->actingAs($ppk)->post('/paket', ['kode_rup' => 'ILEGAL-PPK'])->assertForbidden();
         $this->actingAs($ppk)->post('/rkakl', ['kode' => '521211', 'nama' => 'Ilegal'])->assertForbidden();
 
         // PPSPM: read-only di Manajemen RKAKL untuk pengujian pembebanan MAK & pagu DIPA
-        $this->actingAs($ppspm)->get('/rkakl')->assertOk()->assertSee('7113.EBB.951.051.532111');
+        $this->actingAs($ppspm)->get('/rkakl?level=akun')->assertOk()->assertSee('7113.EBB.951.051.532111');
         $this->actingAs($ppspm)->post('/rkakl', ['kode' => '521211', 'nama' => 'Ilegal PPSPM'])->assertForbidden();
 
         // 9. Cek Ekspor Excel & Word

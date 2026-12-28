@@ -146,7 +146,7 @@ class KeamananFaseATest extends TestCase
 
     public function test_lihat_ttd_menyertakan_header_nosniff(): void
     {
-        $user = $this->buatUser('ppk', true);
+        $user = $this->buatUser('admin', true);
         $img = UploadedFile::fake()->image('ttd.png', 120, 60);
 
         $this->actingAs($user)->post('/profil/tanda-tangan', [

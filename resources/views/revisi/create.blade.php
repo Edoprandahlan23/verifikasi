@@ -35,8 +35,18 @@
     </div>
 
     <div class="field" style="margin-bottom:12px;">
-        <label class="lbl" for="cari">Cari Akun / MAK (kata kunci)</label>
-        <input class="in" id="cari" type="text" placeholder="Kode MAK atau uraian" autocomplete="off" aria-describedby="cari-info" aria-controls="baris">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <label class="lbl" style="margin:0;">Filter RKAKL (Akun Belanja)</label>
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetFilterRevisi">Reset Filter</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px;">
+            <select class="in" id="rf-program" aria-label="Filter Program"><option value="">Semua Program</option>@foreach ($opsiFilter['program'] ?? [] as $opt)<option value="{{ $opt->id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            <select class="in" id="rf-kegiatan" aria-label="Filter Kegiatan"><option value="">Semua Kegiatan</option>@foreach ($opsiFilter['kegiatan'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            <select class="in" id="rf-kro" aria-label="Filter KRO"><option value="">Semua KRO</option>@foreach ($opsiFilter['kro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            <select class="in" id="rf-ro" aria-label="Filter RO"><option value="">Semua RO</option>@foreach ($opsiFilter['ro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+            <select class="in" id="rf-komponen" aria-label="Filter Komponen"><option value="">Semua Komponen</option>@foreach ($opsiFilter['komponen'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+        </div>
+        <input class="in" id="cari" type="text" placeholder="Filter cepat kode MAK atau uraian (opsional)" autocomplete="off" aria-describedby="cari-info" aria-controls="baris">
         <div class="hint" id="cari-info" aria-live="polite"></div>
     </div>
 
@@ -44,49 +54,103 @@
         <div class="field-error" role="alert" style="margin-bottom:10px;">{{ $errors->first('item') }}</div>
     @endif
 
-    <div class="revisi-item-head" aria-hidden="true">
-        <span>Akun / MAK</span>
-        <span>Pagu Sebelum</span>
-        <span>Pagu Sesudah (Rp)</span>
-        <span></span>
+    @php
+        $detilMap = [];
+        foreach ($roList as $rItem) {
+            $detilMap[$rItem->id] = $rItem->detils
+                ->where('tipe', 'item')
+                ->values()
+                ->map(fn ($dt) => [
+                    'id' => $dt->id,
+                    'uraian' => $dt->uraian,
+                    'jumlah' => (float) $dt->jumlah,
+                    'blokir' => (float) ($dt->pagu_blokir ?? 0),
+                    'volume' => $dt->volume !== null ? (float) $dt->volume : null,
+                    'satuan' => $dt->satuan,
+                ])->all();
+        }
+    @endphp
+
+    <div class="table-wrap revisi-matrix-wrap">
+        <div class="revisi-item-head revisi-matrix-head" aria-hidden="true">
+            <span class="rm-akun">Akun Belanja &amp; Detail Akun</span>
+            <span class="rm-group rm-semula">
+                <small>SEMULA</small>
+                <span><em>Jumlah</em><em>Blokir</em></span>
+            </span>
+            <span class="rm-group rm-menjadi">
+                <small>MENJADI</small>
+                <span><em>Jumlah</em><em>Blokir</em></span>
+            </span>
+            <span class="rm-group rm-selisih">
+                <small>SELISIH</small>
+                <span><em>Jumlah</em><em>Blokir</em></span>
+            </span>
+            <span class="rm-aksi"></span>
+        </div>
+
+        <div id="baris">
+            @foreach ($baris as $i => $b)
+                @php
+                    $errRo = $errors->has("item.$i.ro_kro_id");
+                    $errNom = $errors->has("item.$i.nominal_sesudah");
+                @endphp
+                <div class="revisi-item-grid revisi-matrix-row item">
+                    <div class="revisi-field-wrap revisi-ro-wrap">
+                        <label class="lbl-sm mob-only-lbl">Akun Belanja</label>
+                        <select class="in ro @if ($errRo) is-invalid @endif" @if ($errRo) data-server-invalid="1" @endif name="item[{{ $i }}][ro_kro_id]" required aria-label="Akun Belanja">
+                            <option value="">Pilih Akun Belanja…</option>
+                            @foreach ($roList as $ro)
+                                @php
+                                    $ancIds = $ro->rantaiInduk(false)->pluck('id')->implode(',');
+                                @endphp
+                                <option value="{{ $ro->id }}" data-pagu="{{ (float) $ro->pagu }}" data-blokir="{{ (float) ($ro->pagu_blokir ?? 0) }}" data-minimal="{{ (float) ($ro->pagu_minimal ?? 0) }}" data-ancestors="{{ $ancIds }}" @selected((string) ($b['ro_kro_id'] ?? '') === (string) $ro->id)>{{ $ro->kodeLengkap() }} · {{ $ro->nama }}</option>
+                            @endforeach
+                        </select>
+                        <select class="in detil-select" name="item[{{ $i }}][ro_kro_detil_id]" style="margin-top:6px;display:none;" aria-label="Detail Akun Belanja">
+                            <option value="">Semua detail (total akun)</option>
+                        </select>
+                        <div class="revisi-ro-preview"></div>
+                        @if ($errRo) <div class="field-error">{{ $errors->first("item.$i.ro_kro_id") }}</div> @endif
+                        <div class="field-error revisi-row-error" style="display:none;"></div>
+                    </div>
+                    <div class="revisi-field-wrap">
+                        <label class="lbl-sm mob-only-lbl">Semula (Jumlah)</label>
+                        <input class="in sebelum rm-num" type="text" readonly placeholder="0" tabindex="-1" aria-label="Pagu sebelum">
+                    </div>
+                    <div class="revisi-field-wrap">
+                        <label class="lbl-sm mob-only-lbl">Semula (Blokir)</label>
+                        <input class="in blokir-sebelum rm-num" type="text" readonly placeholder="0" tabindex="-1" aria-label="Blokir sebelum">
+                    </div>
+                    <div class="revisi-field-wrap">
+                        <label class="lbl-sm mob-only-lbl">Menjadi (Jumlah)</label>
+                        <input class="in rupiah-input sesudah rm-num @if ($errNom) is-invalid @endif" @if ($errNom) data-server-invalid="1" @endif type="text" inputmode="numeric" name="item[{{ $i }}][nominal_sesudah]" value="{{ isset($b['nominal_sesudah']) && $b['nominal_sesudah'] !== '' ? number_format((float) $b['nominal_sesudah'], 0, ',', '.') : '' }}" placeholder="0" required aria-label="Pagu sesudah">
+                        @if ($errNom) <div class="field-error">{{ $errors->first("item.$i.nominal_sesudah") }}</div> @endif
+                        <div class="hint revisi-min-info" style="display:none;"></div>
+                    </div>
+                    <div class="revisi-field-wrap">
+                        <label class="lbl-sm mob-only-lbl">Menjadi (Blokir)</label>
+                        <input class="in rupiah-input blokir-sesudah rm-num" type="text" inputmode="numeric" name="item[{{ $i }}][blokir_sesudah]" value="{{ isset($b['blokir_sesudah']) && $b['blokir_sesudah'] !== '' ? number_format((float) $b['blokir_sesudah'], 0, ',', '.') : '' }}" placeholder="0" aria-label="Blokir sesudah">
+                    </div>
+                    <div class="revisi-field-wrap rm-diff-cell">
+                        <label class="lbl-sm mob-only-lbl">Selisih (Jumlah)</label>
+                        <div class="hint revisi-diff rm-diff-val" style="display:block;font-weight:700;">0</div>
+                    </div>
+                    <div class="revisi-field-wrap rm-diff-cell">
+                        <label class="lbl-sm mob-only-lbl">Selisih (Blokir)</label>
+                        <div class="hint revisi-blokir-diff rm-diff-val" style="display:block;font-weight:700;">0</div>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm hapus" @if (is_array($baris) && count($baris) <= 1) style="display:none" @endif>Hapus</button>
+                </div>
+            @endforeach
+        </div>
     </div>
 
-    <div id="baris">
-        @foreach ($baris as $i => $b)
-            @php
-                $errRo = $errors->has("item.$i.ro_kro_id");
-                $errNom = $errors->has("item.$i.nominal_sesudah");
-            @endphp
-            <div class="revisi-item-grid item">
-                <div class="revisi-field-wrap revisi-ro-wrap">
-                    <label class="lbl-sm mob-only-lbl">Akun / MAK</label>
-                    <select class="in ro @if ($errRo) is-invalid @endif" @if ($errRo) data-server-invalid="1" @endif name="item[{{ $i }}][ro_kro_id]" required aria-label="Akun / MAK">
-                        <option value="">Pilih Akun / MAK…</option>
-                        @foreach ($roList as $ro)
-                            <option value="{{ $ro->id }}" data-pagu="{{ (float) $ro->pagu }}" data-minimal="{{ (float) ($ro->pagu_minimal ?? 0) }}" @selected((string) ($b['ro_kro_id'] ?? '') === (string) $ro->id)>{{ $ro->kodeLengkap() }} · {{ $ro->nama }}</option>
-                        @endforeach
-                    </select>
-                    <div class="revisi-ro-preview"></div>
-                    @if ($errRo) <div class="field-error">{{ $errors->first("item.$i.ro_kro_id") }}</div> @endif
-                    <div class="field-error revisi-row-error" style="display:none;"></div>
-                </div>
-                <div class="revisi-field-wrap">
-                    <label class="lbl-sm mob-only-lbl">Pagu Sebelum</label>
-                    <input class="in sebelum" type="text" readonly placeholder="Pagu sebelum" tabindex="-1" aria-label="Pagu sebelum">
-                </div>
-                <div class="revisi-field-wrap">
-                    <label class="lbl-sm mob-only-lbl">Pagu Sesudah (Rp)</label>
-                    <input class="in rupiah-input sesudah @if ($errNom) is-invalid @endif" @if ($errNom) data-server-invalid="1" @endif type="text" inputmode="numeric" name="item[{{ $i }}][nominal_sesudah]" value="{{ isset($b['nominal_sesudah']) && $b['nominal_sesudah'] !== '' ? number_format((float) $b['nominal_sesudah'], 0, ',', '.') : '' }}" placeholder="Sesudah (Rp)" required aria-label="Pagu sesudah">
-                    @if ($errNom) <div class="field-error">{{ $errors->first("item.$i.nominal_sesudah") }}</div> @endif
-                    <div class="hint revisi-min-info" style="display:none;"></div>
-                    <div class="hint revisi-diff" style="display:none;"></div>
-                </div>
-                <button type="button" class="btn btn-danger btn-sm hapus" @if (is_array($baris) && count($baris) <= 1) style="display:none" @endif>Hapus</button>
-            </div>
-        @endforeach
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="tambah">+ Tambah Akun / MAK</button>
+        <button type="button" class="btn btn-navy btn-sm" onclick="document.getElementById('modalAkunBaru').style.display='flex';">Akun/ MAK Baru</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('modalHapusAkun').style.display='flex';">Hapus Akun/ MAK</button>
     </div>
-
-    <button type="button" class="btn btn-outline btn-sm" id="tambah">+ Tambah Akun / MAK</button>
 
     <div id="ringkasan-revisi" class="revisi-summary">
         <div>Total Sebelum: <b id="sum-sebelum">Rp 0</b></div>
@@ -101,6 +165,136 @@
         <a class="btn btn-outline" href="{{ route('revisi.index') }}">Batal</a>
     </div>
 </form>
+
+<div id="modalAkunBaru" class="modal-backdrop rkakl-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-dialog card" style="max-width:560px;width:100%;margin:0;">
+        <div class="modal-head" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="card-title" style="margin:0;">Tambah Akun / MAK Baru</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modalAkunBaru').style.display='none';">&times;</button>
+        </div>
+        <form method="POST" action="{{ route('revisi.akun-baru') }}">
+            @csrf
+            <div class="modal-body" style="padding:0 0 14px;">
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label class="lbl" for="ab-program">Program</label>
+                        <select class="in" id="ab-program"><option value="">Semua Program</option>@foreach ($opsiFilter['program'] ?? [] as $opt)<option value="{{ $opt->id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-kegiatan">Kegiatan</label>
+                        <select class="in" id="ab-kegiatan"><option value="">Semua Kegiatan</option>@foreach ($opsiFilter['kegiatan'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-kro">KRO</label>
+                        <select class="in" id="ab-kro"><option value="">Semua KRO</option>@foreach ($opsiFilter['kro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-ro">RO</label>
+                        <select class="in" id="ab-ro"><option value="">Semua RO</option>@foreach ($opsiFilter['ro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-komponen">Komponen</label>
+                        <select class="in" id="ab-komponen"><option value="">Semua Komponen</option>@foreach ($opsiFilter['komponen'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-parent">Sub Komponen (Induk Akun)</label>
+                        <select class="in" id="ab-parent" name="parent_id" required>
+                            <option value="">Pilih Sub Komponen…</option>
+                            @foreach ($opsiFilter['subkomponen'] ?? [] as $sub)
+                                <option value="{{ $sub->id }}" data-parent="{{ $sub->parent_id }}">{{ $sub->kode }} - {{ $sub->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-kode">Kode Akun (BAS)</label>
+                        <input class="in" id="ab-kode" name="kode" placeholder="Mis. 522141" maxlength="60" required>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-nama">Nama Akun Belanja</label>
+                        <input class="in" id="ab-nama" name="nama" placeholder="Mis. Belanja Sewa" maxlength="255" required>
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                        <label class="lbl" for="ab-uraian">Uraian Detail Akun Pertama</label>
+                        <input class="in" id="ab-uraian" name="detil_uraian" placeholder="Mis. Sewa Kendaraan Insidentil Aceh [1 UNIT x 1 HARI x 2 KEG]" required>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-vol">Jumlah</label>
+                        <input class="in" id="ab-vol" type="number" step="0.01" min="0" name="detil_volume" value="1" required>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ab-sat">Satuan</label>
+                        <input class="in" id="ab-sat" name="detil_satuan" placeholder="UH / OK">
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                        <label class="lbl" for="ab-hrg">Harga Satuan (Rp)</label>
+                        <input class="in" id="ab-hrg" type="number" step="0.01" min="0" name="detil_harga" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;padding:0;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modalAkunBaru').style.display='none';">Batal</button>
+                <button type="submit" class="btn btn-navy">Simpan ke RKAKL</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modalHapusAkun" class="modal-backdrop rkakl-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-dialog card" style="max-width:520px;width:100%;margin:0;">
+        <div class="modal-head" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="card-title" style="margin:0;">Hapus / Void Akun / MAK</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modalHapusAkun').style.display='none';">&times;</button>
+        </div>
+        <form method="POST" action="{{ route('revisi.hapus-akun') }}">
+            @csrf
+            <input type="hidden" name="nomor_revisi" value="{{ old('nomor_revisi', $nomorBerikut) }}">
+            <input type="hidden" name="tanggal_pengesahan" value="{{ old('tanggal_pengesahan', now()->toDateString()) }}">
+            <div class="modal-body" style="padding:0 0 14px;">
+                <p class="muted" style="font-size:13px;margin:0 0 12px;">Akun/MAK yang dipilih akan masuk ke <b>Menu Void Akun/MAK</b> untuk diproses dan divalidasi oleh PPK.</p>
+                <div class="form-grid-2" style="margin-bottom:8px;">
+                    <div class="field">
+                        <label class="lbl" for="ha-program">Program</label>
+                        <select class="in" id="ha-program"><option value="">Semua Program</option>@foreach ($opsiFilter['program'] ?? [] as $opt)<option value="{{ $opt->id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ha-kegiatan">Kegiatan</label>
+                        <select class="in" id="ha-kegiatan"><option value="">Semua Kegiatan</option>@foreach ($opsiFilter['kegiatan'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ha-kro">KRO</label>
+                        <select class="in" id="ha-kro"><option value="">Semua KRO</option>@foreach ($opsiFilter['kro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ha-ro">RO</label>
+                        <select class="in" id="ha-ro"><option value="">Semua RO</option>@foreach ($opsiFilter['ro'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ha-komponen">Komponen</label>
+                        <select class="in" id="ha-komponen"><option value="">Semua Komponen</option>@foreach ($opsiFilter['komponen'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="ha-sub">Sub Komponen</label>
+                        <select class="in" id="ha-sub"><option value="">Semua Sub Komponen</option>@foreach ($opsiFilter['subkomponen'] ?? [] as $opt)<option value="{{ $opt->id }}" data-parent="{{ $opt->parent_id }}">{{ $opt->kode }} - {{ $opt->nama }}</option>@endforeach</select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="lbl" for="ha-akun">Pilih Akun Belanja</label>
+                    <select class="in" id="ha-akun" name="ro_kro_id" required>
+                        <option value="">Pilih Akun Belanja...</option>
+                        @foreach ($roList as $ro)
+                            @php $ancIdsHa = $ro->rantaiInduk(false)->pluck('id')->implode(','); @endphp
+                            <option value="{{ $ro->id }}" data-ancestors="{{ $ancIdsHa }}">{{ $ro->kodeLengkap() }} · {{ $ro->nama }} (Sisa pagu: {{ $rupiah($ro->sisaPaguPaket()) }})</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;padding:0;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modalHapusAkun').style.display='none';">Batal</button>
+                <button type="submit" class="btn btn-danger">Kirim ke Void Akun/MAK</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <script>
 (function () {
@@ -441,6 +635,135 @@
         requestAnimationFrame(function () {
             firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
             firstInvalid.focus({ preventScroll: true });
+        });
+    }
+
+    var detilMap = @json($detilMap);
+    var rfChain = ['rf-program', 'rf-kegiatan', 'rf-kro', 'rf-ro', 'rf-komponen'].map(function (id) { return document.getElementById(id); });
+    function bindCascade(ids, onDone) {
+        var els = ids.map(function (id) { return document.getElementById(id); });
+        function step(idx) {
+            var parentVal = els[idx] ? els[idx].value : '';
+            var next = els[idx + 1];
+            if (!next) { if (onDone) onDone(); return; }
+            Array.from(next.options).forEach(function (opt, i) {
+                if (i === 0) return;
+                var show = !parentVal || (opt.getAttribute('data-parent') || '') === parentVal;
+                opt.hidden = !show;
+                if (!show && opt.selected) next.value = '';
+            });
+            step(idx + 1);
+        }
+        els.forEach(function (el, idx) {
+            if (!el) return;
+            el.addEventListener('change', function () { step(idx); });
+        });
+        step(0);
+    }
+
+    function filterAkunByAncestors() {
+        var deepest = '';
+        for (var i = rfChain.length - 1; i >= 0; i--) {
+            if (rfChain[i] && rfChain[i].value) { deepest = rfChain[i].value; break; }
+        }
+        wadah.querySelectorAll('.ro').forEach(function (sel) {
+            Array.from(sel.options).forEach(function (opt, idx) {
+                if (idx === 0) return;
+                var ancs = (opt.getAttribute('data-ancestors') || '').split(',');
+                var show = !deepest || ancs.indexOf(deepest) !== -1;
+                opt.hidden = !show;
+            });
+        });
+    }
+
+    function populateDetil(row) {
+        var roSel = row.querySelector('.ro');
+        var detSel = row.querySelector('.detil-select');
+        var sebIn = row.querySelector('.sebelum');
+        var blSebIn = row.querySelector('.blokir-sebelum');
+        var blSesIn = row.querySelector('.blokir-sesudah');
+        if (!roSel || !detSel) return;
+        var roOpt = roSel.options[roSel.selectedIndex];
+        var list = roSel.value && detilMap[roSel.value] ? detilMap[roSel.value] : [];
+        detSel.innerHTML = '<option value="">Semua detail (total akun)</option>';
+        list.forEach(function (d) {
+            var opt = document.createElement('option');
+            opt.value = d.id;
+            opt.dataset.jumlah = d.jumlah;
+            opt.dataset.blokir = d.blokir;
+            opt.textContent = d.uraian + ' (' + rupiah(d.jumlah) + ')';
+            detSel.appendChild(opt);
+        });
+        detSel.style.display = list.length > 0 ? 'block' : 'none';
+        if (blSebIn && roOpt && roOpt.value) {
+            blSebIn.value = rupiah(Number(roOpt.dataset.blokir || 0));
+            if (blSesIn && blSesIn.value === '') blSesIn.value = Math.round(Number(roOpt.dataset.blokir || 0)).toLocaleString('id-ID');
+        }
+    }
+
+    wadah.addEventListener('change', function (e) {
+        var row = e.target.closest('.item');
+        if (!row) return;
+        if (e.target.classList.contains('ro')) {
+            populateDetil(row);
+        } else if (e.target.classList.contains('detil-select')) {
+            var opt = e.target.options[e.target.selectedIndex];
+            var sebIn = row.querySelector('.sebelum');
+            var blSebIn = row.querySelector('.blokir-sebelum');
+            var roSel = row.querySelector('.ro');
+            var roOpt = roSel.options[roSel.selectedIndex];
+            if (e.target.value) {
+                if (sebIn) sebIn.value = rupiah(Number(opt.dataset.jumlah || 0));
+                if (blSebIn) blSebIn.value = rupiah(Number(opt.dataset.blokir || 0));
+            } else if (roOpt && roOpt.value) {
+                if (sebIn) sebIn.value = rupiah(Number(roOpt.dataset.pagu || 0));
+                if (blSebIn) blSebIn.value = rupiah(Number(roOpt.dataset.blokir || 0));
+            }
+        }
+    });
+
+    wadah.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('blokir-sesudah')) return;
+        var row = e.target.closest('.item');
+        if (!row) return;
+        var diffEl = row.querySelector('.revisi-blokir-diff');
+        var blSeb = parseAngka((row.querySelector('.blokir-sebelum') || {}).value);
+        var blSes = parseAngka(e.target.value);
+        var d = blSes - blSeb;
+        if (diffEl) {
+            diffEl.style.display = 'block';
+            diffEl.style.color = d >= 0 ? 'var(--ok)' : 'var(--err)';
+            diffEl.textContent = 'Selisih blokir: ' + (d >= 0 ? '+' : '-') + rupiah(Math.abs(d));
+        }
+    });
+
+    wadah.querySelectorAll('.item').forEach(populateDetil);
+
+    bindCascade(['rf-program', 'rf-kegiatan', 'rf-kro', 'rf-ro', 'rf-komponen'], filterAkunByAncestors);
+    bindCascade(['ab-program', 'ab-kegiatan', 'ab-kro', 'ab-ro', 'ab-komponen', 'ab-parent']);
+    bindCascade(['ha-program', 'ha-kegiatan', 'ha-kro', 'ha-ro', 'ha-komponen', 'ha-sub'], function () {
+        var deepest = '';
+        ['ha-sub', 'ha-komponen', 'ha-ro', 'ha-kro', 'ha-kegiatan', 'ha-program'].some(function (id) {
+            var el = document.getElementById(id);
+            if (el && el.value) { deepest = el.value; return true; }
+            return false;
+        });
+        var haAkun = document.getElementById('ha-akun');
+        if (!haAkun) return;
+        Array.from(haAkun.options).forEach(function (opt, idx) {
+            if (idx === 0) return;
+            var ancs = (opt.getAttribute('data-ancestors') || '').split(',');
+            opt.hidden = Boolean(deepest && ancs.indexOf(deepest) === -1);
+            if (opt.hidden && opt.selected) haAkun.value = '';
+        });
+    });
+
+    var btnResetRf = document.getElementById('btnResetFilterRevisi');
+    if (btnResetRf) {
+        btnResetRf.addEventListener('click', function () {
+            rfChain.forEach(function (el) { if (el) el.value = ''; });
+            filterAkunByAncestors();
+            if (cari) { cari.value = ''; cari.dispatchEvent(new Event('input')); }
         });
     }
 })();

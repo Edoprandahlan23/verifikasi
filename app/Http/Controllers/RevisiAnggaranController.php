@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\RevisiAnggaran;
+use App\Models\RevisiAnggaranItem;
 use App\Models\RoKro;
 use App\Services\KelolaAnggaran;
 use App\Support\Peran;
 use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** Revisi Anggaran: pencatatan riwayat perubahan nominal (hanya Bagian Anggaran) */
 class RevisiAnggaranController extends Controller
@@ -20,32 +22,49 @@ class RevisiAnggaranController extends Controller
     {
         $this->izin($request);
 
-        $items = RevisiAnggaran::withCount('item')->orderByDesc('nomor_revisi')->paginate(15);
+        $items = RevisiAnggaran::withCount('item')->withSum('item as total_sebelum', 'nominal_sebelum')->withSum('item as total_sesudah', 'nominal_sesudah')->orderByDesc('nomor_revisi')->paginate(15);
 
-        return view('revisi.index', compact('items'));
+        $jumlahRevisi = RevisiAnggaran::count();
+        $totalPaguDirevisi = (float) RevisiAnggaranItem::selectRaw('COALESCE(SUM(ABS(nominal_sesudah - nominal_sebelum)), 0) as total')->value('total');
+
+        return view('revisi.index', compact('items', 'jumlahRevisi', 'totalPaguDirevisi'));
     }
 
     public function create(Request $request)
     {
         $this->izin($request);
 
-        return view('revisi.create', [
-            'roList' => RoKro::with([
-                'parent.parent.parent.parent.parent.parent',
-                'pakets.pengajuan',
-            ])
-                ->where('status', 'aktif')
-                ->where('level', 'akun')
-                ->daun()
-                ->orderBy('kode')
-                ->get()
-                ->map(function (RoKro $ro) {
-                    $alokasiPaket = $ro->totalDialokasikanPaket();
-                    $realisasi = (float) $ro->pakets->sum(fn ($p) => (float) $p->pengajuan->sum('nominal'));
-                    $ro->setAttribute('pagu_minimal', max($alokasiPaket, $realisasi));
+        $semua = RoKro::where('status', 'aktif')->orderBy('kode')->get();
+        $opsiFilter = [
+            'program' => $semua->where('level', 'program')->values(),
+            'kegiatan' => $semua->where('level', 'kegiatan')->values(),
+            'kro' => $semua->where('level', 'kro')->values(),
+            'ro' => $semua->where('level', 'ro')->values(),
+            'komponen' => $semua->where('level', 'komponen')->values(),
+            'subkomponen' => $semua->where('level', 'subkomponen')->values(),
+        ];
 
-                    return $ro;
-                }),
+        $roList = RoKro::with([
+            'parent.parent.parent.parent.parent.parent',
+            'pakets.pengajuan',
+            'detils',
+        ])
+            ->where('status', 'aktif')
+            ->where('level', 'akun')
+            ->daun()
+            ->orderBy('kode')
+            ->get()
+            ->map(function (RoKro $ro) {
+                $alokasiPaket = $ro->totalDialokasikanPaket();
+                $realisasi = (float) $ro->pakets->sum(fn ($p) => (float) $p->pengajuan->sum('nominal'));
+                $ro->setAttribute('pagu_minimal', max($alokasiPaket, $realisasi));
+
+                return $ro;
+            });
+
+        return view('revisi.create', [
+            'roList' => $roList,
+            'opsiFilter' => $opsiFilter,
             'nomorBerikut' => ((int) RevisiAnggaran::max('nomor_revisi')) + 1,
         ]);
     }
@@ -60,7 +79,10 @@ class RevisiAnggaranController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
             'item' => ['required', 'array', 'min:1'],
             'item.*.ro_kro_id' => ['required', 'integer', 'exists:ro_kro,id', 'distinct'],
+            'item.*.ro_kro_detil_id' => ['nullable', 'integer', 'exists:ro_kro_detil,id'],
+            'item.*.jenis_perubahan' => ['nullable', 'in:ubah,tambah,hapus'],
             'item.*.nominal_sesudah' => ['required', 'numeric', 'min:0'],
+            'item.*.blokir_sesudah' => ['nullable', 'numeric', 'min:0'],
         ], [
             'nomor_revisi.required' => 'Nomor revisi wajib diisi.',
             'nomor_revisi.integer' => 'Nomor revisi harus berupa angka bulat.',
@@ -94,9 +116,86 @@ class RevisiAnggaranController extends Controller
     public function show(Request $request, RevisiAnggaran $revisi)
     {
         $this->izin($request);
-        $revisi->load(['item.roKro', 'pembuat']);
+        $revisi->load(['item.roKro', 'item.detil', 'pembuat']);
 
         return view('revisi.show', compact('revisi'));
+    }
+
+    /** Pop-up Akun/MAK Baru dari form Revisi Anggaran: langsung aktif di RKAKL & tercatat di revisi. */
+    public function storeAkunBaru(Request $request)
+    {
+        $this->izin($request);
+
+        $d = $request->validate([
+            'parent_id' => ['required', 'integer', 'exists:ro_kro,id'],
+            'kode' => ['required', 'string', 'max:60'],
+            'nama' => ['required', 'string', 'max:255'],
+            'detil_uraian' => ['required', 'string', 'max:500'],
+            'detil_volume' => ['required', 'numeric', 'min:0'],
+            'detil_satuan' => ['nullable', 'string', 'max:40'],
+            'detil_harga' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        try {
+            $akun = DB::transaction(function () use ($request, $d) {
+                $total = round((float) $d['detil_volume'] * (float) $d['detil_harga'], 2);
+                $akun = $this->anggaran->tambah(
+                    $request->user(),
+                    $d['kode'],
+                    $d['nama'],
+                    $total,
+                    (int) $d['parent_id'],
+                    'akun',
+                );
+                $this->anggaran->simpanDetil($request->user(), $akun, [
+                    'tipe' => 'item',
+                    'uraian' => $d['detil_uraian'],
+                    'volume' => $d['detil_volume'],
+                    'satuan' => $d['detil_satuan'] ?? '',
+                    'harga_satuan' => $d['detil_harga'],
+                ]);
+
+                return $akun;
+            });
+        } catch (DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return back()->with('ok', 'Akun/MAK baru '.$akun->kodeLengkap().' beserta detail berhasil ditambahkan ke Manajemen RKAKL.');
+    }
+
+    /** Pop-up Hapus Akun/MAK dari form Revisi Anggaran: masukkan ke antrean Menu Void Akun/MAK. */
+    public function hapusAkun(Request $request)
+    {
+        $this->izin($request);
+
+        $d = $request->validate([
+            'ro_kro_id' => ['required', 'integer', 'exists:ro_kro,id'],
+            'nomor_revisi' => ['nullable', 'integer', 'min:1'],
+            'tanggal_pengesahan' => ['nullable', 'date'],
+        ]);
+
+        try {
+            $ro = RoKro::findOrFail($d['ro_kro_id']);
+            if (! $ro->aktif()) {
+                throw new DomainException('Akun/MAK ini tidak dalam status aktif.');
+            }
+            $revisi = $this->anggaran->revisi(
+                $request->user(),
+                (int) ($d['nomor_revisi'] ?: (((int) RevisiAnggaran::max('nomor_revisi')) + 1)),
+                $d['tanggal_pengesahan'] ?: now()->toDateString(),
+                'Penghapusan / Void Akun/MAK '.$ro->kodeLengkap(),
+                [[
+                    'ro_kro_id' => $ro->id,
+                    'jenis_perubahan' => 'hapus',
+                    'nominal_sesudah' => 0,
+                ]],
+            );
+        } catch (DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('void-akun.index')->with('ok', 'Akun/MAK masuk antrean Menu Void dari Revisi ke-'.$revisi->nomor_revisi.'.');
     }
 
     private function izin(Request $request): void

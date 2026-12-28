@@ -13,7 +13,12 @@ class RevisiAnggaranItem extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['nominal_sebelum' => 'decimal:2', 'nominal_sesudah' => 'decimal:2'];
+    protected $casts = [
+        'nominal_sebelum' => 'decimal:2',
+        'nominal_sesudah' => 'decimal:2',
+        'blokir_sebelum' => 'decimal:2',
+        'blokir_sesudah' => 'decimal:2',
+    ];
 
     public function revisi(): BelongsTo
     {
@@ -23,5 +28,10 @@ class RevisiAnggaranItem extends Model
     public function roKro(): BelongsTo
     {
         return $this->belongsTo(RoKro::class, 'ro_kro_id');
+    }
+
+    public function detil(): BelongsTo
+    {
+        return $this->belongsTo(RoKroDetil::class, 'ro_kro_detil_id');
     }
 }

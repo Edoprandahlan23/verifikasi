@@ -14,12 +14,19 @@ class RoKro extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['pagu' => 'decimal:2', 'void_divalidasi_at' => 'datetime'];
+    protected $casts = [
+        'pagu' => 'decimal:2',
+        'pagu_target' => 'decimal:2',
+        'pagu_blokir' => 'decimal:2',
+        'tahun_anggaran' => 'integer',
+        'void_divalidasi_at' => 'datetime',
+    ];
 
     public const STATUS_LABEL = [
         'aktif' => 'Aktif',
+        'void_draft' => 'Menunggu Proses Void',
         'void_diajukan' => 'Void menunggu validasi PPK',
-        'void' => 'Void',
+        'void' => 'Sukses Void',
     ];
 
     /** Hierarki standar RKAKL / DIPA (RSPP SAKTI Kementerian Keuangan) */
@@ -78,6 +85,11 @@ class RoKro extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
+    public function ppk(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'ppk_id');
+    }
+
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')->orderBy('kode');
@@ -115,6 +127,11 @@ class RoKro extends Model
     public function perubahan(): HasMany
     {
         return $this->hasMany(RevisiAnggaranItem::class, 'ro_kro_id')->orderByDesc('id');
+    }
+
+    public function voidRevisi(): BelongsTo
+    {
+        return $this->belongsTo(RevisiAnggaran::class, 'void_revisi_id');
     }
 
     public function statusLabel(): string
@@ -198,6 +215,86 @@ class RoKro extends Model
         return (float) $anak
             ->filter(fn (self $c) => $c->status !== 'void')
             ->sum(fn (self $c) => $c->paguEfektif());
+    }
+
+    /** Level turunan langsung di bawah pos ini */
+    public function levelBerikutnya(): ?string
+    {
+        return match ($this->level ?? 'akun') {
+            'program' => 'kegiatan',
+            'kegiatan' => 'kro',
+            'kro' => 'ro',
+            'ro' => 'komponen',
+            'komponen' => 'subkomponen',
+            'subkomponen' => 'akun',
+            default => null,
+        };
+    }
+
+    /**
+     * Rantai leluhur dari root hingga induk langsung (untuk breadcrumb & filter berjenjang).
+     *
+     * @return Collection<int, self>
+     */
+    public function rantaiInduk(bool $termasukDiri = false): Collection
+    {
+        $rantai = collect();
+        $cur = $termasukDiri ? $this : $this->parent;
+        $guard = 0;
+
+        while ($cur && $guard < 12) {
+            $rantai->prepend($cur);
+            $cur = $cur->parent;
+            $guard++;
+        }
+
+        return $rantai->values();
+    }
+
+    /** Total pagu anak aktif (memakai pagu_target jika diisi pada level non-akun, atau paguEfektif). */
+    public function totalPaguAnakAktif(?int $kecualiId = null): float
+    {
+        $anak = $this->relationLoaded('children')
+            ? $this->children
+            : $this->children()->get();
+
+        return (float) $anak
+            ->filter(fn (self $c) => $c->status !== 'void' && ($kecualiId === null || $c->id !== $kecualiId))
+            ->sum(function (self $c) {
+                if (! $c->adalahAkun() && $c->pagu_target !== null && (float) $c->pagu_target > 0) {
+                    return (float) $c->pagu_target;
+                }
+
+                return $c->paguEfektif();
+            });
+    }
+
+    /** Nilai pagu acuan pos ini: pagu_target bila diisi, jika tidak paguEfektif. */
+    public function paguAcuan(): float
+    {
+        if (! $this->adalahAkun() && $this->pagu_target !== null && (float) $this->pagu_target > 0) {
+            return (float) $this->pagu_target;
+        }
+
+        return $this->paguEfektif();
+    }
+
+    /** Selisih balance = pagu_target - total anak aktif (null jika pagu_target belum diisi). */
+    public function selisihBalance(?int $kecualiId = null): ?float
+    {
+        if ($this->pagu_target === null || (float) $this->pagu_target <= 0) {
+            return null;
+        }
+
+        return (float) $this->pagu_target - $this->totalPaguAnakAktif($kecualiId);
+    }
+
+    /** Sisa pagu induk yang masih tersedia untuk input/edit anak (null jika tanpa batas target). */
+    public function sisaPaguUntukAnak(?int $kecualiId = null): ?float
+    {
+        $selisih = $this->selisihBalance($kecualiId);
+
+        return $selisih === null ? null : max(0.0, $selisih);
     }
 
     /** Total pagu yang sudah dialokasikan ke paket pengadaan di bawah akun ini */
