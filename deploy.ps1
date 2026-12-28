@@ -47,6 +47,7 @@ $ExcludeList = @(
     "vendor"
     "tests"
     "storage"
+    "database/*.sqlite*"
     "*.log"
     "deploy.ps1"
     "phpunit.xml"
@@ -91,6 +92,18 @@ done
 echo ""
 echo "=== COMPOSER ==="
 command -v composer || echo "Composer belum ditemukan di PATH"
+echo ""
+echo "=== EKSTENSI PHP (DomPDF) & BACKUP ==="
+CHECK_PHP="$(command -v php || true)"
+if [ -z "$CHECK_PHP" ] || ! "$CHECK_PHP" -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' 2>/dev/null; then
+    for p in /opt/alt/php83/usr/bin/php /opt/alt/php84/usr/bin/php /opt/alt/php85/usr/bin/php; do
+        if [ -x "$p" ]; then CHECK_PHP="$p"; break; fi
+    done
+fi
+if [ -n "$CHECK_PHP" ]; then
+    "$CHECK_PHP" -r 'foreach (["gd","dom","mbstring","xml","fileinfo"] as $ext) { echo $ext . ": " . (extension_loaded($ext) ? "OK" : "KURANG") . PHP_EOL; }'
+fi
+command -v mysqldump >/dev/null 2>&1 && echo "mysqldump: OK" || echo "mysqldump: TIDAK DITEMUKAN"
 echo ""
 echo "=== ISI FOLDER $BASE_DIR ==="
 if [ -d "$BASE_DIR" ]; then
@@ -201,10 +214,26 @@ if [ -z "$COMPOSER_BIN" ]; then
 fi
 
 # Buat struktur direktori permanen (storage & bootstrap/cache tidak tertimpa)
-mkdir -p "$APP_DIR"
+mkdir -p "$APP_DIR" "$BASE_DIR/backups"
 mkdir -p "$APP_DIR/storage/app/private" "$APP_DIR/storage/app/public"
 mkdir -p "$APP_DIR/storage/framework/cache/data" "$APP_DIR/storage/framework/sessions" "$APP_DIR/storage/framework/views"
 mkdir -p "$APP_DIR/storage/logs" "$APP_DIR/bootstrap/cache"
+
+# Aktifkan mode maintenance sementara jika aplikasi sudah terpasang sebelumnya
+MAINTENANCE_ON=0
+cleanup() {
+    if [ "$MAINTENANCE_ON" = "1" ] && [ -f "$APP_DIR/artisan" ]; then
+        "$PHP_BIN" "$APP_DIR/artisan" up >/dev/null 2>&1 || true
+        echo ">> Mode maintenance dimatikan."
+    fi
+}
+trap cleanup EXIT
+
+if [ -f "$APP_DIR/artisan" ] && [ -f "$APP_DIR/vendor/autoload.php" ] && [ -f "$APP_DIR/.env" ]; then
+    echo ">> Mengaktifkan mode maintenance..."
+    "$PHP_BIN" "$APP_DIR/artisan" down --retry=60 || true
+    MAINTENANCE_ON=1
+fi
 
 # Ekstrak kode aplikasi
 echo ">> Mengekstrak kode aplikasi..."
@@ -284,6 +313,63 @@ if grep -q "ISI_PASSWORD_DB_ANDA" .env; then
     exit 0
 fi
 
+# Bersihkan cache lama sebelum migrasi agar tidak merujuk kode/config lama
+echo ">> Membersihkan cache Laravel..."
+"$PHP_BIN" artisan optimize:clear
+
+# Backup database MySQL otomatis sebelum migrasi (jika mysqldump tersedia)
+if command -v mysqldump >/dev/null 2>&1; then
+    BACKUP_FILE="$BASE_DIR/backups/db-$(date +%Y%m%d-%H%M%S).sql.gz"
+    echo ">> Mem-backup database ke $BACKUP_FILE..."
+    MY_CNF="$BASE_DIR/backups/.tmp-my.cnf"
+    set +e
+    "$PHP_BIN" -r '
+        $env = [];
+        foreach (file(".env", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $line = trim($line);
+            if ($line === "" || str_starts_with($line, "#") || !str_contains($line, "=")) continue;
+            [$k, $v] = explode("=", $line, 2);
+            $env[trim($k)] = trim($v, " \t\"'\''");
+        }
+        if (($env["DB_CONNECTION"] ?? "") !== "mysql") exit(2);
+        $host = $env["DB_HOST"] ?? "127.0.0.1";
+        $port = $env["DB_PORT"] ?? "3306";
+        $user = $env["DB_USERNAME"] ?? "";
+        $pass = $env["DB_PASSWORD"] ?? "";
+        $db   = $env["DB_DATABASE"] ?? "";
+        $cnf  = "[client]\nhost=$host\nport=$port\nuser=$user\npassword=$pass\n";
+        file_put_contents($argv[1], $cnf);
+        echo $db;
+    ' "$MY_CNF" > "$BASE_DIR/backups/.tmp-dbname"
+    PARSE_EXIT=$?
+    set -e
+    if [ "$PARSE_EXIT" = "2" ]; then
+        rm -f "$MY_CNF" "$BASE_DIR/backups/.tmp-dbname"
+        echo "   (DB_CONNECTION bukan mysql, backup mysqldump dilewati.)"
+    elif [ "$PARSE_EXIT" != "0" ] || [ ! -f "$MY_CNF" ]; then
+        rm -f "$MY_CNF" "$BASE_DIR/backups/.tmp-dbname"
+        echo "ERROR: Gagal membaca konfigurasi database dari .env! Migrasi dibatalkan."
+        exit 1
+    else
+        chmod 600 "$MY_CNF"
+        TARGET_DB="$(cat "$BASE_DIR/backups/.tmp-dbname")"
+        rm -f "$BASE_DIR/backups/.tmp-dbname"
+        set +e
+        mysqldump --defaults-extra-file="$MY_CNF" --single-transaction --quick "$TARGET_DB" | gzip > "$BACKUP_FILE"
+        BACKUP_EXIT=$?
+        set -e
+        rm -f "$MY_CNF"
+        if [ "$BACKUP_EXIT" != "0" ]; then
+            rm -f "$BACKUP_FILE"
+            echo "ERROR: Backup database gagal (exit $BACKUP_EXIT)! Migrasi dibatalkan."
+            exit 1
+        fi
+        echo "   Backup database berhasil ($(du -h "$BACKUP_FILE" | cut -f1))."
+    fi
+else
+    echo "PERINGATAN: mysqldump tidak ditemukan, backup otomatis dilewati."
+fi
+
 # Migrasi & Seeder
 echo ">> Menjalankan migrasi database..."
 "$PHP_BIN" artisan migrate --force
@@ -293,9 +379,8 @@ if [ "$SEED_FLAG" = "1" ]; then
     "$PHP_BIN" artisan db:seed --force
 fi
 
-# Cache konfigurasi, route, dan view
+# Rebuild cache konfigurasi, route, dan view
 echo ">> Mengoptimalkan cache Laravel..."
-"$PHP_BIN" artisan optimize:clear
 "$PHP_BIN" artisan optimize
 
 echo ">> DEPLOY SELESAI! Website: https://$DOMAIN"

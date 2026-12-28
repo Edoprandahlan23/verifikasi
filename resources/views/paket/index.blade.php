@@ -67,7 +67,7 @@
                     <th class="r">Pagu</th>
                     <th>Jenis Pengadaan</th>
                     <th>Metode Pengadaan</th>
-                    <th class="r">Aksi</th>
+                    <th class="c">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -75,7 +75,7 @@
                     <tr>
                         <td class="nomor">{{ $p->kode_rup }}</td>
                         <td>
-                            <a href="javascript:void(0)" onclick="bukaDetailRup({{ $p->id }})" style="font-weight:600;color:var(--primary);text-decoration:none;">{{ $p->nama }}</a>
+                            <span style="font-weight:600;color:var(--text-primary);">{{ $p->nama }}</span>
                         </td>
                         <td>
                             <span title="{{ $p->roKro?->kodeLengkap() }}">{{ $p->roKro?->kode ?? '-' }}</span>
@@ -86,16 +86,17 @@
                         <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($p->totalPagu()) }}</td>
                         <td>{{ $p->jenis_pengadaan }}</td>
                         <td>{{ $p->dikecualikan ? 'Dikecualikan' : $p->metode_pemilihan }}</td>
-                        <td class="r">
-                            @if ($bolehUbah)
-                                <div class="row-actions" style="justify-content:flex-end;">
+                        <td class="c">
+                            <div class="row-actions">
+                                <button type="button" class="btn btn-navy btn-sm" onclick="bukaDetailRup({{ $p->id }})">Detail</button>
+                                @if ($bolehUbah)
                                     <a class="btn btn-outline btn-sm" href="{{ route('paket.edit', $p) }}">Edit</a>
                                     <form method="POST" action="{{ route('paket.destroy', $p) }}" data-confirm="Hapus paket pengadaan ini?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-danger btn-sm" type="submit">Hapus</button>
                                     </form>
-                                </div>
-                            @endif
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty

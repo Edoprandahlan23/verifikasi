@@ -193,7 +193,7 @@
                     <tr>
                         <td>{{ $idx + 1 }}</td>
                         <td>
-                            <a href="{{ route('rkakl.show', $prog) }}" style="font-weight:600;color:var(--primary);text-decoration:none;">{{ $prog->nama }}</a>
+                            <span style="font-weight:600;color:var(--text-primary);">{{ $prog->nama }}</span>
                             <span class="badge" style="margin-left:6px;font-size:11px;">Manual</span>
                         </td>
                         <td class="nomor">{{ $prog->kode }}</td>
@@ -211,7 +211,7 @@
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                                 </a>
                                 @if ($bolehKelola && $prog->aktif())
-                                    <form method="POST" action="{{ route('rkakl.destroy', $prog) }}" onsubmit="return confirm('Hapus program ini?');" style="display:inline;margin:0;">
+                                    <form method="POST" action="{{ route('rkakl.destroy', $prog) }}" data-confirm="Hapus program ini?" style="display:inline;margin:0;">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="rkakl-icon-btn is-danger" title="Hapus Program" aria-label="Hapus Program">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -324,7 +324,7 @@
                     </div>
                     <div class="field">
                         <label class="lbl" for="edit-pagu">Pagu Program (Rp)</label>
-                        <input class="in" id="edit-pagu" type="number" step="0.01" min="0" name="pagu_target">
+                        <input class="in rupiah-input" id="edit-pagu" type="text" inputmode="numeric" autocomplete="off" name="pagu_target" placeholder="0">
                     </div>
                     <div class="field">
                         <label class="lbl" for="edit-ppk">Delegasikan ke PPK</label>
@@ -359,7 +359,7 @@ function bukaModalEditPos(id, kode, nama, pagu, tahun, ppkId, level) {
     document.getElementById('formEditPos').action = '{{ url("/rkakl") }}/' + id;
     document.getElementById('edit-kode').value = kode;
     document.getElementById('edit-nama').value = nama;
-    document.getElementById('edit-pagu').value = pagu;
+    document.getElementById('edit-pagu').value = (pagu !== '' && pagu !== null && Number(pagu) > 0) ? Math.round(Number(pagu)).toLocaleString('id-ID') : '';
     document.getElementById('edit-tahun').value = tahun;
     document.getElementById('edit-ppk').value = ppkId;
     document.getElementById('edit-level').value = level || 'program';

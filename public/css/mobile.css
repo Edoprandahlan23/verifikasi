@@ -1228,6 +1228,13 @@
     justify-content: center;
     padding: 16px;
 }
+.rkakl-modal .modal-dialog {
+    padding: 20px 24px;
+}
+.rkakl-modal .modal-head {
+    position: static;
+    margin-bottom: 12px;
+}
 @media (max-width: 767px) {
     .rkakl-balance-panel { width: 100%; min-width: 0; }
     .rkakl-modal { align-items: flex-end; padding: 0; }

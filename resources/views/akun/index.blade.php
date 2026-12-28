@@ -20,7 +20,7 @@
                     <th>Email</th>
                     <th>Peran</th>
                     <th>Status</th>
-                    <th class="r">Aksi</th>
+                    <th class="c">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,7 +36,7 @@
                                 <span class="badge">Nonaktif</span>
                             @endif
                         </td>
-                        <td class="r cell-nowrap">
+                        <td class="c cell-nowrap">
                             <div class="row-actions">
                                 <button
                                     type="button"

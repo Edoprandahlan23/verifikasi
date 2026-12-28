@@ -64,7 +64,7 @@
         <button class="btn btn-navy btn-sm" type="submit">Unggah TTD</button>
     </form>
     @if ($akun->ttd_path)
-        <form method="POST" action="{{ route('akun.ttd.hapus', $akun) }}" onsubmit="return confirm('Hapus specimen tanda tangan akun ini?');" style="margin-top:8px;">
+        <form method="POST" action="{{ route('akun.ttd.hapus', $akun) }}" data-confirm="Hapus specimen tanda tangan akun ini?" style="margin-top:8px;">
             @csrf @method('DELETE')
             <button class="btn btn-outline btn-sm" type="submit" style="color:var(--err);">Hapus TTD</button>
         </form>

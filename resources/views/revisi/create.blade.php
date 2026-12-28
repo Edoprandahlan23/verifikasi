@@ -250,7 +250,7 @@
                     </div>
                     <div class="field" style="grid-column:1 / -1;">
                         <label class="lbl" for="ab-hrg">Harga Satuan (Rp)</label>
-                        <input class="in" id="ab-hrg" type="number" step="0.01" min="0" name="detil_harga" required>
+                        <input class="in rupiah-input" id="ab-hrg" type="text" inputmode="numeric" autocomplete="off" name="detil_harga" required placeholder="0">
                     </div>
                 </div>
             </div>

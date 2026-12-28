@@ -57,8 +57,7 @@
                             <td>
                                 <div class="row-actions">
                                     <form method="POST" action="{{ route('master.dokumen.destroy', $t) }}"
-                                          data-pesan="Hapus dokumen &quot;{{ $t->dokumen->nama ?? '' }}&quot; dari daftar ini?"
-                                          onsubmit="return confirm(this.dataset.pesan);">
+                                          data-confirm="Hapus dokumen &quot;{{ $t->dokumen->nama ?? '' }}&quot; dari daftar ini?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-danger btn-sm" type="submit">Hapus</button>

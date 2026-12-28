@@ -54,8 +54,7 @@
                             <div class="row-actions">
                                 <a class="btn btn-navy btn-sm" href="{{ route('master.show', $j) }}">Kelola dokumen</a>
                                 <form method="POST" action="{{ route('master.jenis.destroy', $j) }}"
-                                      data-pesan="Hapus jenis &quot;{{ $j->nama }}&quot;?{{ $j->pengajuan_count > 0 ? ' Jenis ini sudah dipakai '.$j->pengajuan_count.' pengajuan, jadi hanya disembunyikan.' : '' }}"
-                                      onsubmit="return confirm(this.dataset.pesan);">
+                                      data-confirm="Hapus jenis &quot;{{ $j->nama }}&quot;?{{ $j->pengajuan_count > 0 ? ' Jenis ini sudah dipakai '.$j->pengajuan_count.' pengajuan, jadi hanya disembunyikan.' : '' }}">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-danger btn-sm" type="submit">Hapus</button>

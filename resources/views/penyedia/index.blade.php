@@ -23,7 +23,7 @@
                     <th>Status PKP</th>
                     <th>Bank &amp; Rekening</th>
                     <th>Kontak</th>
-                    @if ($bisaKelola)<th class="r">Aksi</th>@endif
+                    @if ($bisaKelola)<th class="c">Aksi</th>@endif
                 </tr>
             </thead>
             <tbody>
@@ -55,7 +55,7 @@
                         </td>
                         <td>{{ $item->kontak ?: '-' }}</td>
                         @if ($bisaKelola)
-                            <td class="r cell-nowrap">
+                            <td class="c cell-nowrap">
                                 <div class="row-actions">
                                     <a class="btn btn-outline btn-sm" href="{{ route('penyedia.edit', $item) }}">Ubah</a>
                                     <form method="POST" action="{{ route('penyedia.destroy', $item) }}" data-confirm="Hapus penyedia ini?">

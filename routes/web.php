@@ -106,6 +106,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::put('/realisasi/{realisasi}', [RealisasiController::class, 'update'])->name('realisasi.update');
     Route::delete('/realisasi/{realisasi}', [RealisasiController::class, 'destroy'])->name('realisasi.destroy');
     Route::get('/realisasi/{realisasi}/nota', [RealisasiController::class, 'notaPdf'])->name('realisasi.nota');
+    Route::get('/realisasi/pengajuan/{pengajuan}/nota', [RealisasiController::class, 'notaPdfPengajuan'])->name('realisasi.nota_pengajuan');
     Route::get('/pembayaran', [PaketController::class, 'pembayaran'])->name('pembayaran.index');
 
     // Master Penyedia (CRUD Staff PPK; lihat untuk PPK, Bendahara, PPSPM, Admin)

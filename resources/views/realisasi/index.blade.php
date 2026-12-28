@@ -74,7 +74,7 @@
                     <th>Akun/MAK</th>
                     <th class="r">Nominal</th>
                     <th>Status</th>
-                    <th class="r">Aksi</th>
+                    <th class="c">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -87,14 +87,14 @@
                         <td>{{ $r->paket?->roKro?->kode ?? '-' }}</td>
                         <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($r->nominal) }}</td>
                         <td><span class="badge {{ $r->statusLabel() === 'Selesai' ? 'selesai' : ($r->statusLabel() === 'Dikembalikan' ? 'dikembalikan' : 'proses') }}">{{ $r->statusLabel() }}</span></td>
-                        <td class="r">
-                            <div class="row-actions" style="justify-content:flex-end;">
+                        <td class="c">
+                            <div class="row-actions">
                                 @if ($r->pengajuan_id)
                                     <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $r->pengajuan_id) }}">Detail</a>
                                 @endif
                                 <button type="button" class="btn btn-navy btn-sm" onclick="bukaModalDok({{ $r->id }})">Dok</button>
                                 @if ($r->bolehDihapus())
-                                    <form method="POST" action="{{ route('realisasi.destroy', $r) }}" onsubmit="return confirm('Hapus realisasi {{ $r->nomor_transaksi }}? Nomor urut akan dapat dipakai lagi.');" style="display:inline;margin:0;">
+                                    <form method="POST" action="{{ route('realisasi.destroy', $r) }}" data-confirm="Hapus realisasi {{ $r->nomor_transaksi }}? Nomor urut akan dapat dipakai lagi." style="display:inline;margin:0;">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                     </form>
@@ -114,8 +114,11 @@
                         <td>{{ $p->paket?->roKro?->kode ?? '-' }}</td>
                         <td class="r" style="font-variant-numeric:tabular-nums;font-weight:600;">{{ $rupiah($p->nominal) }}</td>
                         <td><span class="badge {{ $p->status === 'selesai' ? 'selesai' : ($p->status === 'dikembalikan' ? 'dikembalikan' : 'proses') }}">{{ $p->posisiTeks() }}</span></td>
-                        <td class="r">
-                            <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $p) }}">Detail</a>
+                        <td class="c">
+                            <div class="row-actions">
+                                <a class="btn btn-outline btn-sm" href="{{ route('pengajuan.show', $p) }}">Detail</a>
+                                <a class="btn btn-navy btn-sm" href="{{ route('realisasi.nota_pengajuan', $p) }}" target="_blank">Nota PDF</a>
+                            </div>
                         </td>
                     </tr>
                 @endforeach
@@ -215,14 +218,14 @@
                             <input class="in" name="rincian[0][keterangan]" placeholder="Keterangan / Item">
                             <input class="in r-qty" type="number" step="0.01" min="0" name="rincian[0][jumlah]" value="1" placeholder="Jml">
                             <input class="in" name="rincian[0][satuan]" placeholder="Satuan">
-                            <input class="in r-tot" type="number" step="0.01" min="0" name="rincian[0][total]" placeholder="Total (Rp)">
+                            <input class="in r-tot" type="text" inputmode="numeric" autocomplete="off" name="rincian[0][total]" placeholder="Total (Rp)">
                         </div>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" id="btnTambahRincian">+ Baris Rincian</button>
                 </div>
                 <div class="field" style="margin:0;">
                     <label class="lbl" for="r-nominal">Nominal Realisasi (Rp)</label>
-                    <input class="in" id="r-nominal" type="number" step="0.01" min="0" name="nominal" required placeholder="0" style="font-weight:700;">
+                    <input class="in" id="r-nominal" type="text" inputmode="numeric" autocomplete="off" name="nominal" required placeholder="0" style="font-weight:700;">
                     <div class="hint" id="r-ppn-info"></div>
                 </div>
             </div>
@@ -275,7 +278,7 @@
             </div>
             <div class="field">
                 <label class="lbl" for="ed-nominal">Nominal (Rp)</label>
-                <input class="in" id="ed-nominal" type="number" step="0.01" min="0" name="nominal" required>
+                <input class="in rupiah-input" id="ed-nominal" type="text" inputmode="numeric" autocomplete="off" name="nominal" required>
             </div>
             <div class="form-grid-2">
                 <div class="field">
@@ -306,7 +309,7 @@ function bukaModalDok(id) {
         + '<span class="muted">Paket: ' + d.paket + ' | MAK: ' + d.mak + ' | Penyedia: ' + d.penyedia + '</span>';
     document.getElementById('formEditDok').action = d.update_url;
     document.getElementById('ed-nama').value = d.nama;
-    document.getElementById('ed-nominal').value = d.nominal_raw;
+    document.getElementById('ed-nominal').value = d.nominal_raw ? Math.round(Number(d.nominal_raw)).toLocaleString('id-ID') : '';
     document.getElementById('ed-bukti').value = d.nomor_bukti;
     document.getElementById('ed-tgl-bukti').value = d.tanggal_bukti;
     document.getElementById('dokNotaBtn').href = d.nota_url;
@@ -346,19 +349,49 @@ function bukaModalDok(id) {
     });
     pCari.addEventListener('input', filterPaket);
 
+    function parseRibuan(val) {
+        const d = String(val || '').replace(/\D/g, '');
+        return d ? Number(d) : 0;
+    }
+    function formatRibuan(n) {
+        return n > 0 ? Math.round(n).toLocaleString('id-ID') : '';
+    }
+    function terapkanFormatInput(el) {
+        const d = String(el.value || '').replace(/\D/g, '');
+        el.value = d ? Number(d).toLocaleString('id-ID') : '';
+    }
+
     function hitungTotal() {
         let sub = 0;
-        rowsWrap.querySelectorAll('.r-tot').forEach(function (el) { sub += Number(el.value || 0); });
+        rowsWrap.querySelectorAll('.r-tot').forEach(function (el) { sub += parseRibuan(el.value); });
         if (sub > 0) {
             const tambahPpn = hpsChk.checked && ppnSel.value === 'tambah_11';
             const ppn = tambahPpn ? Math.round(sub * 0.11) : 0;
-            nomIn.value = sub + ppn;
+            nomIn.value = formatRibuan(sub + ppn);
             ppnInfo.textContent = tambahPpn ? ('Subtotal: Rp ' + sub.toLocaleString('id-ID') + ' + PPN 11%: Rp ' + ppn.toLocaleString('id-ID')) : '';
+        } else {
+            ppnInfo.textContent = '';
         }
     }
-    rowsWrap.addEventListener('input', hitungTotal);
+    rowsWrap.addEventListener('input', function (e) {
+        if (e.target && e.target.classList.contains('r-tot')) {
+            terapkanFormatInput(e.target);
+        }
+        hitungTotal();
+    });
+    nomIn.addEventListener('input', function () {
+        terapkanFormatInput(nomIn);
+    });
     hpsChk.addEventListener('change', hitungTotal);
     ppnSel.addEventListener('change', hitungTotal);
+
+    document.getElementById('formRealisasi').addEventListener('submit', function () {
+        rowsWrap.querySelectorAll('.r-tot').forEach(function (el) {
+            const n = parseRibuan(el.value);
+            el.value = el.value.trim() === '' ? '' : String(n);
+        });
+        nomIn.value = String(parseRibuan(nomIn.value));
+    });
 
     document.getElementById('btnTambahRincian').addEventListener('click', function () {
         const div = document.createElement('div');
@@ -367,7 +400,7 @@ function bukaModalDok(id) {
         div.innerHTML = '<input class="in" name="rincian[' + rowIdx + '][keterangan]" placeholder="Keterangan / Item">'
             + '<input class="in r-qty" type="number" step="0.01" min="0" name="rincian[' + rowIdx + '][jumlah]" value="1" placeholder="Jml">'
             + '<input class="in" name="rincian[' + rowIdx + '][satuan]" placeholder="Satuan">'
-            + '<input class="in r-tot" type="number" step="0.01" min="0" name="rincian[' + rowIdx + '][total]" placeholder="Total (Rp)">';
+            + '<input class="in r-tot" type="text" inputmode="numeric" autocomplete="off" name="rincian[' + rowIdx + '][total]" placeholder="Total (Rp)">';
         rowsWrap.appendChild(div);
         rowIdx++;
     });

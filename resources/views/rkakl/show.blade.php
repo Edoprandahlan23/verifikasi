@@ -79,7 +79,8 @@
                     </div>
                     <div class="field">
                         <label class="lbl" for="anak_pagu">Pagu {{ $labelAnak }} (Rp)</label>
-                        <input class="in @error('pagu_target') is-invalid @enderror" id="anak_pagu" type="number" step="0.01" min="0" name="{{ $levelAnak === 'akun' ? 'pagu' : 'pagu_target' }}" value="{{ old($levelAnak === 'akun' ? 'pagu' : 'pagu_target') }}" placeholder="0">
+                        @php $oldAnakPagu = old($levelAnak === 'akun' ? 'pagu' : 'pagu_target'); @endphp
+                        <input class="in rupiah-input @error('pagu_target') is-invalid @enderror" id="anak_pagu" type="text" inputmode="numeric" autocomplete="off" name="{{ $levelAnak === 'akun' ? 'pagu' : 'pagu_target' }}" value="{{ $oldAnakPagu !== null && $oldAnakPagu !== '' ? number_format((float) str_replace('.', '', (string) $oldAnakPagu), 0, ',', '.') : '' }}" placeholder="0">
                         @error('pagu_target') <div class="field-error">{{ $message }}</div> @enderror
                     </div>
                     <div class="field">
@@ -189,7 +190,7 @@
                         <tr>
                             <td>{{ $idx + 1 }}</td>
                             <td>
-                                <a href="{{ route('rkakl.show', $child) }}" style="font-weight:600;color:var(--primary);text-decoration:none;">{{ $child->nama }}</a>
+                                <span style="font-weight:600;color:var(--text-primary);">{{ $child->nama }}</span>
                                 <span class="badge" style="margin-left:6px;font-size:11px;">Manual</span>
                             </td>
                             <td class="nomor">{{ $child->kode }}</td>
@@ -212,7 +213,7 @@
                                         @endif
                                     </a>
                                     @if ($punya && $child->aktif())
-                                        <form method="POST" action="{{ route('rkakl.destroy', $child) }}" onsubmit="return confirm('Hapus {{ $labelAnak }} ini?');" style="display:inline;margin:0;">
+                                        <form method="POST" action="{{ route('rkakl.destroy', $child) }}" data-confirm="Hapus {{ $labelAnak }} ini?" style="display:inline;margin:0;">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="rkakl-icon-btn is-danger" title="Hapus {{ $labelAnak }}" aria-label="Hapus {{ $labelAnak }}">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -264,7 +265,7 @@
                     </div>
                     <div>
                         <label class="lbl" for="dt-hrg">Harga Satuan</label>
-                        <input class="in" id="dt-hrg" type="number" step="0.01" min="0" name="harga_satuan" placeholder="0">
+                        <input class="in rupiah-input" id="dt-hrg" type="text" inputmode="numeric" autocomplete="off" name="harga_satuan" placeholder="0">
                     </div>
                     <div>
                         <label class="lbl" for="dt-ket">SD/CP</label>
@@ -301,7 +302,7 @@
                                 <td></td>
                                 @if ($ro->adalahAkun() && $ro->aktif() && $punya)
                                     <td class="r">
-                                        <form method="POST" action="{{ route('rkakl.detil.destroy', [$ro, $dt]) }}" onsubmit="return confirm('Hapus baris ini?');" style="display:inline;margin:0;">
+                                        <form method="POST" action="{{ route('rkakl.detil.destroy', [$ro, $dt]) }}" data-confirm="Hapus baris ini?" style="display:inline;margin:0;">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="rkakl-icon-btn is-danger" title="Hapus" aria-label="Hapus">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
@@ -320,7 +321,7 @@
                                 <td>@if ($dt->keterangan)<span class="badge">{{ $dt->keterangan }}</span>@endif</td>
                                 @if ($ro->adalahAkun() && $ro->aktif() && $punya)
                                     <td class="r">
-                                        <form method="POST" action="{{ route('rkakl.detil.destroy', [$ro, $dt]) }}" onsubmit="return confirm('Hapus rincian ini?');" style="display:inline;margin:0;">
+                                        <form method="POST" action="{{ route('rkakl.detil.destroy', [$ro, $dt]) }}" data-confirm="Hapus rincian ini?" style="display:inline;margin:0;">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="rkakl-icon-btn is-danger" title="Hapus" aria-label="Hapus">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
@@ -407,7 +408,7 @@
                     </div>
                     <div class="field" id="es-pagu-wrap">
                         <label class="lbl" for="es-pagu">Pagu Target (Rp)</label>
-                        <input class="in" id="es-pagu" type="number" step="0.01" min="0" name="pagu_target">
+                        <input class="in rupiah-input" id="es-pagu" type="text" inputmode="numeric" autocomplete="off" name="pagu_target" placeholder="0">
                     </div>
                     <div class="field">
                         <label class="lbl" for="es-ppk">Delegasikan ke PPK</label>
@@ -432,7 +433,7 @@ function bukaModalEditShow(id, kode, nama, pagu, tahun, ppkId, level) {
     document.getElementById('formEditShow').action = '{{ url("/rkakl") }}/' + id;
     document.getElementById('es-kode').value = kode;
     document.getElementById('es-nama').value = nama;
-    document.getElementById('es-pagu').value = pagu;
+    document.getElementById('es-pagu').value = (pagu !== '' && pagu !== null && Number(pagu) > 0) ? Math.round(Number(pagu)).toLocaleString('id-ID') : '';
     document.getElementById('es-tahun').value = tahun;
     document.getElementById('es-ppk').value = ppkId;
     document.getElementById('es-level').value = level || '';

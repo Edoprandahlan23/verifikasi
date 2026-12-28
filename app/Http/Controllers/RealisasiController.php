@@ -240,17 +240,47 @@ class RealisasiController extends Controller
         abort_unless(in_array($request->user()->peran, ['staf_ppk', 'ppk', 'bendahara', 'ppspm', 'admin'], true), 403);
         $realisasi->load(['jenis', 'paket.roKro', 'penyedia']);
 
-        $total = (float) $realisasi->nominal;
+        return $this->renderNotaPdf($realisasi);
+    }
+
+    /** Cetak Nota Pembayaran (.pdf) untuk data pengajuan lama tanpa baris realisasi_transaksi. */
+    public function notaPdfPengajuan(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless(in_array($request->user()->peran, ['staf_ppk', 'ppk', 'bendahara', 'ppspm', 'admin'], true), 403);
+        $pengajuan->load(['jenis', 'paket.roKro', 'paket.penyedia']);
+
+        $trx = (object) [
+            'nomor_transaksi' => $pengajuan->nomor,
+            'tanggal_transaksi' => $pengajuan->created_at,
+            'jenis' => $pengajuan->jenis,
+            'paket' => $pengajuan->paket,
+            'penyedia' => $pengajuan->paket?->penyedia,
+            'nama_transaksi' => $pengajuan->uraian,
+            'uraian' => $pengajuan->uraian,
+            'nominal' => (float) $pengajuan->nominal,
+            'pakai_hps' => false,
+            'mode_ppn' => 'include',
+            'rincian_json' => null,
+            'nomor_bukti' => $pengajuan->nomor_kontrak ?? $pengajuan->nomor_bast ?? null,
+            'tanggal_bukti' => $pengajuan->tanggal_kontrak ?? $pengajuan->tanggal_bast ?? null,
+        ];
+
+        return $this->renderNotaPdf($trx);
+    }
+
+    private function renderNotaPdf(object $trx)
+    {
+        $total = (float) $trx->nominal;
         $terbilang = Terbilang::rupiah($total);
 
         $html = view('realisasi.nota_pdf', [
-            'trx' => $realisasi,
+            'trx' => $trx,
             'terbilang' => $terbilang,
         ])->render();
 
         if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
             $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('a4', 'portrait');
-            $namaFile = 'Nota-'.preg_replace('/[^A-Za-z0-9\-]/', '-', $realisasi->nomor_transaksi).'.pdf';
+            $namaFile = 'Nota-'.preg_replace('/[^A-Za-z0-9\-]/', '-', $trx->nomor_transaksi).'.pdf';
 
             return $pdf->stream($namaFile);
         }
