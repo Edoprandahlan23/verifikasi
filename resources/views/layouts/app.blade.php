@@ -17,6 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preload" as="style" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="preload" as="style" href="{{ asset('css/mobile.css') }}?v={{ filemtime(public_path('css/mobile.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/mobile.css') }}?v={{ filemtime(public_path('css/mobile.css')) }}">
 </head>
@@ -379,6 +380,49 @@
     </div>
 </nav>
 
+<script>
+    // Progressive mobile table-to-card labeling BEFORE GSAP downloads to prevent FOUC
+    document.querySelectorAll('table.tbl').forEach(tbl => {
+        if (tbl.classList.contains('no-mobile-cards')) return;
+        const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        if (!headers.length) return;
+        tbl.classList.add('tbl-cards');
+        const firstIsNum = (headers[0] || '').toLowerCase() === 'no' && !tbl.classList.contains('tbl-checklist');
+        tbl.querySelectorAll('tbody tr').forEach(tr => {
+            const cells = Array.from(tr.children);
+            if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+            let colIdx = 0;
+            cells.forEach((td, i) => {
+                const span = Math.max(1, parseInt(td.getAttribute('colspan') || '1', 10));
+                const hdr = headers[colIdx] || '';
+                if (!td.hasAttribute('data-label')) {
+                    td.setAttribute('data-label', span > 1 ? '' : hdr);
+                }
+                if (firstIsNum && i === 0) {
+                    td.classList.add('cell-num');
+                }
+                const isPrimaryCell = firstIsNum ? i === 1 : i === 0;
+                if (isPrimaryCell && !td.classList.contains('cell-primary') && !tbl.classList.contains('tbl-checklist')) {
+                    td.classList.add('cell-primary');
+                }
+                const lastIdx = cells.length - 1;
+                const lastHeader = hdr.trim().toLowerCase();
+                const hasAction = !!td.querySelector('a.btn, button.btn');
+                if (i === lastIdx && (!lastHeader || lastHeader === 'aksi')) {
+                    if (hasAction) {
+                        td.classList.add('cell-actions');
+                    } else if (!td.textContent.trim()) {
+                        td.classList.add('cell-empty-action');
+                    }
+                }
+                if (td.classList.contains('r') && !hasAction && /Rp\s*\d/i.test(td.textContent)) {
+                    td.classList.add('cell-amount');
+                }
+                colIdx += span;
+            });
+        });
+    });
+</script>
 <script src="{{ asset('js/gsap.min.js') }}"></script>
 <script>
     var sb = document.getElementById('sidebar'),
@@ -955,48 +999,6 @@
             }
         });
     })();
-
-    // Progressive mobile table-to-card labeling (supports colspan & auto-skips "No" column)
-    document.querySelectorAll('table.tbl').forEach(tbl => {
-        if (tbl.classList.contains('no-mobile-cards')) return;
-        const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
-        if (!headers.length) return;
-        tbl.classList.add('tbl-cards');
-        const firstIsNum = (headers[0] || '').toLowerCase() === 'no' && !tbl.classList.contains('tbl-checklist');
-        tbl.querySelectorAll('tbody tr').forEach(tr => {
-            const cells = Array.from(tr.children);
-            if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
-            let colIdx = 0;
-            cells.forEach((td, i) => {
-                const span = Math.max(1, parseInt(td.getAttribute('colspan') || '1', 10));
-                const hdr = headers[colIdx] || '';
-                if (!td.hasAttribute('data-label')) {
-                    td.setAttribute('data-label', span > 1 ? '' : hdr);
-                }
-                if (firstIsNum && i === 0) {
-                    td.classList.add('cell-num');
-                }
-                const isPrimaryCell = firstIsNum ? i === 1 : i === 0;
-                if (isPrimaryCell && !td.classList.contains('cell-primary') && !tbl.classList.contains('tbl-checklist')) {
-                    td.classList.add('cell-primary');
-                }
-                const lastIdx = cells.length - 1;
-                const lastHeader = hdr.trim().toLowerCase();
-                const hasAction = !!td.querySelector('a.btn, button.btn');
-                if (i === lastIdx && (!lastHeader || lastHeader === 'aksi')) {
-                    if (hasAction) {
-                        td.classList.add('cell-actions');
-                    } else if (!td.textContent.trim()) {
-                        td.classList.add('cell-empty-action');
-                    }
-                }
-                if (td.classList.contains('r') && !hasAction && /Rp\s*\d/i.test(td.textContent)) {
-                    td.classList.add('cell-amount');
-                }
-                colIdx += span;
-            });
-        });
-    });
 
     // Table rows stagger entrance (desktop only for snappy mobile INP)
     if (window.innerWidth > 768 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

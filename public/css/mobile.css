@@ -680,11 +680,27 @@
         margin-top: 12px;
     }
 
-    /* Native Feed Cards for all .tbl-cards tables */
+    /* Native Feed Cards for all tables (first-paint even before JS adds .tbl-cards) */
+    table.tbl:not(.no-mobile-cards),
+    table.tbl:not(.no-mobile-cards) tbody,
+    table.tbl.tbl-cards,
     table.tbl.tbl-cards tbody {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+    }
+    table.tbl:not(.no-mobile-cards) thead,
+    table.tbl.tbl-cards thead {
+        display: none;
+    }
+    table.tbl:not(.no-mobile-cards) tbody,
+    table.tbl.tbl-cards tbody {
+        display: grid;
         gap: 10px;
     }
+    table.tbl:not(.no-mobile-cards) tbody tr,
     table.tbl.tbl-cards tbody tr {
+        display: block;
         background: var(--bg-surface);
         border: 2px solid #1b2150;
         border-radius: 16px;
@@ -692,7 +708,12 @@
         box-shadow: 0 2px 10px rgba(21, 26, 61, .045);
         transition: transform 140ms var(--ease-out);
     }
+    table.tbl:not(.no-mobile-cards) tbody td,
     table.tbl.tbl-cards tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
         padding: 8px 0;
         border-bottom: 1px solid rgba(21, 26, 61, .06);
         font-size: 13.5px;
