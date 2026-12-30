@@ -127,10 +127,10 @@ fi
 # 2. PACKING PROYEK DI LOKAL
 # ==============================================================================
 $ProjectRoot = $PSScriptRoot
-$Timestamp   = Get-Date -Format "yyyyMMdd-HHmmss"
-$ArchiveName = "ifpas-deploy-$Timestamp.tar.gz"
+$ArchiveName = "ifpas-deploy.tar.gz"
 $ArchivePath = Join-Path $env:TEMP $ArchiveName
 $RemoteSh    = Join-Path $env:TEMP "ifpas-remote-deploy.sh"
+$SshOpts     = @("-o", "ConnectTimeout=25", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4")
 
 Write-Host ">> [1/4] Mengarsipkan proyek dari $ProjectRoot..." -ForegroundColor Cyan
 
@@ -393,15 +393,21 @@ $remoteScriptLf = $remoteScript -replace "`r`n", "`n"
 # 4. UPLOAD & EKSEKUSI DI HOSTINGER
 # ==============================================================================
 try {
-    Write-Host ">> [2/4] Mengunggah arsip & skrip ke ${RemoteTarget}:${RemoteBaseDir} (port $SshPort)..." -ForegroundColor Cyan
-    scp -P $SshPort $ArchivePath "${RemoteTarget}:${RemoteBaseDir}/ifpas-deploy.tar.gz"
-    if ($LASTEXITCODE -ne 0) { throw "Gagal upload arsip via SCP" }
+    Write-Host ">> [2/4] Mengunggah arsip & skrip dalam 1 koneksi ke ${RemoteTarget}:${RemoteBaseDir} (port $SshPort)..." -ForegroundColor Cyan
+    $uploaded = $false
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        & scp @SshOpts -P $SshPort $ArchivePath $RemoteSh "${RemoteTarget}:${RemoteBaseDir}/"
+        if ($LASTEXITCODE -eq 0) { $uploaded = $true; break }
+        if ($attempt -lt 2) {
+            Write-Host "   Koneksi terputus, mencoba ulang dalam 5 detik..." -ForegroundColor Yellow
+            Start-Sleep -Seconds 5
+        }
+    }
+    if (-not $uploaded) { throw "Gagal upload arsip & skrip via SCP" }
 
-    scp -P $SshPort $RemoteSh "${RemoteTarget}:${RemoteBaseDir}/ifpas-remote-deploy.sh"
-    if ($LASTEXITCODE -ne 0) { throw "Gagal upload skrip via SCP" }
-
+    Start-Sleep -Seconds 2
     Write-Host ">> [3/4] Menjalankan proses deploy di server Hostinger..." -ForegroundColor Cyan
-    ssh -p $SshPort $RemoteTarget "bash ~/domains/$Domain/ifpas-remote-deploy.sh '$Domain' '$DbName' '$SeedFlag'; EXIT_CODE=`$?; rm -f ~/domains/$Domain/ifpas-remote-deploy.sh; exit `$EXIT_CODE"
+    & ssh @SshOpts -p $SshPort $RemoteTarget "bash ~/domains/$Domain/ifpas-remote-deploy.sh '$Domain' '$DbName' '$SeedFlag'; EXIT_CODE=`$?; rm -f ~/domains/$Domain/ifpas-remote-deploy.sh; exit `$EXIT_CODE"
     if ($LASTEXITCODE -ne 0) { throw "Proses deploy di server gagal (exit code $LASTEXITCODE)" }
 
     Write-Host ">> [4/4] Selesai!" -ForegroundColor Green

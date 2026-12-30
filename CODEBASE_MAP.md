@@ -50,7 +50,7 @@ Untuk melompat ke baris tepatnya, jalankan: `rg -n "function <namaFungsi>" app/`
 
 | Fitur | File | Fungsi / Method Utama |
 | :--- | :--- | :--- |
-| Paket Pengadaan | `app/Http/Controllers/PaketController.php` | `index()`, `create()`, `store()`, `edit()`, `update()`, `destroy()`, `pdf()`, `pembayaran()`, `validasi()`, `roTersedia()`, `khusus()` |
+| Paket Pengadaan | `app/Http/Controllers/PaketController.php` | `index()`, `create()`, `store()`, `edit()`, `update()`, `destroy()`, `pdf()`, `pembayaran()`, `validasi()`, `roTersedia()`, `formData()`, `khusus()` |
 | Service Paket | `app/Services/KelolaPaket.php` | `simpan()`, `hapus()` |
 | Master Penyedia | `app/Http/Controllers/PenyediaController.php` | `index()`, `create()`, `store()`, `edit()`, `update()`, `destroy()`, `validasi()` |
 

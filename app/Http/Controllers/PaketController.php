@@ -41,19 +41,7 @@ class PaketController extends Controller
     {
         $this->khusus($request, 'staf_ppk');
 
-        $detilList = RoKroDetil::with('roKro')
-            ->where('tipe', 'item')
-            ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif')->where('level', 'akun'))
-            ->orderBy('ro_kro_id')
-            ->orderBy('urutan')
-            ->get();
-
-        return view('paket.form', [
-            'paket' => null,
-            'roList' => $this->roTersedia(null),
-            'detilList' => $detilList,
-            'penyediaList' => Penyedia::orderBy('nama')->get(),
-        ]);
+        return view('paket.form', $this->formData(null));
     }
 
     public function store(Request $request)
@@ -78,19 +66,7 @@ class PaketController extends Controller
     {
         $this->khusus($request, 'staf_ppk');
 
-        $detilList = RoKroDetil::with('roKro')
-            ->where('tipe', 'item')
-            ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif')->where('level', 'akun'))
-            ->orderBy('ro_kro_id')
-            ->orderBy('urutan')
-            ->get();
-
-        return view('paket.form', [
-            'paket' => $paket->load(['roKro', 'detils']),
-            'roList' => $this->roTersedia($paket),
-            'detilList' => $detilList,
-            'penyediaList' => Penyedia::orderBy('nama')->get(),
-        ]);
+        return view('paket.form', $this->formData($paket->load(['roKro', 'detils'])));
     }
 
     public function update(Request $request, PaketPengadaan $paket)
@@ -219,6 +195,33 @@ class PaketController extends Controller
             ->get()
             ->filter(fn (RoKro $ro) => ($paket && $ro->id === $paket->ro_kro_id) || $ro->sisaPaguPaket() > 0)
             ->values();
+    }
+
+    private function formData(?PaketPengadaan $paket): array
+    {
+        $semua = RoKro::where('status', 'aktif')->orderBy('kode')->get();
+        $opsiFilter = [
+            'program' => $semua->where('level', 'program')->values(),
+            'kegiatan' => $semua->where('level', 'kegiatan')->values(),
+            'kro' => $semua->where('level', 'kro')->values(),
+            'ro' => $semua->where('level', 'ro')->values(),
+            'komponen' => $semua->where('level', 'komponen')->values(),
+        ];
+
+        $detilList = RoKroDetil::with('roKro.parent.parent.parent.parent.parent.parent')
+            ->where('tipe', 'item')
+            ->whereHas('roKro', fn ($q) => $q->where('status', 'aktif')->where('level', 'akun'))
+            ->orderBy('ro_kro_id')
+            ->orderBy('urutan')
+            ->get();
+
+        return [
+            'paket' => $paket,
+            'roList' => $this->roTersedia($paket),
+            'detilList' => $detilList,
+            'opsiFilter' => $opsiFilter,
+            'penyediaList' => Penyedia::orderBy('nama')->get(),
+        ];
     }
 
     private function khusus(Request $request, string $peran): void
